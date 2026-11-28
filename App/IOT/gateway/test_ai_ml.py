@@ -43,9 +43,9 @@ class TestGatewayAIML(unittest.TestCase):
         self.assertIsNone(res_offline)
 
     def test_normal_classroom_sample_returns_none(self):
-        """Mẫu dữ liệu phòng bình thường (29.3 độ C, 45% ẩm, 1000 lux lúc 10h sáng) -> không bắn sự kiện (None)."""
+        """Mẫu dữ liệu phòng bình thường (29.3 độ C, 45% ẩm, 1100 ADC lúc 10h sáng) -> không bắn sự kiện (None)."""
         normal_sample = {
-            "ts": 1795058815430,  # Khoảng 10h sáng theo log thật
+            "ts": 1795058815430,  # Khoảng 10h sáng
             "temperature": 29.3,
             "humidity": 45.9,
             "light": 1119,
@@ -53,12 +53,21 @@ class TestGatewayAIML(unittest.TestCase):
         event = check_anomaly_ml(normal_sample, model=self.model)
         self.assertIsNone(event)
 
+    def test_normal_sample_at_15h_afternoon_returns_none(self):
+        """Kiểm tra mẫu phòng bình thường vào buổi chiều 15h vẫn ra None (không bị lỗi ngoài giờ lab - review MinhSit)."""
+        sample_15h = {
+            "ts": 1795075200000,  # 15:00 chiều
+            "temperature": 29.0,
+            "humidity": 45.0,
+            "light": 1000,
+        }
+        event = check_anomaly_ml(sample_15h, model=self.model)
+        self.assertIsNone(event, "Mẫu phòng bình thường lúc 15h chiều phải trả về None!")
+
     def test_abnormal_sample_triggers_event(self):
-        """Mẫu vô lý/bất thường (48 độ C, 10% ẩm lúc 3 giờ sáng) -> bắn sự kiện anomaly_ml."""
-        # 3:00 sáng UTC+7 -> epoch ms tương ứng
-        ts_3am = 1764014400000  # 3:00 AM
+        """Mẫu vô lý/bất thường (48 độ C, 10% ẩm) -> bắn sự kiện anomaly_ml."""
         abnormal_sample = {
-            "ts": ts_3am,
+            "ts": 1764014400000,
             "temperature": 48.0,
             "humidity": 10.0,
             "light": 3500,
@@ -68,8 +77,9 @@ class TestGatewayAIML(unittest.TestCase):
         self.assertIsNotNone(event)
         self.assertEqual(event["type"], "anomaly_ml")
         self.assertEqual(event["level"], "warning")
-        self.assertEqual(event["ts"], ts_3am)
+        self.assertEqual(event["ts"], 1764014400000)
         self.assertIn("Nhiệt độ: 48.0°C", event["msg"])
+        self.assertIn("ADC", event["msg"])
 
     def test_report_once_until_recovered(self):
         """Chỉ bắn sự kiện 1 lần khi bắt đầu bất thường, không bắn liên tục mỗi 2s, khi hết thì cho báo lại."""

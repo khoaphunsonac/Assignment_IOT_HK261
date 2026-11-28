@@ -7,7 +7,6 @@ Tác giả: Tuấn (TV2 - Gateway)
 
 import logging
 import time
-from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
@@ -81,27 +80,16 @@ def check_anomaly_ml(sample: Dict[str, Any], model=None) -> Optional[Dict[str, A
     except (ValueError, TypeError):
         return None
 
-    # 2. Trích xuất giờ trong ngày (UTC+7)
-    ts_ms = sample.get("ts")
-    if ts_ms is not None:
-        try:
-            dt = datetime.fromtimestamp(float(ts_ms) / 1000.0, tz=timezone.utc) + timedelta(hours=7)
-            hour_val = dt.hour + (dt.minute / 60.0)
-        except Exception:
-            hour_val = 12.0
-    else:
-        now_dt = datetime.now()
-        hour_val = now_dt.hour + (now_dt.minute / 60.0)
-
-    # 3. Dự đoán bất thường bằng mô hình Isolation Forest
+    # 2. Dự đoán bất thường bằng mô hình Isolation Forest (3 đặc trưng: [temp, hum, light])
     try:
-        features = [[temp_val, hum_val, light_val, hour_val]]
+        features = [[temp_val, hum_val, light_val]]
         pred = clf.predict(features)[0]  # 1: bình thường, -1: bất thường
     except Exception as e:
         logger.error("Lỗi khi dự đoán Isolation Forest: %s", e)
         return None
 
-    # 4. Quản lý trạng thái thông báo (chỉ bắn 1 lần)
+    # 3. Quản lý trạng thái thông báo (chỉ bắn 1 lần khi bắt đầu bất thường)
+    ts_ms = sample.get("ts")
     ts_event = int(ts_ms) if ts_ms is not None else int(time.time() * 1000)
 
     if pred == -1:
@@ -113,7 +101,7 @@ def check_anomaly_ml(sample: Dict[str, Any], model=None) -> Optional[Dict[str, A
                 "level": "warning",
                 "msg": (
                     f"Bất thường môi trường phát hiện bởi Isolation Forest "
-                    f"(Nhiệt độ: {temp_val:.1f}°C, Độ ẩm: {hum_val:.1f}%, Ánh sáng: {int(light_val)} lux, Giờ: {hour_val:.1f}h)"
+                    f"(Nhiệt độ: {temp_val:.1f}°C, Độ ẩm: {hum_val:.1f}%, Ánh sáng: {int(light_val)} ADC)"
                 ),
             }
             logger.warning("AI Gateway phát hiện bất thường: %s", event["msg"])
