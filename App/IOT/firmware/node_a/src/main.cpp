@@ -33,24 +33,34 @@ void task_sensor(void *pvParameters) {
   while (1) {
     sensors_read(&s);
     Serial.printf("[A] T: %.1f H: %.1f light: %u presence: %u valid: %d dht_fail: %u\n",
-    s.temperature, s.humidity, s.light, s.presence, s.valid, s.dht_fail);
+                  s.temperature, s.humidity, s.light, s.presence, s.valid, s.dht_fail);
 
-    // TODO 5 (Minh): chạy TinyML cho mẫu này, điền s.anomaly / s.anomaly_score.
-    // Ví dụ log mong đợi (mỗi mẫu hợp lệ 1 dòng, cứ 5 lần chạy model thêm 1 dòng thống kê):
-    //   [ML] score 0.021 anomaly 0 (148 us)
-    //   [ML] thong ke: n=5 tb=150 us max=163 us
     if (s.valid) {
       // Ca 1: mẫu hợp lệ -> chạy model
-      // điền: float score; uint32_t us; bool ran = tinyml_run(...);
-      // điền: ml_decide(tinyml_params(), ...) -> ghi thẳng vào &s.anomaly, &s.anomaly_score
-      // điền: if (ran) { ml_timing_add(...); in dòng "[ML] score ..." ;
-      //                  timing.count % ML_STATS_EVERY == 0 thì in dòng "[ML] thong ke: ..." }
-      //       else in "[ML] khong chay duoc model -> gui score -1"
-      s.anomaly = 0;
-      s.anomaly_score = -1.0f;
+      float score = 0.0f;
+      uint32_t us = 0;
+      bool ran = tinyml_run(s.temperature, s.humidity, &score, &us);
+
+      ml_decide(tinyml_params(), ran, score, &s.anomaly, &s.anomaly_score);
+
+      if (ran) {
+        ml_timing_add(&timing, us);
+        Serial.printf("[ML] score %.3f anomaly %u (%lu us)\n",
+                      s.anomaly_score, s.anomaly, (unsigned long)us);
+
+        if (timing.count % ML_STATS_EVERY == 0) {
+          Serial.printf("[ML] thong ke: n=%lu tb=%lu us max=%lu us\n",
+                        (unsigned long)timing.count,
+                        (unsigned long)ml_timing_avg_us(&timing),
+                        (unsigned long)timing.max_us);
+        }
+      } else {
+        Serial.println("[ML] khong chay duoc model -> gui score -1");
+      }
     } else {
       // Ca 2: DHT20 lỗi -> không có số để chạy model
-      // điền: s.anomaly = ..., s.anomaly_score = ...
+      s.anomaly = 0;
+      s.anomaly_score = -1.0f;
     }
 
     xQueueOverwrite(sample_queue, &s);  // queue 1 phần tử: ghi đè mẫu cũ chưa gửi
@@ -132,8 +142,8 @@ void task_espnow_tx(void *pvParameters) {
     pd.presence = s.presence;
     // TODO 6 (Minh): lấy kết quả TinyML từ mẫu (task_sensor đã điền).
     // điền 2 dòng: pd.anomaly = ..., pd.anomaly_score = ...  (bỏ 2 dòng tạm dưới)
-    pd.anomaly = 0;
-    pd.anomaly_score = -1;  // -1 = không chạy được TinyML (0 là một điểm số thật)
+    pd.anomaly = s.anomaly;
+    pd.anomaly_score = s.anomaly_score; 
     pd.dht_fail = s.dht_fail;
 
     // (4) Gửi, gửi lại theo tx_on_result. Mỗi lần gửi gọi tx_on_result đúng 1 lần.

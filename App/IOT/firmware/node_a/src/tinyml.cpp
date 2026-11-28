@@ -84,8 +84,32 @@ bool tinyml_init() {
 // Tham khảo: ml_score() trong tinyml_check (lab 25/11) làm đúng (b)-(f), chỉ khác là
 // chuẩn hóa viết thẳng, ở đây phải dùng ml_make_input.
 bool tinyml_run(float t, float h, float *score, uint32_t *us) {
-  // điền
-  return false;
+  // (a) Chưa init được
+  if (s_itp == nullptr) {
+    return false;
+  }
+
+  // (b) Chuẩn hóa t, h vào mảng x[2]
+  float x[2];
+  ml_make_input(&s_params, t, h, x);
+
+  // (c) Nạp dữ liệu vào tensor đầu vào
+  s_in->data.f[0] = x[0];
+  s_in->data.f[1] = x[1];
+
+  // (d) Đo thời gian chỉ riêng phần Invoke
+  uint32_t t0 = micros();
+  TfLiteStatus status = s_itp->Invoke();
+  *us = micros() - t0;
+
+  // (e) Kiểm tra lỗi suy luận
+  if (status != kTfLiteOk) {
+    return false;
+  }
+
+  // (f) Lấy kết quả từ tensor đầu ra
+  *score = s_out->data.f[0];
+  return true;
 }
 
 bool tinyml_self_test() {
