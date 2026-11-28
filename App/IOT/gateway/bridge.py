@@ -218,7 +218,7 @@ class GatewayBridge:
         if gateway_telemetry:
             if self.cloud_connected:
                 payload_to_cloud = json.dumps(gateway_telemetry)
-                self.cloud_client.publish("v1/gateway/telemetry", payload_to_cloud, qos=0)
+                self.cloud_client.publish("v1/gateway/telemetry", payload_to_cloud, qos=1)
                 logger.debug("CoreIOT Telemetry: %s", payload_to_cloud)
             else:
                 self.buffer.append(gateway_telemetry)
@@ -343,12 +343,18 @@ class GatewayBridge:
         logger.info("CoreIOT Store-and-Forward: Bắt đầu gửi bù %d bản ghi từ buffer...", total)
         sent_count = 0
         while self.cloud_connected and not self.buffer.is_empty():
-            batch = self.buffer.pop_batch(batch_size=50)
+            batch = self.buffer.peek_batch(batch_size=50)
             if not batch:
                 break
             payload = self.buffer.format_batch_payload(batch)
             if payload:
-                self.cloud_client.publish("v1/gateway/telemetry", json.dumps(payload), qos=1)
+                msg_info = self.cloud_client.publish("v1/gateway/telemetry", json.dumps(payload), qos=1)
+                if hasattr(msg_info, "wait_for_publish"):
+                    try:
+                        msg_info.wait_for_publish(timeout=5.0)
+                    except Exception:
+                        pass
+                self.buffer.commit_batch(len(batch))
                 sent_count += len(batch)
                 logger.info(
                     "CoreIOT Store-and-Forward: Đã gửi bù 1 lô %d bản ghi (Đã gửi: %d/%d, Còn lại: %d)",
@@ -357,6 +363,8 @@ class GatewayBridge:
                     total,
                     self.buffer.size(),
                 )
+            else:
+                self.buffer.commit_batch(len(batch))
             time.sleep(0.2)
 
         if self.buffer.is_empty():
@@ -510,10 +518,10 @@ class GatewayBridge:
         except Exception as e:
             logger.error("Không thể kết nối tới Local MQTT Broker: %s", e)
 
-        # Kết nối CoreIOT Cloud
+        # Kết nối CoreIOT Cloud (keepalive 15s để phát hiện đứt mạng sớm, tránh treo socket)
         if COREIOT_TOKEN:
             try:
-                self.cloud_client.connect(COREIOT_HOST, COREIOT_PORT, 60)
+                self.cloud_client.connect(COREIOT_HOST, COREIOT_PORT, 15)
                 self.cloud_client.loop_start()
             except Exception as e:
                 logger.error("Không thể kết nối tới CoreIOT Cloud: %s", e)

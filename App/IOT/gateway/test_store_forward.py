@@ -82,6 +82,33 @@ class TestStoreForward(unittest.TestCase):
         self.assertEqual(batch3[0]["ts"], 14)
         self.assertTrue(buf.is_empty())
 
+    def test_buffer_peek_and_commit_batch(self):
+        """Kiểm tra peek_batch không làm mất dữ liệu cho đến khi commit_batch được gọi."""
+        buf = StoreForwardBuffer(file_path=self.buffer_file, max_size=10, batch_size=2)
+        for i in range(4):
+            buf.append({"ts": 100 + i})
+
+        # Peek không làm giảm size
+        peeked = buf.peek_batch(batch_size=2)
+        self.assertEqual(len(peeked), 2)
+        self.assertEqual(peeked[0]["ts"], 100)
+        self.assertEqual(peeked[1]["ts"], 101)
+        self.assertEqual(buf.size(), 4)
+
+        # Giả lập crash và khởi tạo lại buffer -> vẫn còn nguyên 4 bản ghi trên đĩa
+        buf_recovered = StoreForwardBuffer(file_path=self.buffer_file, max_size=10, batch_size=2)
+        self.assertEqual(buf_recovered.size(), 4)
+
+        # Bây giờ commit 2 bản ghi
+        buf_recovered.commit_batch(2)
+        self.assertEqual(buf_recovered.size(), 2)
+        self.assertEqual(buf_recovered.queue[0]["ts"], 102)
+
+        # Kiểm tra file trên đĩa sau commit
+        buf_after_commit = StoreForwardBuffer(file_path=self.buffer_file, max_size=10, batch_size=2)
+        self.assertEqual(buf_after_commit.size(), 2)
+        self.assertEqual(buf_after_commit.queue[0]["ts"], 102)
+
     def test_format_batch_payload_thingsboard(self):
         """Kiểm tra gộp lô telemetry đúng chuẩn ThingsBoard v1/gateway/telemetry."""
         record1 = {

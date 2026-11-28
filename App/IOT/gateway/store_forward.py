@@ -95,10 +95,34 @@ class StoreForwardBuffer:
             self.queue.append(item)
             self._sync_to_file()
 
+    def peek_batch(self, batch_size: Optional[int] = None) -> List[Dict[str, Any]]:
+        """
+        Xem trước một lô tối đa batch_size bản ghi từ đầu hàng đợi (cũ nhất)
+        mà KHÔNG xóa khỏi buffer hay file đĩa (để tránh mất dữ liệu nếu mạng đứt giữa chừng).
+        """
+        size = batch_size or self.batch_size
+        with self.lock:
+            batch = []
+            for i in range(min(size, len(self.queue))):
+                batch.append(self.queue[i])
+            return batch
+
+    def commit_batch(self, count: int):
+        """
+        Xác nhận đã gửi thành công 'count' bản ghi:
+        Xóa chúng khỏi hàng đợi và đồng bộ cập nhật file đĩa.
+        """
+        if count <= 0:
+            return
+        with self.lock:
+            for _ in range(min(count, len(self.queue))):
+                self.queue.popleft()
+            self._sync_to_file()
+
     def pop_batch(self, batch_size: Optional[int] = None) -> List[Dict[str, Any]]:
         """
         Lấy ra một lô tối đa batch_size bản ghi từ đầu hàng đợi (từ cũ nhất đến mới nhất)
-        và cập nhật lại file đĩa.
+        và cập nhật lại file đĩa (dành cho hàm gọi cũ hoặc test đơn giản).
         """
         size = batch_size or self.batch_size
         with self.lock:
