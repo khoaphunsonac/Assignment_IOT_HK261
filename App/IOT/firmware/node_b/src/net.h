@@ -24,8 +24,9 @@ void net_request_telemetry();
 //   Ra: true nếu PubSubClient nhận gửi (đang kết nối và đủ buffer).
 bool net_publish(const char *topic, const char *payload, bool retained);
 
-// net_gateway_online: room1/gateway/status gần nhất là "online" không (W4 dùng cho
-// chế độ offline; W2 chỉ ghi nhận và in log).
+// net_gateway_online: room1/gateway/status gần nhất là "online" không. W4: task_control
+// dùng cùng net_mqtt_connected() để biết có phải vào chế độ offline không (CONTRACT 13).
+// Mỗi lần nối lại MQTT thì về false, chờ tin retained từ broker (net.cpp, mqtt_connect).
 bool net_gateway_online();
 
 // ===== #58 OTA =====
