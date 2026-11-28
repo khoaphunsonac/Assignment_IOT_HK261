@@ -12,6 +12,29 @@
 #include "node_a_logic.h"
 #include "tinyml.h"
 
+#include <esp_system.h>    // esp_reset_reason
+#include <esp_task_wdt.h>  // Task Watchdog
+#define WDT_TIMEOUT_S 30
+
+// ===== W4: Task Watchdog =====
+// Gắn watchdog cho task_sensor (nhịp 2 s). Nếu treo quá WDT_TIMEOUT_S (30 s)
+// không gọi esp_task_wdt_reset(), board tự reset và in reset_reason khi boot lại.
+static const char *reset_reason_str(esp_reset_reason_t r) {
+  switch (r) {
+    case ESP_RST_POWERON:   return "POWERON";
+    case ESP_RST_EXT:       return "EXT";
+    case ESP_RST_SW:        return "SW";
+    case ESP_RST_PANIC:     return "PANIC";
+    case ESP_RST_INT_WDT:   return "INT_WDT";
+    case ESP_RST_TASK_WDT:  return "TASK_WDT";
+    case ESP_RST_WDT:       return "WDT";
+    case ESP_RST_DEEPSLEEP: return "DEEPSLEEP";
+    case ESP_RST_BROWNOUT:  return "BROWNOUT";
+    case ESP_RST_SDIO:      return "SDIO";
+    default:                return "UNKNOWN";
+  }
+}
+
 #define LED_PIN GPIO_NUM_48
 #define SENSOR_PERIOD_MS 2000
 #define PAIR_TIMEOUT_MS 1000
@@ -30,7 +53,9 @@ void task_sensor(void *pvParameters) {
   SensorSample s;
   MlTiming timing;
   ml_timing_init(&timing);
+  esp_task_wdt_add(NULL);   // đăng ký task_sensor với watchdog
   while (1) {
+    esp_task_wdt_reset();   // "còn sống", mỗi vòng 2 s
     sensors_read(&s);
     Serial.printf("[A] T: %.1f H: %.1f light: %u presence: %u valid: %d dht_fail: %u\n",
                   s.temperature, s.humidity, s.light, s.presence, s.valid, s.dht_fail);
@@ -68,6 +93,8 @@ void task_sensor(void *pvParameters) {
   }
 }
 
+// Không gắn watchdog cho task_espnow_tx: lúc hotspot tắt, task này quét channel và chờ mãi
+// (chuyện bình thường); gắn watchdog thì board sẽ bị reset oan.
 // task_espnow_tx: ghép cặp, lấy mẫu, đóng gói, gửi (có gửi lại), in thống kê.
 // Mỗi vòng while(1) làm theo thứ tự:
 //   (1) Chưa ghép cặp -> thử ghép 1 lần rồi quay lại đầu vòng. Hụt 5 lần liền thì quét
@@ -140,10 +167,8 @@ void task_espnow_tx(void *pvParameters) {
     pd.humidity = s.humidity;
     pd.light = s.light;
     pd.presence = s.presence;
-    // TODO 6 (Minh): lấy kết quả TinyML từ mẫu (task_sensor đã điền).
-    // điền 2 dòng: pd.anomaly = ..., pd.anomaly_score = ...  (bỏ 2 dòng tạm dưới)
     pd.anomaly = s.anomaly;
-    pd.anomaly_score = s.anomaly_score; 
+    pd.anomaly_score = s.anomaly_score;
     pd.dht_fail = s.dht_fail;
 
     // (4) Gửi, gửi lại theo tx_on_result. Mỗi lần gửi gọi tx_on_result đúng 1 lần.
@@ -196,6 +221,8 @@ void setup() {
   delay(2000);  // chờ USB CDC
   pinMode(LED_PIN, OUTPUT);
   Serial.println("===== NODE A =====");
+  Serial.printf("[WDT] reset_reason=%s\n", reset_reason_str(esp_reset_reason()));
+  esp_task_wdt_init(WDT_TIMEOUT_S, true);
 
   sensors_init();
   if (tinyml_init()) tinyml_self_test();
