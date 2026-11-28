@@ -1,6 +1,6 @@
 // Node A (#26): đọc cảm biến 2 s/lần, gửi PKT_DATA tới Node B bằng ESP-NOW unicast.
 // task_sensor --(sample_queue, 1 phần tử, luôn giữ mẫu MỚI NHẤT)--> task_espnow_tx
-// TinyML làm sau (#30 xong model): W1 gửi anomaly = 0, anomaly_score = -1 (CONTRACT mục 3).
+// T04: task_sensor chạy TinyML (model #30) cho mỗi mẫu hợp lệ, gửi anomaly/anomaly_score thật.
 //
 // Vì sao 2 task: đọc cảm biến (nhịp 2 s đều) tách khỏi gửi/ghép cặp/quét channel (có thể
 // chặn vài giây). Quét hotspot hay chờ Node B thì dòng cảm biến vẫn in đều (lab 13/11, L1).
@@ -10,22 +10,49 @@
 #include "sensors.h"
 #include "espnow_link.h"
 #include "node_a_logic.h"
+#include "tinyml.h"
 
 #define LED_PIN GPIO_NUM_48
 #define SENSOR_PERIOD_MS 2000
 #define PAIR_TIMEOUT_MS 1000
 #define PAIR_TRIES_BEFORE_SCAN 5  // ghép cặp hụt 5 lần liền -> quét lại channel
+#define ML_STATS_EVERY 5          // T04: 5 mẫu (~10 s) in 1 dòng thống kê thời gian suy luận
 
 QueueHandle_t sample_queue;
 
-// task_sensor: mỗi 2 s đọc 1 mẫu, in 1 dòng log, đẩy vào queue.
+// task_sensor: mỗi 2 s đọc 1 mẫu, chạy TinyML, in log, đẩy vào queue.
 // In cả mẫu lỗi (valid: 0) để thấy được lúc DHT20 hỏng; lọc mẫu lỗi là việc của task gửi.
+// T04: TinyML chạy Ở ĐÂY (không ở task gửi) vì: mỗi mẫu đo đều có score kể cả lúc chưa
+// ghép cặp (log đều 2 s/dòng, dễ chụp minh chứng); Invoke ~0,15 ms nên không làm lệch nhịp.
+// Dòng "[A] T: ..." GIỮ NGUYÊN định dạng (serial_to_csv.py bắt đúng dòng này), kết quả
+// TinyML in ở dòng "[ML] ..." riêng.
 void task_sensor(void *pvParameters) {
   SensorSample s;
+  MlTiming timing;
+  ml_timing_init(&timing);
   while (1) {
     sensors_read(&s);
     Serial.printf("[A] T: %.1f H: %.1f light: %u presence: %u valid: %d dht_fail: %u\n",
     s.temperature, s.humidity, s.light, s.presence, s.valid, s.dht_fail);
+
+    // TODO 5 (Minh): chạy TinyML cho mẫu này, điền s.anomaly / s.anomaly_score.
+    // Ví dụ log mong đợi (mỗi mẫu hợp lệ 1 dòng, cứ 5 lần chạy model thêm 1 dòng thống kê):
+    //   [ML] score 0.021 anomaly 0 (148 us)
+    //   [ML] thong ke: n=5 tb=150 us max=163 us
+    if (s.valid) {
+      // Ca 1: mẫu hợp lệ -> chạy model
+      // điền: float score; uint32_t us; bool ran = tinyml_run(...);
+      // điền: ml_decide(tinyml_params(), ...) -> ghi thẳng vào &s.anomaly, &s.anomaly_score
+      // điền: if (ran) { ml_timing_add(...); in dòng "[ML] score ..." ;
+      //                  timing.count % ML_STATS_EVERY == 0 thì in dòng "[ML] thong ke: ..." }
+      //       else in "[ML] khong chay duoc model -> gui score -1"
+      s.anomaly = 0;
+      s.anomaly_score = -1.0f;
+    } else {
+      // Ca 2: DHT20 lỗi -> không có số để chạy model
+      // điền: s.anomaly = ..., s.anomaly_score = ...
+    }
+
     xQueueOverwrite(sample_queue, &s);  // queue 1 phần tử: ghi đè mẫu cũ chưa gửi
     vTaskDelay(SENSOR_PERIOD_MS);
   }
@@ -103,8 +130,10 @@ void task_espnow_tx(void *pvParameters) {
     pd.humidity = s.humidity;
     pd.light = s.light;
     pd.presence = s.presence;
-    pd.anomaly= 0;
-    pd.anomaly_score = -1;  // -1 = chưa chạy TinyML (0 là một điểm số thật)
+    // TODO 6 (Minh): lấy kết quả TinyML từ mẫu (task_sensor đã điền).
+    // điền 2 dòng: pd.anomaly = ..., pd.anomaly_score = ...  (bỏ 2 dòng tạm dưới)
+    pd.anomaly = 0;
+    pd.anomaly_score = -1;  // -1 = không chạy được TinyML (0 là một điểm số thật)
     pd.dht_fail = s.dht_fail;
 
     // (4) Gửi, gửi lại theo tx_on_result. Mỗi lần gửi gọi tx_on_result đúng 1 lần.
@@ -143,7 +172,10 @@ void task_espnow_tx(void *pvParameters) {
   }
 }
 
-// setup: Serial -> cảm biến -> ESP-NOW -> quét hotspot -> tạo queue + 2 task.
+// setup: Serial -> cảm biến -> TinyML -> ESP-NOW -> quét hotspot -> tạo queue + 2 task.
+//   T04: tinyml_init + tự kiểm TRƯỚC khi quét hotspot, để dòng "[ML] tu kiem: PASS" luôn
+//   in ngay sau boot (quét hotspot có thể chặn lâu). Init lỗi thì vẫn chạy tiếp: Node A
+//   gửi score -1, Node B bỏ key anomaly_score (CONTRACT mục 5).
 //   delay(2000) chờ USB CDC của ESP32-S3 sẵn sàng, đồng thời giúp lần đọc DHT20 đầu
 //   không dính DHT20_ERROR_LASTREAD (millis() > 1000).
 //   espnow_link_scan_channel() chặn tới khi thấy hotspot: hotspot tắt thì chưa có task
@@ -156,6 +188,7 @@ void setup() {
   Serial.println("===== NODE A =====");
 
   sensors_init();
+  if (tinyml_init()) tinyml_self_test();
   if (!espnow_link_init()) {
     Serial.println("[A] FAIL espnow_link_init");
     return;
@@ -163,7 +196,9 @@ void setup() {
   espnow_link_scan_channel();
 
   sample_queue = xQueueCreate(1, sizeof(SensorSample));
-  xTaskCreate(task_sensor, "task_sensor", 4096, NULL, 2, NULL);
+  // T04: stack task_sensor 4096 -> 8192. Invoke của TFLite Micro + printf float dùng thêm
+  // stack; LAB3 đã gặp tràn stack 2048 với printf float. RAM còn dư nhiều (Node A ~13%).
+  xTaskCreate(task_sensor, "task_sensor", 8192, NULL, 2, NULL);
   xTaskCreate(task_espnow_tx, "task_espnow_tx", 4096, NULL, 2, NULL);
 }
 
