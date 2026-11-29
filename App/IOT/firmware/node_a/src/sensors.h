@@ -22,6 +22,10 @@ typedef struct {
   uint8_t  presence;     // 0/1, đã tính thời gian chờ phòng trống
   bool     valid;        // false: DHT20 lỗi hoặc ngoài khoảng -> KHÔNG gửi mẫu này
   uint16_t dht_fail;     // tổng số lần DHT20 lỗi từ lúc khởi động
+  // T04: kết quả TinyML. sensors_read() KHÔNG điền 2 trường này; task_sensor (main.cpp)
+  // điền ngay sau sensors_read() bằng tinyml_run + ml_decide.
+  uint8_t  anomaly;        // 0/1
+  float    anomaly_score;  // 0..1, -1 = không chạy được (DHT20 lỗi hoặc model lỗi)
 } SensorSample;
 
 // sensors_init: khởi tạo I2C + DHT20, chân PIR, trạng thái presence. Gọi 1 lần trong setup().
