@@ -2,6 +2,7 @@
 #include "net.h"
 
 #include <PubSubClient.h>
+#include <esp_task_wdt.h>  // W4: Task Watchdog
 #include <WiFi.h>
 #include <sys/time.h>
 
@@ -113,6 +114,10 @@ static bool mqtt_connect() {
     Serial.printf("FAIL rc=%d\n", s_mqtt.state());
     return false;
   }
+  // W4: chưa biết Gateway sống hay chết sau khi nối lại -> coi là chết. bridge.py giữ
+  // room1/gateway/status retained, nên ngay sau subscribe broker gửi lại trạng thái thật
+  // (vài chục ms). Không reset thì giá trị "online" cũ từ trước lúc rớt MQTT bị dùng tiếp.
+  s_gw_online = false;
   s_mqtt.subscribe(T_CMD, 1);
   s_mqtt.subscribe(T_CONFIG, 1);
   s_mqtt.subscribe(T_GW_STATUS, 1);
@@ -215,7 +220,9 @@ void net_init() {
 void task_net(void *pvParameters) {
   (void)pvParameters;
   uint32_t last_try = 0, last_offline_tel = 0;
+  esp_task_wdt_add(NULL);  // W4: đăng ký task_net với TWDT (30 s, main.cpp)
   while (1) {
+    esp_task_wdt_reset();  // W4: mỗi vòng ~10 ms; mqtt_connect chặn tối đa ~18 s < 30 s
     wifi_watchdog();
     if (WiFi.status() == WL_CONNECTED) {
       if (!s_mqtt.connected() && millis() - last_try > MQTT_RETRY_MS) {

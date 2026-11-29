@@ -5,7 +5,7 @@
 //   - net task (lệnh MQTT)  -> cmd.cpp -> control_apply_cmd
 //   - web task (W3, Khoa)   -> control_set_fan / control_set_light / control_set_mode
 //   - espnow task           -> control_on_node_a
-//   - control task (main)   -> control_tick mỗi 200 ms
+//   - control task (main)   -> control_tick mỗi 200 ms (W4: kèm luật offline)
 // Cả 4 task cùng đọc/ghi s_ctrl, s_node_a nên MỌI hàm đều khóa s_mutex.
 //
 // Phần cứng (giống code lab 10/11, BTL_work/lab_test_2026-11-10/2_nodeB_full, đã chạy):
@@ -33,6 +33,7 @@ static SemaphoreHandle_t s_mutex;
 static CtrlLogic s_ctrl;
 static NodeAData s_node_a;           // số liệu Node A mới nhất
 static uint32_t s_node_a_last_ms;    // millis() lúc nhận PKT_DATA mới nhất
+static LinkWatch s_link;             // W4: đếm thời gian mất broker/Gateway (chỉ control_tick dùng)
 static Adafruit_NeoPixel s_rgb(RGB_COUNT, RGB_PIN, NEO_GRB + NEO_KHZ800);
 
 // Trạng thái ĐÃ xuất ra chân, để chỉ ghi phần cứng khi có đổi (NeoPixel show() tốn
@@ -77,6 +78,7 @@ void control_init() {
   memset(&s_node_a, 0, sizeof(s_node_a));
   s_node_a.online = false;
   s_node_a_last_ms = 0;
+  link_watch_init(&s_link, millis());  // W4: boot 30 s chưa có broker/Gateway -> offline
 
   ledcSetup(FAN_LEDC_CH, FAN_PWM_FREQ, FAN_PWM_RES);
   ledcAttachPin(FAN_PIN, FAN_LEDC_CH);
@@ -215,21 +217,37 @@ CmdErr control_apply_cmd(const ParsedCmd *c) {
   return e;
 }
 
-bool control_tick(uint32_t manual_timeout_ms) {
+bool control_tick(const Thresholds *th, bool link_ok) {
   uint32_t now = millis();
   bool lost = false;  // Node A vừa bị coi là mất trong lần gọi này?
   lock();
   // Bước 1: Node A im quá 10 s -> mất
   if (s_node_a.online && now - s_node_a_last_ms > NODE_A_TIMEOUT_MS) {
-    s_node_a.online = false; 
+    s_node_a.online = false;
     lost = true;
   }
-  // Bước 2: áp luật phòng trống / hết giờ manual
   CtrlLogic before = s_ctrl;
-  ctrl_tick(&s_ctrl, s_node_a.online, s_node_a.presence, now, manual_timeout_ms);
+
+  // Bước 2: vào/ra offline
+  bool net_lost = link_watch_lost(&s_link, link_ok, now, LINK_LOST_MS);
+  bool net_changed = ctrl_set_net_lost(&s_ctrl, net_lost);
+
+  // Bước 3: áp luật phòng trống / hết giờ manual
+  ctrl_tick(&s_ctrl, s_node_a.online, s_node_a.presence, now, th->manual_timeout_s * 1000UL);
+
+  // Bước 4: chạy luật quạt/đèn khi đang OFFLINE
+  ctrl_offline_step(&s_ctrl, th, s_node_a.online, s_node_a.temperature,
+                    s_node_a.light, s_node_a.presence);
+
   apply_outputs_locked();
-  bool changed = lost || !same_state(before, s_ctrl);
+  bool changed = lost || net_changed || !same_state(before, s_ctrl);
+  bool is_lost = s_ctrl.net_lost;
   unlock();
-  if (lost) Serial.println("[B] node_a_online = false");  // in SAU unlock (Serial chậm)
+  // In SAU unlock (Serial chậm, giữ khóa lâu làm task khác chờ)
+  if (lost) Serial.println("[B] node_a_online = false");
+  if (net_changed) {
+    if (is_lost) Serial.println("[OFFLINE] Mat broker/Gateway >= 30 s -> Node B tu dieu khien");
+    else Serial.println("[OFFLINE] Co lai broker + Gateway -> ve che do truoc do");
+  }
   return changed;
 }

@@ -252,7 +252,11 @@ void ctrl_init(CtrlLogic *c) {
   c->light = false;
   c->mode = LMODE_AUTO;
   c->manual_since_ms = 0;
+  c->net_lost = false;
 }
+
+// W4: chế độ quay về khi không có lệnh tay (xem node_b_logic.h, trước ctrl_init).
+static LMode base_mode(const CtrlLogic *c) { return c->net_lost ? LMODE_OFFLINE : LMODE_AUTO; }
 
 CmdErr ctrl_set_fan(CtrlLogic *c, int level, bool is_rule, uint32_t now_ms) {
   if (level < 0 || level > 2) {
@@ -285,7 +289,8 @@ CmdErr ctrl_set_light(CtrlLogic *c, bool on, bool is_rule, uint32_t now_ms) {
 
 CmdErr ctrl_set_mode(CtrlLogic *c, LMode m, uint32_t now_ms) {
   if (m == LMODE_AUTO) {
-    c->mode = LMODE_AUTO;
+    // Đang mất mạng thì "auto" nghĩa là OFFLINE.
+    c->mode = base_mode(c);
     return CMD_OK;
   }
   if (m == LMODE_MANUAL) {
@@ -300,15 +305,15 @@ bool ctrl_tick(CtrlLogic *c, bool presence_known, bool presence, uint32_t now_ms
                uint32_t manual_timeout_ms) {
   // Ca 1: phòng trống (ưu tiên cao nhất, thắng cả lệnh tay)
   if (presence_known && !presence) {
-    if(c->fan == 0 && c->light == false && c->mode == LMODE_AUTO) return false;
+    if (c->fan == 0 && c->light == false && c->mode == base_mode(c)) return false;
     c->fan = 0;
     c->light = false;
-    c->mode = LMODE_AUTO;
+    c->mode = base_mode(c);
     return true;
   }
   // Ca 2: đang manual và đã hết giờ
   if (c->mode == LMODE_MANUAL && now_ms - c->manual_since_ms >= manual_timeout_ms) {
-    c->mode = LMODE_AUTO;
+    c->mode = base_mode(c);
     return true;
   }
   return false;             // Ca 3: không có gì đổi
@@ -411,4 +416,85 @@ bool cfg_tx_should_send(CfgTxState *s, uint32_t timeout_s, uint32_t now_ms) {
     return true;
   }
   return false;
+}
+
+// =====================================================================================
+// 8. Chế độ offline (W4)
+// =====================================================================================
+void link_watch_init(LinkWatch *w, uint32_t now_ms) {
+  w->down = true;
+  w->down_since_ms = now_ms;
+}
+
+// =====================================================================================
+// link_watch_lost: mất liên tục >= hold_ms chưa (test: test_link_watch_*)
+// =====================================================================================
+bool link_watch_lost(LinkWatch *w, bool link_ok, uint32_t now_ms, uint32_t hold_ms) {
+  if (link_ok) {
+    w->down = false;
+    return false;
+  }
+  if (!w->down) {
+    w->down = true;
+    w->down_since_ms = now_ms;
+  }
+  return (now_ms - w->down_since_ms) >= hold_ms;
+}
+
+// =====================================================================================
+// ctrl_set_net_lost: vào/ra OFFLINE (test: test_net_lost_*)
+// =====================================================================================
+bool ctrl_set_net_lost(CtrlLogic *c, bool lost) {
+  if (lost == c->net_lost) return false;
+  c->net_lost = lost;
+  if (lost && c->mode == LMODE_AUTO) {
+    c->mode = LMODE_OFFLINE;
+  }
+  if (!lost && c->mode == LMODE_OFFLINE) {
+    c->mode = LMODE_AUTO;
+  }
+  return true;
+}
+
+// =====================================================================================
+// rule_next_fan: hysteresis như RuleChain #47 (test: test_rule_next_fan_*)
+// =====================================================================================
+uint8_t rule_next_fan(uint8_t fan, float t, const Thresholds *th) {
+  if (fan == 0) {
+    if (t >= th->fan_on_2) return 2;
+    if (t >= th->fan_on_1) return 1;
+    return 0;
+  }
+  if (fan == 1) {
+    if (t >= th->fan_on_2) return 2;
+    if (t <= th->fan_off_1) return 0;
+    return 1;
+  }
+  // fan == 2
+  if (t <= th->fan_off_1) return 0;
+  if (t <= th->fan_off_2) return 1;
+  return 2;
+}
+
+// =====================================================================================
+// rule_next_light: bật đèn khi có người và tối, tắt khi quá sáng (test: test_rule_next_light)
+// =====================================================================================
+bool rule_next_light(bool on, uint16_t light, bool presence, const Thresholds *th) {
+  if (presence && light < th->light_dark) return true;
+  if (light > th->light_bright) return false;
+  return on;
+}
+
+// =====================================================================================
+// ctrl_offline_step: 1 bước luật quạt/đèn khi đang offline (test: test_offline_step_*)
+// =====================================================================================
+bool ctrl_offline_step(CtrlLogic *c, const Thresholds *th, bool sensors_ok, float t,
+                       uint16_t light, bool presence) {
+  if (c->mode != LMODE_OFFLINE || !sensors_ok) return false;
+  uint8_t nf = presence ? rule_next_fan(c->fan, t, th) : c->fan;
+  bool nl = rule_next_light(c->light, light, presence, th);
+  bool changed = (nf != c->fan) || (nl != c->light);
+  c->fan = nf;
+  c->light = nl;
+  return changed;
 }

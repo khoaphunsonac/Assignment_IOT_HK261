@@ -202,11 +202,19 @@ const char *lmode_str(LMode m);
 typedef struct {
   uint8_t  fan;              // 0..2
   bool     light;            // đèn bật?
-  LMode    mode;             // auto / manual (offline làm ở W4)
+  LMode    mode;             // auto / manual / offline
   uint32_t manual_since_ms;  // lúc có lệnh tay GẦN NHẤT (để tính manual_timeout_s)
+  bool     net_lost;         // W4: đang mất broker/Gateway > 30 s (mục 8). Quyết định
+                             // "chế độ nền": mất -> OFFLINE, không mất -> AUTO.
 } CtrlLogic;
 
-// ctrl_init: quạt 0, đèn tắt, auto (CONTRACT 13: mặc định khi khởi động là auto).
+// "Chế độ nền" (W4): chế độ mà Node B quay về khi KHÔNG có lệnh tay.
+//   net_lost = false -> LMODE_AUTO    (RuleChain điều khiển)
+//   net_lost = true  -> LMODE_OFFLINE (Node B tự chạy luật, mục 8)
+// Mọi chỗ trước đây "về auto" (phòng trống, hết giờ manual, setMode "auto") nay "về chế
+// độ nền". Khi online thì y hệt trước (44 test cũ không đổi).
+//
+// ctrl_init: quạt 0, đèn tắt, auto, net_lost = false (CONTRACT 13: mặc định là auto).
 void ctrl_init(CtrlLogic *c);
 
 // ctrl_set_fan: đặt mức quạt.
@@ -224,7 +232,8 @@ CmdErr ctrl_set_fan(CtrlLogic *c, int level, bool is_rule, uint32_t now_ms);
 CmdErr ctrl_set_light(CtrlLogic *c, bool on, bool is_rule, uint32_t now_ms);
 
 // ctrl_set_mode: lệnh setMode.
-//   LMODE_AUTO   -> mode = AUTO, CMD_OK (giữ nguyên quạt/đèn, RuleChain sẽ chỉnh tiếp).
+//   LMODE_AUTO   -> mode = chế độ nền (AUTO, hoặc OFFLINE nếu net_lost), CMD_OK
+//                   (giữ nguyên quạt/đèn, RuleChain hoặc luật offline chỉnh tiếp).
 //   LMODE_MANUAL -> mode = MANUAL, manual_since_ms = now_ms, CMD_OK.
 //   LMODE_OFFLINE hoặc giá trị khác -> CMD_BAD_PARAMS (Node B tự vào offline, người
 //   không đặt được; CONTRACT 6.2).
@@ -237,10 +246,11 @@ CmdErr ctrl_set_mode(CtrlLogic *c, LMode m, uint32_t now_ms);
 //   Ra  : true nếu fan/light/mode bị đổi (để main gửi telemetry ngay), false nếu không.
 //   Làm theo thứ tự ưu tiên:
 //     (1) presence_known && !presence (phòng trống): nếu chưa "tắt hết" thì
-//         fan = 0, light = false, mode = AUTO, trả true. Đã tắt hết rồi thì trả false
+//         fan = 0, light = false, mode = chế độ nền, trả true. Đã tắt hết rồi thì trả false
 //         (tránh gửi telemetry mỗi 200 ms). Xong (1) thì RETURN, không xét (2).
 //     (2) mode == MANUAL và đã qua manual_timeout_ms kể từ manual_since_ms:
-//         mode = AUTO (giữ quạt/đèn), trả true.
+//         mode = chế độ nền (giữ quạt/đèn), trả true. Mất mạng thì về OFFLINE, đúng
+//         CONTRACT 13: "hết giờ thì quay về offline nếu vẫn còn mất mạng".
 //     (3) còn lại: false.
 //   Node A mất (presence_known = false): KHÔNG tắt gì (không biết phòng có người hay
 //   không thì giữ nguyên, an toàn hơn tắt quạt khi đang có người).
@@ -332,3 +342,81 @@ void cfg_tx_on_pair(CfgTxState *s);
 //         false -> không gửi, KHÔNG đổi gì trong *s.
 //   Đúng cả khi millis() tràn.
 bool cfg_tx_should_send(CfgTxState *s, uint32_t timeout_s, uint32_t now_ms);
+
+// =====================================================================================
+// 8. Chế độ offline (W4, CONTRACT mục 8 và 13)
+// =====================================================================================
+// Khi Gateway (bridge.py) hoặc broker chết, RuleChain không gửi autoFan/autoLight nữa:
+// quạt đứng yên dù phòng nóng lên. Node B tự chạy CÙNG luật với RuleChain (#47) bằng bộ
+// ngưỡng đã lưu NVS (config_store), để phòng vẫn được điều khiển.
+//
+// Luồng (control_tick gọi ~200 ms/lần):
+//   link_ok = MQTT đang nối && room1/gateway/status = online      (task_net cung cấp)
+//   lost    = link_watch_lost(link_ok, ...)   -> true khi mất LIÊN TỤC >= 30 s
+//   ctrl_set_net_lost(lost)                   -> vào/ra OFFLINE
+//   ctrl_tick(...)                            -> phòng trống / hết giờ manual (như cũ)
+//   ctrl_offline_step(...)                    -> đang OFFLINE thì chạy luật quạt/đèn
+//
+// Vì sao chờ 30 s mới vào offline: bridge khởi động lại hay hotspot chập chờn vài giây là
+// chuyện thường; vào/ra offline liên tục thì quạt đổi theo 2 "người điều khiển" khác nhau.
+// Ra offline thì NGAY khi có lại (CONTRACT 13 "có lại cả broker và Gateway -> về chế độ
+// trước đó"), vì RuleChain đã nắm lại được.
+#define LINK_LOST_MS 30000u
+
+typedef struct {
+  bool     down;           // lần gọi trước link đang hỏng?
+  uint32_t down_since_ms;  // lúc BẮT ĐẦU hỏng (lần đầu thấy link_ok = false)
+} LinkWatch;
+
+// link_watch_init: gọi 1 lần lúc boot. Coi như "đang hỏng từ lúc now_ms": boot mà 30 s
+// chưa nối được broker/Gateway thì vào offline luôn (không chờ "có rồi mới mất").
+void link_watch_init(LinkWatch *w, uint32_t now_ms);
+
+// link_watch_lost: cập nhật và trả lời "đã mất liên tục >= hold_ms chưa".
+//   Vào : link_ok = MQTT nối && Gateway online; now_ms = millis(); hold_ms = LINK_LOST_MS.
+//   Ra  : true khi link hỏng liên tục từ down_since_ms tới now_ms được >= hold_ms.
+//   Làm : link_ok -> down = false, trả false (hết mất ngay, không đợi).
+//         !link_ok và trước đó chưa down -> down = true, down_since_ms = now_ms.
+//         rồi so now_ms - down_since_ms >= hold_ms (đúng cả khi millis() tràn).
+bool link_watch_lost(LinkWatch *w, bool link_ok, uint32_t now_ms, uint32_t hold_ms);
+
+// ctrl_set_net_lost: báo cho logic biết đang mất mạng hay không.
+//   Vào : lost = kết quả link_watch_lost.
+//   Ra  : true nếu net_lost VỪA đổi (để in log + gửi telemetry), false nếu như cũ.
+//   Làm :
+//     vừa mất (lost && !net_lost)  : net_lost = true;  mode AUTO -> OFFLINE.
+//                                    Đang MANUAL thì GIỮ manual (người vừa bấm, tôn trọng
+//                                    lệnh tay; hết giờ ctrl_tick sẽ đưa về OFFLINE).
+//     vừa có lại (!lost && net_lost): net_lost = false; mode OFFLINE -> AUTO.
+//                                    Đang MANUAL thì giữ manual.
+//     không đổi                     : không làm gì, trả false.
+bool ctrl_set_net_lost(CtrlLogic *c, bool lost);
+
+// rule_next_fan: mức quạt tiếp theo theo nhiệt độ, có hysteresis. Y HỆT node
+// "Tinh muc quat, den" trong App/IOT/coreiot/rulechain_room1_auto.json (#47).
+//   Vào : fan = mức hiện tại 0..2, t = nhiệt độ (°C, đã trung bình 2 lần đo), th = ngưỡng.
+//   Ra  : mức mới 0..2.
+//     fan 0: t >= fan_on_2 -> 2; t >= fan_on_1 -> 1; còn lại 0
+//     fan 1: t >= fan_on_2 -> 2; t <= fan_off_1 -> 0; còn lại 1
+//     fan 2: t <= fan_off_1 -> 0; t <= fan_off_2 -> 1; còn lại 2
+//   Hysteresis: bật ở 31 nhưng phải xuống 29 mới tắt, để nhiệt độ dao động quanh 30-31
+//   không làm quạt bật/tắt liên tục.
+uint8_t rule_next_fan(uint8_t fan, float t, const Thresholds *th);
+
+// rule_next_light: đèn tiếp theo. Y HỆT RuleChain:
+//   presence && light < light_dark -> true (có người, tối thì bật)
+//   light > light_bright           -> false (sáng thì tắt)
+//   còn lại                         -> giữ nguyên on
+bool rule_next_light(bool on, uint16_t light, bool presence, const Thresholds *th);
+
+// ctrl_offline_step: đang OFFLINE thì chạy luật quạt/đèn (thay RuleChain).
+//   Vào : th = ngưỡng NVS; sensors_ok = Node A đang online (có số liệu); t, light, presence
+//         = số liệu Node A mới nhất.
+//   Ra  : true nếu fan hoặc light đổi.
+//   Làm : mode khác OFFLINE hoặc !sensors_ok -> không làm gì, false (Node A mất thì giữ
+//         nguyên, giống ctrl_tick).
+//         Quạt: CHỈ khi presence = true mới tính rule_next_fan (RuleChain cũng bỏ qua khi
+//         phòng trống; phòng trống đã có ctrl_tick tắt hết).
+//         Đèn : rule_next_light.
+bool ctrl_offline_step(CtrlLogic *c, const Thresholds *th, bool sensors_ok, float t,
+                       uint16_t light, bool presence);
