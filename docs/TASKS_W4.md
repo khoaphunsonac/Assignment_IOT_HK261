@@ -32,7 +32,7 @@ Code: branch + PR như cũ. Báo cáo (`Report/`) là docs: **push thẳng main*
 | 45 | #56 | OTA phía Gateway | Tuấn | Comment lần 3 (29/11): log minh chứng không khớp code, chụp lại terminal thật. **Chặn #65** |
 | 64 | #72 | Bridge lưu tạm, gửi bù (T15) | Tuấn | Code đạt, còn minh chứng lab |
 | 66 | #73 | Isolation Forest (T09) | Tuấn | Chưa đạt: conflict, đặc trưng model, log không khớp code |
-| 67 | #74 | Script đo đạc chương 4 | Tuấn | Chưa đạt: lỗi `latency_cmd` (id), CSV fake sửa tay. **Chặn mục 6 (đo đạc)** |
+| 67 | #74 | Script đo đạc chương 4 | **Khoa** (chuyển từ Tuấn 30/11, không trừ %) | Chưa đạt: lỗi `latency_cmd` (id), CSV fake sửa tay. **Chặn mục 6 (đo đạc)** |
 | 68 | #75 | `gateway.md` | Tuấn | Bỏ phần `ai_ml_run.py` |
 | 65 | - | Test OTA thật + đo thời gian OTA | Tuấn | Chưa làm, cần #56 merge, làm ở lab W4 (mục 6) |
 | 62 | #77 | AI Gateway 3 sự kiện luật (T09) | Phú | Mở PR 29/11 (trễ hạn 26/11), chờ review |
@@ -110,9 +110,9 @@ Phần firmware của Minh (chương 3: Node A, Node B, ESP-NOW, OTA phía thi�
 
 Ưu tiên **tồn W3 (mục 2) trước**, rồi mới tới mục 6-8.
 
-- **Tuấn:** #56, #72, #73, #74, #75 theo comment; #65 ở lab; #82; báo cáo phần Gateway.
+- **Tuấn:** #56, #72, #73, #75 theo comment; #65 ở lab; #82; báo cáo phần Gateway.
 - **Phú:** sửa #77, #78 theo review; `ai_ui.md`; báo cáo phần AI trên Gateway + giao diện.
-- **Khoa:** #83 (gom bảng số liệu chương 4); báo cáo phần Webserver + CoreIOT; nhận dựng video ở W5 nên quay thử trước 1-2 đoạn để thống nhất khung hình.
+- **Khoa:** #74 (sửa tiếp trên nhánh `67-measure-scripts` theo comment PR, xong thì làm luôn #83), #83 (gom bảng số liệu chương 4); báo cáo phần Webserver + CoreIOT; nhận dựng video ở W5 nên quay thử trước 1-2 đoạn để thống nhất khung hình.
 
 ---
 
