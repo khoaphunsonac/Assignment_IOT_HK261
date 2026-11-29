@@ -8,9 +8,14 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
-from measure import print_stats, save_csv, load_env
+from measure import (
+    calc_cmd_latencies,
+    calc_latency_up,
+    load_env,
+    print_stats,
+    save_csv,
+)
 
 
 class TestMeasureTool(unittest.TestCase):
@@ -19,6 +24,28 @@ class TestMeasureTool(unittest.TestCase):
 
     def tearDown(self):
         self.temp_dir.cleanup()
+
+    def test_calc_latency_up(self):
+        """Kiểm tra hàm thuần tính độ trễ dữ liệu từ thiết bị lên đích."""
+        # 1. Trường hợp bình thường
+        self.assertEqual(calc_latency_up(1700000000000, 1700000000045), 45)
+        # 2. Trường hợp lệch giờ (seen < device) không bao giờ âm
+        self.assertEqual(calc_latency_up(1700000000050, 1700000000000), 0)
+
+    def test_calc_cmd_latencies(self):
+        """Kiểm tra hàm thuần phân tách độ trễ lệnh (local vs cloud)."""
+        # Tổng 85.5 ms, local từ 100.000 đến 100.012 (12 ms) -> cloud 73.5 ms
+        t_total = 85.5
+        t_cmd = 100.0
+        t_resp = 100.012
+        local_ms, cloud_ms = calc_cmd_latencies(t_total, t_cmd, t_resp)
+        self.assertEqual(local_ms, 12.0)
+        self.assertEqual(cloud_ms, 73.5)
+
+        # Trường hợp không bắt được lệnh local (t_cmd = 0)
+        local_ms2, cloud_ms2 = calc_cmd_latencies(50.0, 0, 0)
+        self.assertEqual(local_ms2, 0.0)
+        self.assertEqual(cloud_ms2, 50.0)
 
     def test_save_csv(self):
         """Kiểm tra lưu dữ liệu đo ra file CSV đúng chuẩn."""
@@ -40,9 +67,7 @@ class TestMeasureTool(unittest.TestCase):
 
     def test_print_stats(self):
         """Kiểm tra tính toán thống kê (không văng lỗi khi danh sách rỗng hoặc có số liệu)."""
-        # Không có phần tử
         print_stats("test_empty", [])
-        # Có phần tử
         print_stats("test_valid", [10.0, 20.0, 30.0], "ms")
 
     def test_load_env(self):

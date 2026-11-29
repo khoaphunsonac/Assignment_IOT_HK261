@@ -3,8 +3,8 @@
 measure.py - Công cụ đo đạc các chỉ số hiệu năng phục vụ Chương 4 Báo cáo (Issue #67)
 Khớp 100% tài liệu TASKS_W3.md (mục 4) và CONTRACT.md.
 Các phép đo:
-  1. latency_up  : Đo độ trễ truyền dữ liệu từ Node B lên CoreIOT Cloud.
-  2. latency_cmd : Đo độ trễ phát lệnh điều khiển hai chiều tới Node B và tách đoạn Cloud / Local.
+  1. latency_up  : Đo độ trễ truyền dữ liệu từ Node B lên CoreIOT qua REST API (poll 200ms).
+  2. latency_cmd : Đo độ trễ phát lệnh RPC hai chiều qua REST API CoreIOT và phân rã Local / Cloud.
   3. recovery    : Đo thời gian tự phục hồi của hệ thống khi mất kết nối mạng.
 Tác giả: Tuấn (TV2 - Gateway)
 """
@@ -19,7 +19,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 import urllib.request
 import urllib.error
 
@@ -59,8 +59,34 @@ MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 
 
+# -------------------------------------------------------------
+# Các hàm thuần tính toán độ trễ (phục vụ unit test)
+# -------------------------------------------------------------
+def calc_latency_up(ts_device: int, ts_seen: int) -> int:
+    """Tính độ trễ dữ liệu từ thiết bị lên đích (ms)."""
+    return max(0, int(ts_seen - ts_device))
+
+
+def calc_cmd_latencies(
+    total_latency_ms: float, t_cmd_local: float, t_resp_local: float
+) -> Tuple[float, float]:
+    """
+    Tính phân rã độ trễ lệnh: (local_latency_ms, cloud_latency_ms).
+    t_cmd_local và t_resp_local là timestamp giây (time.time()) ghi nhận tại broker local.
+    """
+    if t_cmd_local > 0 and t_resp_local >= t_cmd_local:
+        local_ms = round((t_resp_local - t_cmd_local) * 1000.0, 2)
+    else:
+        local_ms = 0.0
+    cloud_ms = round(max(0.0, float(total_latency_ms) - local_ms), 2)
+    return local_ms, cloud_ms
+
+
+# -------------------------------------------------------------
+# Các hàm giao tiếp REST API CoreIOT
+# -------------------------------------------------------------
 def get_coreiot_jwt_token(host: str, username: str, password: str) -> Optional[str]:
-    """Lấy JWT token từ ThingsBoard / CoreIOT REST API."""
+    """Lấy JWT token từ CoreIOT / ThingsBoard REST API."""
     if not username or not password:
         return None
     url = f"https://{host}/api/auth/login"
@@ -76,8 +102,63 @@ def get_coreiot_jwt_token(host: str, username: str, password: str) -> Optional[s
             data = json.loads(resp.read().decode("utf-8"))
             return data.get("token")
     except Exception as e:
-        logger.warning("Không thể đăng nhập lấy JWT token từ CoreIOT REST: %s", e)
+        logger.warning("Không thể đăng nhập lấy JWT token từ CoreIOT REST (%s): %s", url, e)
         return None
+
+
+def poll_coreiot_telemetry_ts(host: str, token: str, device_id: str) -> Optional[int]:
+    """Đọc timestamp telemetry mới nhất của thiết bị qua REST API CoreIOT."""
+    url = f"https://{host}/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries?keys=temperature,humidity,fan_level"
+    req = urllib.request.Request(
+        url,
+        headers={"X-Authorization": f"Bearer {token}", "Accept": "application/json"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=3) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            latest_ts = 0
+            for key_entries in data.values():
+                if isinstance(key_entries, list) and key_entries:
+                    ts = key_entries[0].get("ts", 0)
+                    if ts > latest_ts:
+                        latest_ts = ts
+            return latest_ts if latest_ts > 0 else None
+    except Exception as e:
+        logger.debug("Lỗi khi poll telemetry từ CoreIOT: %s", e)
+        return None
+
+
+def send_coreiot_rpc_twoway(
+    host: str, token: str, device_id: str, method: str, params: Any, timeout_ms: int = 5000
+) -> Tuple[float, Optional[Dict[str, Any]]]:
+    """
+    Gửi lệnh RPC 2 chiều qua REST API CoreIOT (POST /api/plugins/rpc/twoway/{device_id})
+    Trả về: (thời gian phản hồi ms, kết quả phản hồi).
+    """
+    url = f"https://{host}/api/plugins/rpc/twoway/{device_id}"
+    req_data = json.dumps({"method": method, "params": params, "timeout": timeout_ms}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=req_data,
+        headers={
+            "X-Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    t_start = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=(timeout_ms / 1000.0) + 2.0) as resp:
+            t_end = time.time()
+            total_lat = (t_end - t_start) * 1000.0
+            resp_body = json.loads(resp.read().decode("utf-8"))
+            return total_lat, resp_body
+    except Exception as e:
+        total_lat = (time.time() - t_start) * 1000.0
+        logger.warning("Lỗi RPC CoreIOT REST: %s", e)
+        return total_lat, None
 
 
 def print_stats(name: str, values: List[float], unit: str = "ms"):
@@ -110,60 +191,98 @@ def save_csv(path: Path, header: List[str], rows: List[List[Any]]):
 # -------------------------------------------------------------
 def run_latency_up(n: int = 5, output_file: Optional[Path] = None, fake_mode: bool = False):
     """
-    Đo độ trễ = thời điểm nhận bản tin - ts gốc của Node B.
-    Hỗ trợ chế độ --fake để kiểm thử nhanh trên broker local.
+    Đo độ trễ truyền bản tin từ Node B lên CoreIOT.
+    - Cloud mode: Poll telemetry mới nhất của room1-node-b qua REST API CoreIOT (200ms/lần).
+    - Fake mode (--fake): Đo thời gian nhận tại broker local khi chạy test với fake_node_b.
     """
     out_path = output_file or (
         DEFAULT_REPORT_DIR / ("latency_up_fake.csv" if fake_mode else "latency_up.csv")
     )
-    logger.info("Bắt đầu đo latency_up (N=%d, Fake=%s)...", n, fake_mode)
+    logger.info("Bắt đầu đo latency_up (N=%d, FakeMode=%s)...", n, fake_mode)
 
     records = []
     latencies = []
 
-    client = mqtt.Client(client_id="measure-latency-up")
-    received_event = threading.Event()
-    last_msg = {}
+    # Kiểm tra JWT token nếu chạy chế độ Cloud thật
+    jwt_token = None
+    if not fake_mode and COREIOT_USER and COREIOT_PASSWORD and COREIOT_NODE_B_ID:
+        jwt_token = get_coreiot_jwt_token(COREIOT_HOST, COREIOT_USER, COREIOT_PASSWORD)
+        if jwt_token:
+            logger.info("Đã lấy thành công JWT Token từ CoreIOT Cloud (%s)", COREIOT_HOST)
+        else:
+            logger.warning("Không lấy được JWT Token, chuyển về đo qua broker local.")
 
-    def on_message(c, userdata, msg):
-        nonlocal last_msg
-        now_ms = int(time.time() * 1000)
-        try:
-            payload = json.loads(msg.payload.decode("utf-8"))
-            ts_device = payload.get("ts")
-            if ts_device:
-                last_msg = {"ts_device": ts_device, "ts_recv": now_ms}
-                received_event.set()
-        except Exception:
-            pass
+    if jwt_token and COREIOT_NODE_B_ID and not fake_mode:
+        # Chế độ đo thật qua REST API CoreIOT (TASKS #67)
+        logger.info("Đo qua REST API CoreIOT thiết bị ID: %s", COREIOT_NODE_B_ID)
+        last_seen_ts = poll_coreiot_telemetry_ts(COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID) or 0
+        logger.info("Timestamp khởi đầu trên Cloud: %s", last_seen_ts)
 
-    client.on_message = on_message
-    try:
-        client.connect(MQTT_HOST, MQTT_PORT, 60)
-        client.subscribe("room1/telemetry", qos=0)
-        client.loop_start()
-    except Exception as e:
-        logger.error("Không thể kết nối tới MQTT Broker: %s", e)
-        return
-
-    try:
         for i in range(1, n + 1):
-            received_event.clear()
-            logger.info("Đang chờ bản tin telemetry thứ %d/%d...", i, n)
-            if not received_event.wait(timeout=10):
-                logger.warning("Hết thời gian chờ bản tin telemetry %d!", i)
-                continue
-
-            ts_dev = last_msg["ts_device"]
-            ts_rec = last_msg["ts_recv"]
-            lat = max(0, ts_rec - ts_dev)
-            latencies.append(lat)
-            records.append([i, ts_dev, ts_rec, lat])
-            logger.info("  Lần %d: ts_dev=%d, ts_rec=%d -> Độ trễ = %d ms", i, ts_dev, ts_rec, lat)
+            logger.info("Đang chờ bản tin telemetry mới trên Cloud lần %d/%d (poll 200ms)...", i, n)
+            t_start_wait = time.time()
+            found = False
+            while time.time() - t_start_wait < 15.0:
+                current_ts = poll_coreiot_telemetry_ts(COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID)
+                now_ms = int(time.time() * 1000)
+                if current_ts and current_ts > last_seen_ts:
+                    lat = calc_latency_up(current_ts, now_ms)
+                    last_seen_ts = current_ts
+                    latencies.append(lat)
+                    records.append([i, current_ts, now_ms, lat])
+                    logger.info("  Lần %d: ts_dev=%d, ts_seen=%d -> Độ trễ Cloud = %d ms", i, current_ts, now_ms, lat)
+                    found = True
+                    break
+                time.sleep(0.2)
+            if not found:
+                logger.warning("Hết thời gian chờ bản tin mới lần %d!", i)
             time.sleep(1.0)
-    finally:
-        client.loop_stop()
-        client.disconnect()
+
+    else:
+        # Chế độ Fake / Local broker
+        client = mqtt.Client(client_id=f"measure-latency-up-{int(time.time())}")
+        received_event = threading.Event()
+        last_msg = {}
+
+        def on_message(c, userdata, msg):
+            nonlocal last_msg
+            now_ms = int(time.time() * 1000)
+            try:
+                payload = json.loads(msg.payload.decode("utf-8"))
+                ts_device = payload.get("ts")
+                if ts_device:
+                    last_msg = {"ts_device": ts_device, "ts_recv": now_ms}
+                    received_event.set()
+            except Exception:
+                pass
+
+        client.on_message = on_message
+        try:
+            client.connect(MQTT_HOST, MQTT_PORT, 60)
+            client.subscribe("room1/telemetry", qos=0)
+            client.loop_start()
+        except Exception as e:
+            logger.error("Không thể kết nối tới MQTT Broker: %s", e)
+            return
+
+        try:
+            for i in range(1, n + 1):
+                received_event.clear()
+                logger.info("Đang chờ bản tin telemetry thứ %d/%d...", i, n)
+                if not received_event.wait(timeout=10):
+                    logger.warning("Hết thời gian chờ bản tin telemetry %d!", i)
+                    continue
+
+                ts_dev = last_msg["ts_device"]
+                ts_rec = last_msg["ts_recv"]
+                lat = calc_latency_up(ts_dev, ts_rec)
+                latencies.append(lat)
+                records.append([i, ts_dev, ts_rec, lat])
+                logger.info("  Lần %d: ts_dev=%d, ts_rec=%d -> Độ trễ = %d ms", i, ts_dev, ts_rec, lat)
+                time.sleep(1.0)
+        finally:
+            client.loop_stop()
+            client.disconnect()
 
     header = ["iteration", "ts_device", "ts_received", "latency_ms"]
     save_csv(out_path, header, records)
@@ -175,18 +294,21 @@ def run_latency_up(n: int = 5, output_file: Optional[Path] = None, fake_mode: bo
 # -------------------------------------------------------------
 def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: bool = False):
     """
-    Gửi lệnh setFan hai chiều và đo tổng thời gian tới khi có phản hồi,
-    đồng thời đo thời gian tại local broker để phân tách đoạn Cloud và Local.
+    Gửi RPC setFan hai chiều và đo tổng thời gian tới khi có phản hồi.
+    - Cloud mode: Gửi RPC qua REST API CoreIOT (/api/plugins/rpc/twoway/{device_id}),
+      song song nghe room1/cmd và room1/cmd/resp ở local để phân tách đoạn Local và Cloud.
+    - Fake mode: Gửi RPC trực tiếp ở local broker.
     """
     out_path = output_file or (
         DEFAULT_REPORT_DIR / ("latency_cmd_fake.csv" if fake_mode else "latency_cmd.csv")
     )
-    logger.info("Bắt đầu đo latency_cmd (N=%d, Fake=%s)...", n, fake_mode)
+    logger.info("Bắt đầu đo latency_cmd (N=%d, FakeMode=%s)...", n, fake_mode)
 
     records = []
     total_latencies = []
 
-    client = mqtt.Client(client_id="measure-latency-cmd")
+    # Giám sát local broker để ghi nhận thời điểm cmd và cmd_resp
+    client = mqtt.Client(client_id=f"measure-latency-cmd-{int(time.time())}")
     resp_event = threading.Event()
     local_times: Dict[str, float] = {}
 
@@ -214,32 +336,45 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
         logger.error("Không thể kết nối tới MQTT Broker: %s", e)
         return
 
+    jwt_token = None
+    if not fake_mode and COREIOT_USER and COREIOT_PASSWORD and COREIOT_NODE_B_ID:
+        jwt_token = get_coreiot_jwt_token(COREIOT_HOST, COREIOT_USER, COREIOT_PASSWORD)
+
     try:
         for i in range(1, n + 1):
             cmd_id = f"meas-{i}-{int(time.time())}"
-            cmd_payload = {"id": cmd_id, "method": "setFan", "params": (i % 2) + 1}
+            target_fan = (i % 2) + 1
 
-            resp_event.clear()
-            start_time = time.time()
+            if jwt_token and COREIOT_NODE_B_ID and not fake_mode:
+                # Gửi RPC qua REST API CoreIOT (TASKS #67)
+                logger.info("Lần %d: Phát RPC setFan=%d qua CoreIOT REST API...", i, target_fan)
+                total_lat, resp = send_coreiot_rpc_twoway(
+                    COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID, "setFan", target_fan
+                )
+                t_sent = local_times.get(f"{cmd_id}_sent", 0)
+                t_resp = local_times.get(f"{cmd_id}_resp", 0)
+                local_lat, cloud_lat = calc_cmd_latencies(total_lat, t_sent, t_resp)
+            else:
+                # Gửi RPC qua Local Broker
+                cmd_payload = {"id": cmd_id, "method": "setFan", "params": target_fan}
+                resp_event.clear()
+                start_time = time.time()
+                client.publish("room1/cmd", json.dumps(cmd_payload), qos=1)
 
-            # Phát lệnh
-            client.publish("room1/cmd", json.dumps(cmd_payload), qos=1)
+                if not resp_event.wait(timeout=5):
+                    logger.warning("Lần %d: Hết thời gian chờ phản hồi!", i)
+                    continue
 
-            if not resp_event.wait(timeout=5):
-                logger.warning("Lần %d: Hết thời gian chờ phản hồi!", i)
-                continue
-
-            end_time = time.time()
-            total_lat = (end_time - start_time) * 1000.0
-            t_sent = local_times.get(f"{cmd_id}_sent", start_time)
-            t_resp = local_times.get(f"{cmd_id}_resp", end_time)
-            local_lat = max(0.0, (t_resp - t_sent) * 1000.0)
-            cloud_lat = max(0.0, total_lat - local_lat)
+                end_time = time.time()
+                total_lat = (end_time - start_time) * 1000.0
+                t_sent = local_times.get(f"{cmd_id}_sent", start_time)
+                t_resp = local_times.get(f"{cmd_id}_resp", end_time)
+                local_lat, cloud_lat = calc_cmd_latencies(total_lat, t_sent, t_resp)
 
             total_latencies.append(total_lat)
-            records.append([i, cmd_id, round(total_lat, 2), round(local_lat, 2), round(cloud_lat, 2)])
+            records.append([i, cmd_id, round(total_lat, 2), local_lat, cloud_lat])
             logger.info(
-                "  Lần %d: Tổng độ trễ=%.2f ms (Local=%.2f ms, Cloud/Network=%.2f ms)",
+                "  Lần %d: Tổng độ trễ=%.2f ms (Local=%.2f ms, Cloud=%.2f ms)",
                 i,
                 total_lat,
                 local_lat,
@@ -261,7 +396,7 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
 def run_recovery(n: int = 3, output_file: Optional[Path] = None, fake_mode: bool = False):
     """
     Đo thời gian hệ thống tự phục hồi sau sự cố mạng:
-    Tính từ lúc kết nối lại tới khi bản tin telemetry đầu tiên xuất hiện.
+    Tính từ lúc kết nối lại tới khi bản tin telemetry đầu tiên xuất hiện trên CoreIOT (hoặc local).
     """
     out_path = output_file or (
         DEFAULT_REPORT_DIR / ("recovery_fake.csv" if fake_mode else "recovery.csv")
@@ -271,7 +406,11 @@ def run_recovery(n: int = 3, output_file: Optional[Path] = None, fake_mode: bool
     recovery_times = []
     records = []
 
-    client = mqtt.Client(client_id="measure-recovery")
+    jwt_token = None
+    if not fake_mode and COREIOT_USER and COREIOT_PASSWORD and COREIOT_NODE_B_ID:
+        jwt_token = get_coreiot_jwt_token(COREIOT_HOST, COREIOT_USER, COREIOT_PASSWORD)
+
+    client = mqtt.Client(client_id=f"measure-recovery-{int(time.time())}")
     rec_event = threading.Event()
 
     def on_message(c, userdata, msg):
@@ -293,10 +432,22 @@ def run_recovery(n: int = 3, output_file: Optional[Path] = None, fake_mode: bool
             input(f"[Lần {i}/{n}] Hãy bật lại mạng / hotspot / bridge, sau đó nhấn Enter để bắt đầu bấm giờ...")
 
             start_t = time.time()
-            rec_event.clear()
-            logger.info("Đang đếm thời gian tới khi có telemetry mới...")
+            logger.info("Đang đếm thời gian tới khi có telemetry mới phục hồi...")
 
-            if not rec_event.wait(timeout=60):
+            found = False
+            if jwt_token and COREIOT_NODE_B_ID and not fake_mode:
+                last_ts = poll_coreiot_telemetry_ts(COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID) or 0
+                while time.time() - start_t < 60.0:
+                    curr = poll_coreiot_telemetry_ts(COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID)
+                    if curr and curr > last_ts:
+                        found = True
+                        break
+                    time.sleep(0.2)
+            else:
+                rec_event.clear()
+                found = rec_event.wait(timeout=60)
+
+            if not found:
                 logger.warning("Quá 60s không thấy dữ liệu phục hồi!")
                 continue
 
