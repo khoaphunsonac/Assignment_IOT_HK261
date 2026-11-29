@@ -427,7 +427,7 @@ void link_watch_init(LinkWatch *w, uint32_t now_ms) {
 }
 
 // =====================================================================================
-// TODO 1 (W4) link_watch_lost: mất liên tục >= hold_ms chưa (test: test_link_watch_*)
+// link_watch_lost: mất liên tục >= hold_ms chưa (test: test_link_watch_*)
 // =====================================================================================
 bool link_watch_lost(LinkWatch *w, bool link_ok, uint32_t now_ms, uint32_t hold_ms) {
   if (link_ok) {
@@ -442,7 +442,7 @@ bool link_watch_lost(LinkWatch *w, bool link_ok, uint32_t now_ms, uint32_t hold_
 }
 
 // =====================================================================================
-// TODO 2 (W4) ctrl_set_net_lost: vào/ra OFFLINE (test: test_net_lost_*)
+// ctrl_set_net_lost: vào/ra OFFLINE (test: test_net_lost_*)
 // =====================================================================================
 bool ctrl_set_net_lost(CtrlLogic *c, bool lost) {
   if (lost == c->net_lost) return false;
@@ -457,7 +457,7 @@ bool ctrl_set_net_lost(CtrlLogic *c, bool lost) {
 }
 
 // =====================================================================================
-// TODO 3 (W4) rule_next_fan: hysteresis (test: test_rule_next_fan_*)
+// rule_next_fan: hysteresis như RuleChain #47 (test: test_rule_next_fan_*)
 // =====================================================================================
 uint8_t rule_next_fan(uint8_t fan, float t, const Thresholds *th) {
   if (fan == 0) {
@@ -477,7 +477,7 @@ uint8_t rule_next_fan(uint8_t fan, float t, const Thresholds *th) {
 }
 
 // =====================================================================================
-// TODO 4 (W4) rule_next_light (test: test_rule_next_light)
+// rule_next_light: bật đèn khi có người và tối, tắt khi quá sáng (test: test_rule_next_light)
 // =====================================================================================
 bool rule_next_light(bool on, uint16_t light, bool presence, const Thresholds *th) {
   if (presence && light < th->light_dark) return true;
@@ -486,7 +486,7 @@ bool rule_next_light(bool on, uint16_t light, bool presence, const Thresholds *t
 }
 
 // =====================================================================================
-// TODO 5 (W4) ctrl_offline_step (test: test_offline_step_*)
+// ctrl_offline_step: 1 bước luật quạt/đèn khi đang offline (test: test_offline_step_*)
 // =====================================================================================
 bool ctrl_offline_step(CtrlLogic *c, const Thresholds *th, bool sensors_ok, float t,
                        uint16_t light, bool presence) {
