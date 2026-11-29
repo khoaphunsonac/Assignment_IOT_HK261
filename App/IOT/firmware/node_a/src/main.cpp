@@ -1,6 +1,8 @@
 // Node A (#26): đọc cảm biến 2 s/lần, gửi PKT_DATA tới Node B bằng ESP-NOW unicast.
 // task_sensor --(sample_queue, 1 phần tử, luôn giữ mẫu MỚI NHẤT)--> task_espnow_tx
 // T04: task_sensor chạy TinyML (model #30) cho mỗi mẫu hợp lệ, gửi anomaly/anomaly_score thật.
+// W4: Task Watchdog 30 s cho task_sensor. Không gắn task_espnow_tx vì lúc mất hotspot nó quét
+// channel, có thể chặn lâu hơn 30 s mà vẫn là hoạt động đúng.
 //
 // Vì sao 2 task: đọc cảm biến (nhịp 2 s đều) tách khỏi gửi/ghép cặp/quét channel (có thể
 // chặn vài giây). Quét hotspot hay chờ Node B thì dòng cảm biến vẫn in đều (lab 13/11, L1).

@@ -71,7 +71,7 @@ bool tinyml_init() {
   return true;
 }
 
-// TODO 4 (Minh): chạy model 1 lần.
+// tinyml_run: chạy model 1 lần.
 // Ví dụ (model hiện tại): (29.0, 45.0) -> true, *score ~0.02, *us ~150
 // Các bước:
 //   (a) chưa init được (s_itp == nullptr) -> false
@@ -81,8 +81,8 @@ bool tinyml_init() {
 //       Chỉ bao quanh Invoke (phần suy luận), không tính chuẩn hóa.
 //   (e) Invoke trả khác kTfLiteOk -> false
 //   (f) *score = s_out->data.f[0]; true
-// Tham khảo: ml_score() trong tinyml_check (lab 25/11) làm đúng (b)-(f), chỉ khác là
-// chuẩn hóa viết thẳng, ở đây phải dùng ml_make_input.
+// Cùng cách làm với ml_score() trong tinyml_check (lab 25/11), nhưng chuẩn hóa qua
+// ml_make_input để dùng chung công thức đã có unit test.
 bool tinyml_run(float t, float h, float *score, uint32_t *us) {
   // (a) Chưa init được
   if (s_itp == nullptr) {

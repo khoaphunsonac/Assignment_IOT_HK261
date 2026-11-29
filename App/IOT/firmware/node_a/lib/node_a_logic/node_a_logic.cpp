@@ -90,7 +90,7 @@ bool config_pkt_parse(const uint8_t *data, int len, uint16_t *out_timeout_s) {
 //   (29.0, 48.0) -> out = {0, 0}
 //   (32.0, 96.0) -> out = {2, 2}
 //   (27.5, 24.0) -> out = {-1, -1}
-// TODO 1 (Minh): điền out[0], out[1] theo công thức trong node_a_logic.h.
+// ml_make_input: chuẩn hóa (t, h) thành đầu vào model, công thức trong node_a_logic.h.
 // Test: test_ml_input_mean_is_zero, test_ml_input_order_and_sign.
 void ml_make_input(const MlParams *p, float t, float h, float out[2]) {
   out[0] = (t - p->temp_mean) / p->temp_std;
@@ -102,19 +102,20 @@ void ml_make_input(const MlParams *p, float t, float h, float out[2]) {
 //   score NaN / 1.2 / -0.1   -> 0, -1
 //   score 0.5                -> 1, 0.5   (bằng ngưỡng tính là bất thường, giống train >=)
 //   score 0.49               -> 0, 0.49
-// TODO 2 (Minh). Test: test_ml_decide_threshold, test_ml_decide_not_run, test_ml_decide_bad_score.
+// ml_decide: đổi score thành anomaly / anomaly_score gửi trong PktData.
+// Test: test_ml_decide_threshold, test_ml_decide_not_run, test_ml_decide_bad_score.
 void ml_decide(const MlParams *p, bool ran_ok, float score, uint8_t *anomaly, float *anomaly_score) {
   // Ca 1: không chạy được, hoặc score không tin được (NaN, < 0, > 1)
   if (!ran_ok || isnan(score) || score < 0.0f || score > 1.0f) {
-      *anomaly = 0;
-      *anomaly_score = -1.0f;
-      return;
+    *anomaly = 0;
+    *anomaly_score = -1.0f;
+    return;
   }
   *anomaly = (score >= p->threshold) ? 1 : 0;
   *anomaly_score = score;
 }
 
-// TODO 3 (Minh): 3 hàm thống kê. Test: test_ml_timing, test_ml_timing_no_overflow.
+// Thống kê thời gian suy luận (count, max, avg). Test: test_ml_timing, test_ml_timing_no_overflow.
 void ml_timing_init(MlTiming *t) {
   t->count = 0;
   t->max_us = 0;
@@ -123,15 +124,15 @@ void ml_timing_init(MlTiming *t) {
 
 // Ví dụ: add 100, 300, 140 -> count 3, sum 540, max 300, avg 180.
 void ml_timing_add(MlTiming *t, uint32_t us) {
-  // điền: count tăng 1, sum_us cộng us, us lớn hơn max_us thì thay
+  // count tăng 1, sum_us cộng us, us lớn hơn max_us thì thay
   t->count++;
-  t->sum_us+=us;
-  if(us > t->max_us) t->max_us = us;
+  t->sum_us += us;
+  if (us > t->max_us) t->max_us = us;
 }
 
 uint32_t ml_timing_avg_us(const MlTiming *t) {
-  // điền: count = 0 -> 0 ; còn lại sum_us / count
-  // Bẫy test_ml_timing_no_overflow: chia trong kiểu 64 bit rồi mới ép (uint32_t).
-  if(t->count == 0) return 0;
-  return (uint32_t) (t->sum_us / t->count);
+  // count = 0 -> 0; còn lại sum_us / count.
+  // Chia trong kiểu 64 bit rồi mới ép (uint32_t), để sum_us lớn không bị tràn (test_ml_timing_no_overflow).
+  if (t->count == 0) return 0;
+  return (uint32_t)(t->sum_us / t->count);
 }
