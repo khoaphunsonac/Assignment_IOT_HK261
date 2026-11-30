@@ -137,8 +137,9 @@ Ghi chú:
 ### 5.1. Notification (T13)
 
 Notification center:
-- Template `Room1 canh bao quan trong` (loại Alarm, kênh **Web**): tiêu đề `Room 1: ${alarmType} (${alarmSeverity})`, nội dung có tên thiết bị.
-- Rule `Room1: Nhiet do cao / Mat ket noi`: trigger **Alarm**, loại `High Temperature`, `Device Offline`, khi **Created**; gửi tới *Tenant administrators*.
+- Template `Room1 canh bao quan trong` (loại Alarm, kênh **Web**): tiêu đề `Room 1: ${alarmType} (${alarmSeverity})`, nội dung có tên thiết bị và một câu giải thích Room Empty (phòng trống, Node B đã tự tắt quạt và đèn).
+- Rule `Room1: Nhiet do cao / Mat ket noi / Phong trong`: trigger **Alarm**, loại `High Temperature`, `Device Offline`, `Room Empty`, khi **Created**; gửi tới *Tenant administrators*.
+- Đã thử 30/11 với `bridge.py` + `fake_node_b.py`: alarm `Room Empty` tạo lúc 10:53:31, chuông hiện thông báo lúc 10:55:51.
 - Xem ở chuông thông báo góc trên bên phải. Muốn thêm email/Telegram: sửa template, bật thêm kênh (cần cấu hình mail server / bot của tenant).
 - Rule mặc định `New alarm` của CoreIOT vẫn bật (báo mọi alarm), nên High Temperature có 2 thông báo. Tắt rule đó nếu thấy thừa.
 
@@ -174,7 +175,7 @@ Notification center:
 - [x] Đổi 2 alias sang `room1-node-a` / `room1-node-b`, export lại JSON (#46).
 - [x] `inactivityTimeout` = 60000 cho thiết bị thật; nhánh Room Empty lấy trạng thái từ `room1-node-b` (#46).
 - [x] 8 ngưỡng mặc định trên `room1-node-b` (#46).
-- [x] Notification cho High Temperature, Device Offline (#46).
+- [x] Notification cho High Temperature, Device Offline (#46), thêm Room Empty (#85).
 - [x] RuleChain T12 (`autoFan`, `autoLight`) – #47, xem mục 5.2.
 - [x] Widget OTA (`fw_version`, `fw_state`, `fw_error`) và bảng sự kiện AI, alias `gateway_node` (#61).
 - [ ] Xóa device `room1-test` khi không cần nữa.

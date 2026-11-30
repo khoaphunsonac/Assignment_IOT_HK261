@@ -52,7 +52,7 @@ Dựng lại trên tài khoản khác thì làm theo thứ tự sau:
 - Ô *Phiên bản FW* hiện phiên bản firmware Node B.
 - Khi OTA, *Trạng thái OTA* đi qua `DOWNLOADING` → `DOWNLOADED` → `UPDATING` → `UPDATED`. Nếu OTA lỗi thì ra `FAILED`, và *Lỗi OTA* ghi lý do, ví dụ `checksum_mismatch`.
 - Bảng *Nhật ký sự kiện AI* có dòng mới mỗi khi Gateway nhận `room1/event`, mới nhất ở trên.
-- Menu Alarms: nóng ≥ 35 °C ra `High Temperature`, dừng bridge > 1 phút ra `Device Offline`, sự kiện AI mức warning ra `AI Event`, OTA ra `OTA Success` / `OTA Failed`. Chuông góc phải báo `High Temperature`, `Device Offline`.
+- Menu Alarms: nóng ≥ 35 °C ra `High Temperature`, dừng bridge > 1 phút ra `Device Offline`, sự kiện AI mức warning ra `AI Event`, OTA ra `OTA Success` / `OTA Failed`. Chuông góc phải báo `High Temperature`, `Device Offline`, `Room Empty`.
 
 Thử nhanh bảng sự kiện AI và OTA mà không cần board (bridge + `fake_node_b.py` đang chạy, có `mosquitto_pub`):
 ```powershell

@@ -1,0 +1,110 @@
+% Phan cua Khoa (#85): Chuong 2 - Webserver Node B (T07), LCD, lop ung dung CoreIOT (T11, T12, T13).
+% Minh \input file nay vao muc "Lop ung dung va nen tang CoreIOT" (02-phan-tich.tex).
+
+\subsubsection{Webserver trên Node B (T07)}
+
+Webserver chạy ngay trên Node B (YoloUNO, ESP32-S3), dùng để xem số liệu và điều khiển quạt, đèn từ điện thoại trong cùng mạng Wi-Fi (hotspot), không cần Internet và không cần CoreIOT. Đây là đường điều khiển dự phòng khi mất kết nối lên đám mây.
+
+Thiết kế:
+\begin{itemize}
+\item Node B mở cổng HTTP 80 bằng thư viện \texttt{WebServer} của ESP32. Trang \texttt{/} là một file HTML nhỏ nhúng trong firmware, cứ 2 giây gọi \texttt{/api/state} một lần để cập nhật số liệu.
+\item Mọi lệnh từ web đi qua các hàm của module điều khiển (\texttt{control\_set\_fan}, \texttt{control\_set\_light}, \texttt{control\_set\_mode}) với nguồn lệnh \texttt{Web}. Webserver không gọi MQTT trực tiếp. Khi trạng thái đổi, module điều khiển tự xin gửi telemetry ngay nên CoreIOT cũng thấy thay đổi.
+\item Người dùng bấm quạt hoặc đèn trên web thì Node B chuyển sang chế độ \texttt{manual}, giống như bấm trên dashboard. Khi đang \texttt{manual}, RuleChain không tự đổi quạt, đèn nữa.
+\end{itemize}
+
+\begin{table}[H]\centering\caption{Các đường dẫn HTTP của webserver Node B}
+\begin{tabularx}{\linewidth}{|l|X|}
+\hline Đường dẫn & Chức năng \\ \hline
+\texttt{/} & Trang điều khiển: 7 ô số liệu (nhiệt độ, độ ẩm, ánh sáng, có người, quạt, đèn, chế độ), nút Quạt 0/1/2, Bật/tắt đèn, Auto/Manual \\ \hline
+\texttt{/api/state} & Trả JSON số liệu và trạng thái. Mất Node A thì chỉ trả \texttt{node\_a\_online: false} và trạng thái quạt, đèn \\ \hline
+\texttt{/api/fan?level=0..2} & Đặt mức quạt, Node B chuyển \texttt{manual} \\ \hline
+\texttt{/api/light?on=0|1} & Bật/tắt đèn, Node B chuyển \texttt{manual} \\ \hline
+\texttt{/api/mode?value=auto|manual} & Đổi chế độ \\ \hline
+\end{tabularx}
+\end{table}
+
+Tham số sai (ví dụ \texttt{level=5}) trả HTTP 400 kèm \texttt{\{"ok":false,"error":"bad\_params"\}}, nên trang web báo lỗi được cho người dùng.
+
+\subsubsection{Màn hình LCD trên Node B}
+
+LCD 16x2 giao tiếp I2C (địa chỉ \texttt{0x21}, chân SDA 11, SCL 12) gắn trên Node B để xem nhanh tình trạng phòng tại chỗ. Màn hình tự đổi trang mỗi 3 giây:
+
+\begin{table}[H]\centering\caption{Nội dung hiển thị trên LCD}
+\begin{tabularx}{\linewidth}{|c|X|X|}
+\hline Màn & Dòng 1 & Dòng 2 \\ \hline
+1 & \texttt{Nhiet do: 29.1*C} & \texttt{Do am   : 65.0 \%} \\ \hline
+2 & \texttt{Quat: 1  Den:BAT} & \texttt{Che do: auto} \\ \hline
+1, khi mất Node A & \texttt{Node A:} & \texttt{mat ket noi} \\ \hline
+\end{tabularx}
+\end{table}
+
+LCD chỉ đọc số liệu qua module điều khiển, không đọc biến của module khác. Không thấy LCD lúc khởi động thì Node B chỉ in cảnh báo ra Serial rồi chạy tiếp, không bị treo.
+
+\subsubsection{Lớp ứng dụng trên nền tảng CoreIOT}
+
+CoreIOT (\url{https://app.coreiot.io}) là bản ThingsBoard PE 4.2. Nhóm dùng nó làm lớp ứng dụng: lưu telemetry, hiển thị dashboard, chạy luật tự động (RuleChain) và gửi cảnh báo.
+
+\textbf{Mô hình thiết bị.} Chỉ Gateway (\texttt{bridge.py}) kết nối thẳng lên CoreIOT bằng Access Token. Node A và Node B không có token riêng mà là thiết bị con của Gateway, được tạo tự động qua Gateway API (\texttt{v1/gateway/connect}, \texttt{v1/gateway/telemetry}, \texttt{v1/gateway/rpc}).
+
+\begin{table}[H]\centering\caption{Thiết bị trên CoreIOT}
+\begin{tabularx}{\linewidth}{|l|X|}
+\hline Thiết bị & Dữ liệu \\ \hline
+\texttt{room1-gateway} & Thiết bị gateway (\texttt{bridge.py}). Telemetry sự kiện AI: \texttt{event\_type}, \texttt{event\_level}, \texttt{event\_msg} \\ \hline
+\texttt{room1-node-a} & Cảm biến: \texttt{temperature}, \texttt{humidity}, \texttt{light}, \texttt{presence}, \texttt{anomaly}, \texttt{anomaly\_score}, \texttt{seq} \\ \hline
+\texttt{room1-node-b} & Chấp hành: \texttt{fan\_level}, \texttt{light\_on}, \texttt{mode}, \texttt{fw\_version}, \texttt{fw\_state}. Giữ 8 shared attribute ngưỡng và nhận RPC \\ \hline
+\end{tabularx}
+\end{table}
+
+Mọi thiết bị đặt server attribute \texttt{inactivityTimeout} = 60000 ms, để CoreIOT tự báo thiết bị mất kết nối khi quá 1 phút không có dữ liệu.
+
+\textbf{Phân chia lệnh RPC.} Để biết lệnh nào do người bấm, lệnh nào do luật tự động, nhóm tách tên lệnh:
+\begin{itemize}
+\item Dashboard (người dùng) chỉ gửi \texttt{setFan}, \texttt{setLight}, \texttt{setMode}. Node B nhận \texttt{setFan}, \texttt{setLight} thì chuyển \texttt{manual}.
+\item RuleChain chỉ gửi \texttt{autoFan}, \texttt{autoLight}. Node B chỉ làm theo khi đang \texttt{auto}, nên lệnh tự động không đè được lệnh tay.
+\end{itemize}
+
+\textbf{Ngưỡng điều khiển.} 8 ngưỡng lưu ở shared attribute của \texttt{room1-node-b}. Người dùng sửa ngưỡng trên dashboard. RuleChain đọc lại ngưỡng mỗi bản tin, còn Gateway đẩy ngưỡng xuống Node B qua topic \texttt{room1/config}.
+
+\begin{table}[H]\centering\caption{Các ngưỡng điều khiển và giá trị mặc định}
+\begin{tabularx}{\linewidth}{|l|c|X|}
+\hline Ngưỡng & Mặc định & Ý nghĩa \\ \hline
+\texttt{fan\_on\_1} / \texttt{fan\_off\_1} & 31 / 29 độ C & Bật quạt mức 1 / tắt quạt \\ \hline
+\texttt{fan\_on\_2} / \texttt{fan\_off\_2} & 33 / 31 độ C & Lên mức 2 / về mức 1 \\ \hline
+\texttt{light\_dark} / \texttt{light\_bright} & 1500 / 2500 & Ánh sáng (ADC) dưới mức này thì bật đèn / trên mức này thì tắt \\ \hline
+\texttt{empty\_timeout\_s} & 600 s & Không thấy người quá thời gian này thì coi là phòng trống \\ \hline
+\texttt{manual\_timeout\_s} & 1800 s & Hết thời gian này Node B tự về \texttt{auto} \\ \hline
+\end{tabularx}
+\end{table}
+
+\textbf{Dashboard (T11).} Một dashboard \texttt{Room 1} gồm 3 phần: ô số liệu và biểu đồ (giám sát), nút và công tắc gửi RPC (điều khiển từ xa), ô sửa ngưỡng. Widget không trỏ thẳng vào thiết bị mà qua 3 entity alias \texttt{sensor\_node}, \texttt{actuator\_node}, \texttt{gateway\_node} tìm theo tên thiết bị. Nhờ vậy file JSON export ra có thể import sang tài khoản khác mà không phải sửa widget.
+
+\textbf{RuleChain (T12).} Luật bật/tắt quạt, đèn chạy trên CoreIOT, không phải trên Gateway. Mỗi bản tin của Node A đi qua rule chain \texttt{Room1 Auto Control}: lấy ngưỡng và trạng thái hiện tại của Node B, tính mức quạt có trễ (hysteresis) để quạt không bật tắt liên tục quanh một ngưỡng, rồi chỉ gửi RPC khi giá trị mới khác giá trị hiện tại.
+
+\begin{table}[H]\centering\caption{Luật quạt có trễ (hysteresis) trong RuleChain}
+\begin{tabularx}{\linewidth}{|c|X|}
+\hline Quạt đang & Điều kiện đổi (t là nhiệt độ) \\ \hline
+0 & t >= \texttt{fan\_on\_2} -> 2; t >= \texttt{fan\_on\_1} -> 1 \\ \hline
+1 & t >= \texttt{fan\_on\_2} -> 2; t <= \texttt{fan\_off\_1} -> 0 \\ \hline
+2 & t <= \texttt{fan\_off\_1} -> 0; t <= \texttt{fan\_off\_2} -> 1 \\ \hline
+\end{tabularx}
+\end{table}
+
+Đèn: có người và \texttt{light} < \texttt{light\_dark} thì bật, \texttt{light} > \texttt{light\_bright} thì tắt, ở giữa thì giữ nguyên. Phòng trống thì RuleChain không gửi gì, vì Node B tự tắt hết.
+
+\textbf{Cảnh báo và notification (T13).} Rule chain \texttt{Room1 Alarms} tạo alarm theo bảng dưới. Alarm nào cần người xem ngay thì có notification trên web CoreIOT (chuông góc phải).
+
+\begin{table}[H]\centering\caption{Các alarm của Room 1}
+\begin{tabularx}{\linewidth}{|X|l|l|c|}
+\hline Điều kiện & Alarm & Mức & Notification \\ \hline
+\texttt{temperature} >= 35 độ C & \texttt{High Temperature} & Critical & Có \\ \hline
+Thiết bị không gửi dữ liệu quá 1 phút & \texttt{Device Offline} & Warning & Có \\ \hline
+Phòng trống, quạt 0, đèn tắt (Node B đã tự tắt) & \texttt{Room Empty} & Info & Có \\ \hline
+TinyML báo \texttt{anomaly} = true & \texttt{Anomaly} & Warning & Không \\ \hline
+Sự kiện AI Gateway mức warning & \texttt{AI Event} & Warning & Không \\ \hline
+OTA xong hoặc lỗi & \texttt{OTA Success} / \texttt{OTA Failed} & Info & Không \\ \hline
+\end{tabularx}
+\end{table}
+
+High Temperature, Anomaly, Device Offline và Room Empty tự xóa khi điều kiện hết (nhiệt độ về dưới 35 độ C, 	exttt{anomaly} = false, thiết bị gửi lại dữ liệu, có người vào phòng). AI Event và OTA không tự xóa, người dùng xem rồi Ack/Clear trên CoreIOT. ThingsBoard không có mức Info nên nhóm dùng mức \texttt{INDETERMINATE}.
+
+% AI: Khoa dung Claude (Claude Code) de soan nhap phan nay tu SETUP_COREIOT.md, coreiot_web.md va code web.cpp, lcd.cpp; Khoa doc lai va sua.
