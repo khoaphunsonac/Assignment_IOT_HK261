@@ -1,0 +1,137 @@
+% Phan cua Khoa (#85): Chuong 3 - Hien thuc Webserver (T07), LCD, CoreIOT dashboard (T11), RuleChain (T12), Alarm + notification (T13).
+% Minh \input file nay vao 03-hien-thuc.tex, thay cac \todo Webserver T07, CoreIOT T11, T12/T13.
+
+Các PR nhắc trong mục này nằm ở repo \url{https://github.com/khoaphunsonac/Assignment_IOT_HK261} (bấm vào tên PR để mở).
+
+\subsubsection{Webserver trên Node B (T07)}
+
+Webserver nằm trong \texttt{App/IOT/firmware/node\_b/src/web.cpp}. Bản đầu viết riêng để thử (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/35}{PR \#35}), sau đó gộp vào firmware Node B (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/69}{PR \#69}).
+
+Cách làm:
+\begin{itemize}
+\item \texttt{web\_start()} được gọi cuối \texttt{setup()}, tạo FreeRTOS task \texttt{task\_web} (stack 6144 byte, ưu tiên 1, thấp hơn task ESP-NOW). Task chờ Wi-Fi nối xong mới mở cổng 80, rồi in IP ra Serial: \texttt{[WEB] mo http://<IP>/ tren dien thoai cung hotspot}.
+\item Trang HTML viết thẳng trong code (mảng \texttt{INDEX\_HTML} đặt trong flash bằng \texttt{PROGMEM}), dùng JavaScript \texttt{fetch} gọi \texttt{/api/state} mỗi 2 giây và gọi các API điều khiển khi bấm nút. Không cần thư viện ngoài, trang nhẹ nên mở nhanh trên điện thoại.
+\item Mỗi API kiểm tham số rồi gọi hàm \texttt{control\_set\_*} với nguồn lệnh \texttt{Web}. Webserver không tự gửi MQTT. Nếu trạng thái thật sự đổi, module điều khiển gọi \texttt{net\_request\_telemetry()} để task MQTT gửi trạng thái mới lên ngay, không chờ chu kỳ 5 giây.
+\end{itemize}
+
+Kết quả test trên board ngày 23/11 (Node B nối hotspot, Mosquitto và \texttt{bridge.py} chạy trên laptop):
+\begin{itemize}
+\item Serial in \texttt{[WEB] fan level=1 ok=1}, \texttt{[WEB] light on=1 ok=1} khi bấm trên điện thoại.
+\item \texttt{mosquitto\_sub} thấy \texttt{room1/telemetry} có \texttt{"fan\_level":1, "mode":"manual"} khoảng 0.3 giây sau khi bấm.
+\item \texttt{/api/fan?level=5} trả \texttt{bad\_params}. Đang \texttt{manual}, áp tay vào DHT20 cho nhiệt độ vượt 31 độ C thì RuleChain không bật quạt đè. Bấm về \texttt{auto} thì RuleChain chạy lại.
+\item Lab không có LED RGB nên đèn chỉ kiểm qua trạng thái \texttt{light\_on} trên web, MQTT và Serial.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\todo{Ảnh chụp màn hình trang webserver trên điện thoại (chụp ở lab)}
+\caption{Trang điều khiển webserver Node B trên điện thoại}
+\end{figure}
+
+\subsubsection{Màn hình LCD}
+
+Code nằm ở \texttt{App/IOT/firmware/node\_b/src/lcd.cpp} (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/70}{PR \#70}), dùng thư viện \texttt{LiquidCrystal\_I2C}. Task \texttt{task\_lcd} (stack 4096 byte, ưu tiên 1) vẽ lại mỗi 500 ms và đổi trang mỗi 3000 ms. Để màn không bị nháy, code không gọi \texttt{clear()} mà ghi đè từng dòng, dòng nào cũng được đệm khoảng trắng đủ 16 ký tự. Node A không gửi gói quá 10 giây thì màn 1 chuyển sang \texttt{Node A: mat ket noi}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.32\linewidth]{coreiot/lcd_man1.jpg}\hfill
+\includegraphics[width=0.32\linewidth]{coreiot/lcd_man2.jpg}\hfill
+\includegraphics[width=0.32\linewidth]{coreiot/lcd_mat_node_a.jpg}
+\caption{LCD trên Node B (test 23/11, PR \#70): màn 1 nhiệt độ, độ ẩm; màn 2 quạt, đèn, chế độ; khi mất Node A}
+\end{figure}
+
+\subsubsection{Dashboard CoreIOT (T11)}
+
+Dashboard dựng dần qua 3 PR: bản đầu chạy với dữ liệu giả (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/34}{PR \#34}), chuyển sang thiết bị thật của Gateway (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/50}{PR \#50}), thêm ô OTA và bảng sự kiện AI (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/76}{PR \#76}). File export nằm ở \path{App/IOT/coreiot/dashboard_room1.json}, cách import ghi trong \path{docs/huong_dan/coreiot_web.md}.
+
+\begin{table}[H]\centering\caption{Các widget chính của dashboard Room 1}
+\begin{tabularx}{\linewidth}{|l|l|X|}
+\hline Nhóm & Widget & Dữ liệu / hành động \\ \hline
+Giám sát & 7 ô số & \texttt{temperature}, \texttt{humidity}, \texttt{light}, \texttt{presence} (Node A); \texttt{fan\_level}, \texttt{light\_on}, \texttt{mode} (Node B) \\ \hline
+Giám sát & Biểu đồ & Nhiệt độ, độ ẩm và ánh sáng theo thời gian \\ \hline
+Điều khiển & Nút Quạt 0/1/2 & RPC \texttt{setFan} \{level\} tới \texttt{room1-node-b} \\ \hline
+Điều khiển & Công tắc Đèn, Auto/Manual & RPC \texttt{setLight}, \texttt{setMode} \\ \hline
+Cấu hình & Ô ngưỡng & Sửa 8 shared attribute của \texttt{room1-node-b} \\ \hline
+OTA & Phiên bản FW, Trạng thái OTA, Lỗi OTA & \texttt{fw\_version}, \texttt{fw\_state}, \texttt{fw\_error} \\ \hline
+AI & Nhật ký sự kiện AI & \texttt{event\_type}, \texttt{event\_level}, \texttt{event\_msg} của \texttt{room1-gateway} \\ \hline
+\end{tabularx}
+\end{table}
+
+Ba hình dưới chụp ngày 30/11 khi chạy \texttt{bridge.py} với \texttt{fake\_node\_b.py} (giả lập Node A, Node B theo đúng topic MQTT), nên số liệu là số giả lập. Ảnh với board thật sẽ bổ sung sau buổi lab.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{coreiot/dashboard_tong_quan.jpg}
+\caption{Dashboard Room 1: ô số liệu và biểu đồ (dữ liệu từ \texttt{fake\_node\_b.py}, 30/11)}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{coreiot/dashboard_dieu_khien.jpg}
+\caption{Phần điều khiển: nút quạt, công tắc đèn và chế độ, ô OTA}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{coreiot/dashboard_nguong_ai.jpg}
+\caption{Ô sửa ngưỡng và bảng nhật ký sự kiện AI}
+\end{figure}
+
+\todo{Ảnh dashboard khi chạy board thật ở lab}
+
+\subsubsection{RuleChain tự động quạt, đèn (T12)}
+
+Rule chain \texttt{Room1 Auto Control} (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/51}{PR \#51}), file \texttt{App/IOT/coreiot/rulechain\_room1\_auto.json}. Root Rule Chain chuyển bản tin \texttt{Post telemetry} vào cả \texttt{Room1 Alarms} và \texttt{Room1 Auto Control} (Hình~\ref{fig:rc-root}).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{coreiot/rulechain_root.jpg}
+\caption{Root Rule Chain nối sang 2 rule chain của Room 1}\label{fig:rc-root}
+\end{figure}
+
+Các bước trong \texttt{Room1 Auto Control} (Hình~\ref{fig:rc-auto}):
+\begin{enumerate}
+\item Filter \texttt{Tu room1-node-a}: chỉ nhận telemetry của \texttt{room1-node-a} có \texttt{temperature} hoặc \texttt{light}.
+\item \emph{Change originator} sang \texttt{room1-node-b}, vì ngưỡng, trạng thái và RPC đều nằm ở Node B.
+\item \emph{Originator attributes}: lấy 8 shared attribute ngưỡng và \texttt{fan\_level}, \texttt{light\_on}, \texttt{mode} mới nhất vào metadata. Thiếu key nào thì đi nhánh Failure sang node log \texttt{Bao thieu nguong/trang thai}.
+\item Script \texttt{Tinh muc quat, den}: tính mức quạt theo bảng hysteresis ở Chương 2 và trạng thái đèn. Phòng trống thì không tính quạt, vì Node B đã tự tắt hết.
+\item Switch \texttt{Can gui RPC?}: \texttt{mode} khác \texttt{auto} thì dừng; chỉ đi tiếp khi giá trị mới khác giá trị hiện tại.
+\item Tạo \texttt{\{method: 'autoFan', params: <int>\}} hoặc \texttt{\{method: 'autoLight', params: <bool>\}} rồi gửi \emph{RPC call request} (timeout 10 giây) tới \texttt{room1-node-b} qua Gateway.
+\end{enumerate}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{coreiot/rulechain_auto.jpg}
+\caption{Rule chain Room1 Auto Control}\label{fig:rc-auto}
+\end{figure}
+
+Test ngày 18/11 với \texttt{fake\_node\_b.py} và \texttt{bridge.py}, bơm thêm bản tin vào \texttt{room1/telemetry}:
+\begin{itemize}
+\item 34 độ C, quạt đang 1, chế độ \texttt{auto}: RuleChain gửi \texttt{autoFan 2}, Node B trả \texttt{ok: true}.
+\item Bấm \texttt{setFan 0} trên dashboard (Node B chuyển \texttt{manual}), bơm 34 độ C: không có \texttt{autoFan} nào.
+\item \texttt{fan\_on\_1} = 31, bơm 30.5 độ C: không gửi. Sửa \texttt{fan\_on\_1} = 30 trên dashboard, bơm lại 30.5 độ C: gửi \texttt{autoFan 1}. Nghĩa là đổi ngưỡng có tác dụng ngay ở bản tin kế tiếp.
+\item \texttt{presence} = false, 34 độ C: không gửi.
+\end{itemize}
+
+\subsubsection{Alarm và notification (T13)}
+
+Rule chain \texttt{Room1 Alarms} (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/39}{PR \#39}; notification thêm ở \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/50}{PR \#50}) dùng node \emph{Switch} \texttt{Phan loai canh bao} chia bản tin theo loại, rồi dùng node \emph{Create Alarm} / \emph{Clear Alarm} cho từng loại ở bảng alarm Chương 2. Với \texttt{Room Empty}: bản tin \texttt{presence} = false của Node A được đổi originator sang \texttt{room1-node-b}, lấy \texttt{fan\_level}, \texttt{light\_on} rồi kiểm cả hai đã tắt mới tạo alarm, tức là báo sau khi Node B đã tự tắt quạt, đèn.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\linewidth]{coreiot/rulechain_alarms.jpg}
+\caption{Rule chain Room1 Alarms}
+\end{figure}
+
+Notification dùng tính năng Notification center của CoreIOT: rule \texttt{Room1: Nhiet do cao / Mat ket noi / Phong trong}, loại trigger Alarm, chỉ báo khi alarm được tạo với 3 loại \texttt{High Temperature}, \texttt{Device Offline}, \texttt{Room Empty}, gửi về nhóm Tenant Administrators qua kênh Web (chuông). Nội dung dùng template \texttt{Room1 canh bao quan trong} có tên thiết bị, loại và mức alarm.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{coreiot/notification_rule.jpg}
+\caption{Notification rule cho 3 loại alarm quan trọng}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.35\linewidth]{coreiot/notification_room_empty.jpg}
+\caption{Notification Room Empty hiện ở chuông CoreIOT (30/11, dữ liệu từ \texttt{fake\_node\_b.py})}
+\end{figure}
+
+Kết quả test:
+\begin{itemize}
+\item \texttt{High Temperature}: 13/11 gửi 36.5 độ C ra alarm Critical, về 30 độ C alarm tự xóa. 18/11 chạy lại với \texttt{fake\_node\_b.py} trên \texttt{room1-node-a}, alarm tạo và tự xóa đúng.
+\item \texttt{Device Offline}: 18/11 tắt \texttt{bridge.py} hơn 1 phút thì cả 3 thiết bị ra alarm \texttt{Device Offline}; chạy lại bridge thì alarm xóa.
+\item \texttt{Room Empty}: ngày 30/11, \texttt{fake\_node\_b.py} giả lập phòng trống, Node B tự tắt quạt, đèn; alarm tạo lúc 10:53:31 và notification hiện ở chuông lúc 10:55:51.
+\end{itemize}
+
+% AI: Khoa dung Claude (Claude Code) de soan nhap phan nay tu SETUP_COREIOT.md, coreiot_web.md, code web.cpp, lcd.cpp va log test trong PR; anh CoreIOT do Claude chup qua trinh duyet theo yeu cau cua Khoa; Khoa doc lai va sua.
