@@ -97,13 +97,9 @@ python App/IOT/gateway/ota_publish.py fw/node_b_1.0.1.bin 1.0.1
   ```bash
   python App/IOT/ai/train/train_iforest.py
   ```
-  Mô hình xuất ra tại `App/IOT/ai/models/iforest.joblib`. Quá trình train tự động lọc sạch các khoảng thực nghiệm cố ý (chỉ giữ nhãn 0) và bỏ đặc trưng giờ để tránh báo sai ngoài giờ lab.
-- **Chạy thử nghiệm phát hiện bất thường qua MQTT (`ai_ml_run.py`):**
-  *Lưu ý:* Hàm `check_anomaly_ml` hiện chưa được gọi trực tiếp trong `ai_events.py` (chờ hoàn thiện task #62). Để chạy thử nghiệm độc lập mà không xung đột mã nguồn, sử dụng script:
-  ```bash
-  python App/IOT/gateway/ai_ml_run.py
-  ```
-  Script sẽ subscribe `room1/telemetry`, gọi `check_anomaly_ml` khi nhận dữ liệu và publish sự kiện cảnh báo lên `room1/event`. `bridge.py` đã sẵn sàng để tự động chuyển tiếp sự kiện này lên CoreIOT.
+  Mô hình xuất ra tại `App/IOT/ai/models/iforest.joblib`.
+- **Chạy phát hiện bất thường:**
+  Phát hiện bất thường ML được gọi trong `ai_events.py` (#77), chạy theo hướng dẫn của phần AI.
 
 ### 2.5. Chạy công cụ đo đạc hiệu năng (`measure.py` - Chương 4)
 Cấu hình thông tin CoreIOT trong `.env` (`COREIOT_USER`, `COREIOT_PASSWORD`, `COREIOT_NODE_B_ID`) trước khi đo đạc.
