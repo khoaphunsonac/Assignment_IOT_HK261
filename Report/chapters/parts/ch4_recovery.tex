@@ -32,10 +32,22 @@
 \label{sec:do-recovery}
 
 \paragraph{Cách đo}
-\todo{Bố trí thiết bị, công cụ, số lần đo, điều kiện}
+Phép đo này kiểm tra hệ thống có tự nối lại sau sự cố mạng mà không cần ai can thiệp hay không, và mất bao lâu. Thời gian phục hồi tính từ lúc nguồn sự cố được bật lại tới lúc CoreIOT nhận được telemetry mới của \texttt{room1-node-b}.
+
+Bố trí giống phép đo độ trễ lệnh (Mục \ref{sec:do-latency-cmd}): Node B thật nối hotspot điện thoại; laptop cùng hotspot chạy Mosquitto, \texttt{bridge.py} (chỉ 1 bridge) và \path{App/IOT/tools/measure.py}. Không ai reset board hay khởi động lại script trong lúc đo.
+
+Đo hai loại sự cố, mỗi loại 5 lần:
+\begin{itemize}
+\item \textbf{Tắt hotspot}: tắt điểm phát Wi-Fi trên điện thoại, chờ vài giây rồi bật lại. Cả Node B và laptop cùng mất mạng. Khi hotspot có lại, Node B phải tự nối lại Wi-Fi và MQTT; bridge phải tự nối lại CoreIOT. Lệnh: \path{measure.py recovery --n 5 --output Report/data/recovery_hotspot.csv}.
+\item \textbf{Tắt bridge}: dừng \texttt{bridge.py} (Ctrl+C) rồi chạy lại. Node B vẫn gửi lên broker local nhưng CoreIOT không nhận được gì. Khi bridge chạy lại, nó phải tự kết nối CoreIOT và chuyển tiếp telemetry. Lệnh như trên với \path{--output Report/data/recovery_bridge.csv}.
+\end{itemize}
+
+Mỗi lần, script dừng chờ người đo nhấn Enter hai lần: lần đầu sau khi đã gây sự cố, lần hai ngay khi bật lại hotspot hoặc bridge. Từ lần nhấn thứ hai, script đọc thời điểm \texttt{ts} của telemetry mới nhất của \texttt{room1-node-b} qua REST API telemetry của CoreIOT, lặp lại mỗi 200 ms. Thấy \texttt{ts} lớn hơn giá trị trước đó thì dừng bấm giờ, kết quả ghi vào cột \texttt{recovery\_time\_s}. Quá 60 giây không thấy thì lần đó tính là không phục hồi.
+
+Vì Node B gửi telemetry 5 giây một lần, kết quả có thể lệch tối đa khoảng 5 giây tuỳ lúc bật lại rơi vào đầu hay cuối chu kỳ gửi.
 
 \paragraph{Kết quả}
-\begin{table}[H]\centering\caption{\todo{Kết quả đo thời gian tự phục hồi sau mất kết nối}}\label{tab:recovery}
+\begin{table}[H]\centering\caption{Kết quả đo thời gian tự phục hồi sau mất kết nối}\label{tab:recovery}
 \begin{tabular}{|c|c|c|}
 \hline Loại sự cố & Lần & Thời gian phục hồi (s) \\ \hline
 \todo{...} & \todo{...} & \todo{...} \\ \hline
@@ -49,7 +61,8 @@
 % \end{figure}
 
 \paragraph{Nhận xét}
-\todo{1-3 câu: đạt hay chưa đạt mục tiêu, vì sao}
+\todo{1-3 câu: đạt hay chưa đạt mục tiêu (Mục \ref{sec:muc-tieu}), vì sao; so sánh tắt hotspot với tắt bridge}
+% Ghi chu cho Khoa: chay thu 30/11 tat/bat bridge voi fake_node_b (khong dung lam so lieu) ra 2.11 / 1.74 s.
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: <cong cu> - <dung cho viec gi trong phan nay>
+% AI: Khoa dung Claude (Claude Code) de soan nhap muc Cach do tu code measure.py; Khoa doc lai va sua.

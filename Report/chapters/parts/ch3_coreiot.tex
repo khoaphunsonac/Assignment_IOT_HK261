@@ -24,7 +24,7 @@ Kết quả test trên board ngày 23/11 (Node B nối hotspot, Mosquitto và \t
 \end{itemize}
 
 \begin{figure}[H]\centering
-\todo{Ảnh chụp màn hình trang webserver trên điện thoại (chụp ở lab)}
+\chenhinh{Ảnh chụp màn hình trang webserver Node B trên điện thoại (chụp ở lab, board thật)}
 \caption{Trang điều khiển webserver Node B trên điện thoại}
 \end{figure}
 
@@ -57,12 +57,11 @@ AI & Nhật ký sự kiện AI & \texttt{event\_type}, \texttt{event\_level}, \t
 \end{tabularx}
 \end{table}
 
-Ba hình dưới chụp ngày 30/11 khi chạy \texttt{bridge.py} với \texttt{fake\_node\_b.py} (giả lập Node A, Node B theo đúng topic MQTT), nên số liệu là số giả lập. Ảnh với board thật sẽ bổ sung sau buổi lab.
-
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth]{coreiot/dashboard_tong_quan.jpg}
-\caption{Dashboard Room 1: ô số liệu và biểu đồ (dữ liệu từ \texttt{fake\_node\_b.py}, 30/11)}
+\chenhinh{Dashboard Room 1 khi chạy board thật ở lab: ô số liệu và biểu đồ}
+\caption{Dashboard Room 1: ô số liệu và biểu đồ}
 \end{figure}
+% Anh cu figures/coreiot/dashboard_tong_quan.jpg chup voi fake_node_b (30/11), KHONG dung lam minh chung.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{coreiot/dashboard_dieu_khien.jpg}
@@ -73,8 +72,7 @@ Ba hình dưới chụp ngày 30/11 khi chạy \texttt{bridge.py} với \texttt{
 \includegraphics[width=\linewidth]{coreiot/dashboard_nguong_ai.jpg}
 \caption{Ô sửa ngưỡng và bảng nhật ký sự kiện AI}
 \end{figure}
-
-\todo{Ảnh dashboard khi chạy board thật ở lab}
+% Hai anh tren (dieu khien, nguong + AI) chi de minh hoa bo cuc widget; chup lai voi board that o lab neu kip.
 
 \subsubsection{RuleChain tự động quạt, đèn (T12)}
 \label{sec:t12}
@@ -101,13 +99,21 @@ Các bước trong \texttt{Room1 Auto Control} (Hình~\ref{fig:rc-auto}):
 \caption{Rule chain Room1 Auto Control}\label{fig:rc-auto}
 \end{figure}
 
-Test ngày 18/11 với \texttt{fake\_node\_b.py} và \texttt{bridge.py}, bơm thêm bản tin vào \texttt{room1/telemetry}:
+Kết quả test với Node A, Node B thật và \texttt{bridge.py}:
+\todo{Test lại ở lab với board thật theo 4 ca dưới, ghi kết quả và chụp tab Events của node RPC hoặc log Serial Node B}
 \begin{itemize}
-\item 34 độ C, quạt đang 1, chế độ \texttt{auto}: RuleChain gửi \texttt{autoFan 2}, Node B trả \texttt{ok: true}.
-\item Bấm \texttt{setFan 0} trên dashboard (Node B chuyển \texttt{manual}), bơm 34 độ C: không có \texttt{autoFan} nào.
-\item \texttt{fan\_on\_1} = 31, bơm 30.5 độ C: không gửi. Sửa \texttt{fan\_on\_1} = 30 trên dashboard, bơm lại 30.5 độ C: gửi \texttt{autoFan 1}. Nghĩa là đổi ngưỡng có tác dụng ngay ở bản tin kế tiếp.
-\item \texttt{presence} = false, 34 độ C: không gửi.
+\item Nóng (khoảng 34 độ C), quạt đang 1, chế độ \texttt{auto}: RuleChain phải gửi \texttt{autoFan 2}, Node B trả \texttt{ok: true}.
+\item Bấm \texttt{setFan 0} trên dashboard (Node B chuyển \texttt{manual}) rồi làm nóng lại: không được có \texttt{autoFan}.
+\item Sửa \texttt{fan\_on\_1} trên dashboard xuống dưới nhiệt độ phòng: bản tin kế tiếp phải ra \texttt{autoFan 1}, tức là đổi ngưỡng có tác dụng ngay.
+\item Phòng trống (\texttt{presence} = false), nóng: không gửi.
 \end{itemize}
+
+\begin{figure}[H]\centering
+\chenhinh{Tab Events của node RPC call request hoặc log Serial Node B nhận autoFan khi chạy board thật}
+\caption{RuleChain gửi lệnh autoFan tới Node B}
+\end{figure}
+% Ket qua cu 18/11 chay voi fake_node_b (khong dung lam minh chung): 34 do C -> autoFan 2;
+% manual thi khong gui; doi fan_on_1 31 -> 30 thi 30.5 do C ra autoFan 1; presence=false thi khong gui.
 
 \subsubsection{Alarm và notification (T13)}
 \label{sec:t13}
@@ -127,15 +133,18 @@ Notification dùng tính năng Notification center của CoreIOT: rule \texttt{R
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.35\linewidth]{coreiot/notification_room_empty.jpg}
-\caption{Notification Room Empty hiện ở chuông CoreIOT (30/11, dữ liệu từ \texttt{fake\_node\_b.py})}
+\chenhinh{Notification Room Empty hoặc High Temperature hiện ở chuông CoreIOT khi chạy board thật}
+\caption{Notification hiện ở chuông CoreIOT}
 \end{figure}
 
 Kết quả test:
+\todo{Test lại với board thật ở lab, ghi ngày giờ alarm tạo và notification hiện}
 \begin{itemize}
-\item \texttt{High Temperature}: 13/11 gửi 36.5 độ C ra alarm Critical, về 30 độ C alarm tự xóa. 18/11 chạy lại với \texttt{fake\_node\_b.py} trên \texttt{room1-node-a}, alarm tạo và tự xóa đúng.
-\item \texttt{Device Offline}: 18/11 tắt \texttt{bridge.py} hơn 1 phút thì cả 3 thiết bị ra alarm \texttt{Device Offline}; chạy lại bridge thì alarm xóa.
-\item \texttt{Room Empty}: ngày 30/11, \texttt{fake\_node\_b.py} giả lập phòng trống, Node B tự tắt quạt, đèn; alarm tạo lúc 10:53:31 và notification hiện ở chuông lúc 10:55:51.
+\item \texttt{High Temperature}: 13/11 gửi 36.5 độ C ra alarm Critical, về 30 độ C alarm tự xóa.
+\item \texttt{Device Offline}: tắt \texttt{bridge.py} hơn 1 phút thì thiết bị ra alarm \texttt{Device Offline}, chạy lại bridge thì alarm xóa.
+\item \texttt{Room Empty}: rời phòng để Node A báo \texttt{presence} = false; Node B tự tắt quạt, đèn rồi alarm và notification mới xuất hiện.
 \end{itemize}
+% Ket qua cu voi fake_node_b (khong dung lam minh chung): 18/11 High Temperature tao/xoa dung, Device Offline
+% ca 3 thiet bi khi tat bridge > 1 phut; 30/11 Room Empty alarm 10:53:31, notification 10:55:51.
 
 % AI: Khoa dung Claude (Claude Code) de soan nhap phan nay tu SETUP_COREIOT.md, coreiot_web.md, code web.cpp, lcd.cpp va log test trong PR; anh CoreIOT do Claude chup qua trinh duyet theo yeu cau cua Khoa; Khoa doc lai va sua.
