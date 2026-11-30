@@ -1,3 +1,20 @@
+% =====================================================================
+% 00-front.tex - PHAN DAU BAO CAO (truoc Chuong 1)
+% ---------------------------------------------------------------------
+% Nguoi sua: Minh. Ngoai le duy nhat: cot "Minh chung" cua BANG TU DANH
+% GIA, moi nguoi duoc dien link cho dong T cua minh (TASKS_W4 muc 7).
+% Khong muon sua file chung thi gui link cho Minh.
+%   -> Truoc khi sua: git pull. Sua xong push ngay de tranh conflict.
+%
+% Gom (dung thu tu file mau cua thay):
+%   1. Bia                      4. Bang tu danh gia (Bang A, Bang B)
+%   2. Thong tin nop bai        5. Muc luc (tu sinh)
+%   3. Bang phan cong           6. Danh muc tu viet tat
+% =====================================================================
+
+% ------------------------------- 1. BIA -------------------------------
+% Ten de tai, ma lop, ma nhom khai bao 1 lan trong main.tex.
+% Nhom 4 nguoi nen bang thanh vien co 4 dong (file mau chi co 3).
 \begin{titlepage}
 \centering
 {\large ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH\\ TRƯỜNG ĐẠI HỌC BÁCH KHOA\\ \textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}\par}
@@ -12,85 +29,142 @@
 {\Large\textbf{\topicname}\par}
 \vspace{1cm}
 Giảng viên hướng dẫn: TS. Lê Trọng Nhân\par
-Lớp: \classcode\ -- Nhóm: \groupcode\par
+Lớp: \classcode\ - Nhóm: \groupcode\par
 \vspace{0.5cm}
 \begin{tabular}{|c|l|l|l|}
 \hline STT & Họ và tên & MSSV & Email \\ \hline
 1 & \todo{Họ và tên} & \todo{MSSV} & \todo{email}@hcmut.edu.vn \\ \hline
-2 & \todo{Họ và tên} & \todo{MSSV} & \todo{email}@hcmut.edu.vn \\ \hline
-3 & \todo{Họ và tên} & \todo{MSSV} & \todo{email}@hcmut.edu.vn \\ \hline
+2 & Mai Anh Tuấn & \todo{MSSV} & \todo{email}@hcmut.edu.vn \\ \hline
+3 & Hà Minh Phú & \todo{MSSV} & \todo{email}@hcmut.edu.vn \\ \hline
+4 & Trần Đăng Khoa & \todo{MSSV} & \todo{email}@hcmut.edu.vn \\ \hline
 \end{tabular}
 \vfill
-TP. Hồ Chí Minh, tháng \todo{…} năm \todo{20…}
+TP. Hồ Chí Minh, tháng \todo{12} năm \todo{2026}
 \end{titlepage}
 
+% ------------------------- 2. THONG TIN NOP BAI -----------------------
+% Link dashboard: dung link public (xem docs, KHONG dan link co token).
 \section*{THÔNG TIN NỘP BÀI}
-\begin{tabular}{|l|l|}
+\addcontentsline{toc}{section}{THÔNG TIN NỘP BÀI}
+\begin{tabularx}{\linewidth}{|l|X|}
 \hline Hạng mục & Đường dẫn / Thông tin \\ \hline
 Kho mã nguồn GitHub & \url{https://github.com/khoaphunsonac/Assignment_IOT_HK261} \\ \hline
-Video demo & \todo{https://…} \\ \hline
-Dashboard CoreIOT (public link, nếu có) & \todo{https://…} \\ \hline
+Video demo & \todo{https://...} \\ \hline
+Dashboard CoreIOT (public link, nếu có) & \todo{https://...} \\ \hline
 Ngày nộp & \todo{dd/mm/yyyy} \\ \hline
-\end{tabular}
-
-\section*{BẢNG PHÂN CÔNG CÔNG VIỆC}
-\begin{tabularx}{\linewidth}{|c|l|l|X|c|}
-\hline STT & Họ và tên & MSSV & Công việc phụ trách & Đóng góp \\ \hline
-1 & \todo{Họ và tên} & \todo{MSSV} & \todo{Công việc, mã yếu tố} & \todo{…\%} \\ \hline
-2 & \todo{Họ và tên} & \todo{MSSV} & \todo{Công việc, mã yếu tố} & \todo{…\%} \\ \hline
-3 & \todo{Họ và tên} & \todo{MSSV} & \todo{Công việc, mã yếu tố} & \todo{…\%} \\ \hline
 \end{tabularx}
 
+% -------------------------- 3. BANG PHAN CONG -------------------------
+% Huong dan cua thay: liet ke cu the phan viec tung thanh vien (gan voi ma
+% yeu to cong nghe) va ti le dong gop. Tong ti le dong gop cua nhom la
+% 100%. Bang nay dung de dieu chinh diem ca nhan va la co so van dap.
+% -> Minh dien cuoi W5. Cot cong viec: ghi ma T + so PR chinh.
+\section*{BẢNG PHÂN CÔNG CÔNG VIỆC}
+\addcontentsline{toc}{section}{BẢNG PHÂN CÔNG CÔNG VIỆC}
+\begin{tabularx}{\linewidth}{|c|l|l|X|c|}
+\hline STT & Họ và tên & MSSV & Công việc phụ trách & Đóng góp \\ \hline
+1 & \todo{Họ và tên} & \todo{MSSV} & \todo{Nhóm trưởng; firmware Node A, Node B (T06, T14 phía thiết bị, T04, T05)} & \todo{...\%} \\ \hline
+2 & Mai Anh Tuấn & \todo{MSSV} & \todo{IoT Gateway (T08, T15, OTA phía Gateway, T09 phần học máy)} & \todo{...\%} \\ \hline
+3 & Hà Minh Phú & \todo{MSSV} & \todo{AI trên Gateway (T09), giao diện local (T10)} & \todo{...\%} \\ \hline
+4 & Trần Đăng Khoa & \todo{MSSV} & \todo{CoreIOT (T11, T12, T13), Webserver (T07), số liệu đo, video} & \todo{...\%} \\ \hline
+\end{tabularx}
+
+% ------------------------ 4. BANG TU DANH GIA -------------------------
+% Huong dan cua thay: danh dau cac yeu to nhom da hien thuc, ghi ro muc
+% trinh bay trong bao cao va minh chung (thoi diem trong video demo, hinh
+% anh, duong dan ma nguon). Giang vien cham diem dua tren bang nay; yeu to
+% KHONG co minh chung se KHONG duoc tinh diem.
+% Diem cong nghe toi da 8; diem nang cao toi da 1.
+%
+% Cach dien:
+%   - Cot "Hiện thực": Có / Không.
+%   - Cot "Mục": KHONG go tay so muc. Dung \ref{sec:tXX}; nhan sec:tXX
+%     dat ngay sau tieu de muc trinh bay yeu to do (da dat san trong cac
+%     file chuong/parts). PDF hien "??" nghia la chua co \label -> kiem lai.
+%   - Cot "Minh chứng": link PR da merge + phut:giay trong video, vd
+%     \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/87}{PR \#87}, video 02:15
+%
+% Yeu to nhom dang ky (14 diem, tai lieu du an muc 14) va nguoi dien link:
+%   T04 T05 T06: Minh   | T07 T11 T12 T13: Khoa | T08 T15: Tuan
+%   T09: Phu + Tuan     | T10: Phu              | T14: Tuan + Minh
+%   (Khoa da dien link T07, T11, T12, T13 ngay 30/11.)
+%   T01 T02 T03: Không.
 \clearpage
 \section*{BẢNG TỰ ĐÁNH GIÁ CÁC YẾU TỐ CÔNG NGHỆ}
+\addcontentsline{toc}{section}{BẢNG TỰ ĐÁNH GIÁ CÁC YẾU TỐ CÔNG NGHỆ}
 {\small
 \textbf{Bảng A. Các yếu tố công nghệ (tối đa 8 điểm)}
-\begin{longtable}{|l|p{5.6cm}|c|l|l|l|}
+\begin{longtable}{|l|p{5.4cm}|c|c|c|p{3cm}|}
 \hline Mã & Yếu tố & Điểm & Hiện thực & Mục & Minh chứng \\ \hline
 \endhead
-\multicolumn{6}{|l|}{\textbf{Nhóm 1 – Cảm biến}} \\ \hline
-T01 & Cảm biến sử dụng giao tiếp I2C trên Tasmota & 0.5 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-T02 & Cảm biến sử dụng giao tiếp Modbus RS485 & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-T03 & Cảm biến sử dụng kết nối BLE với thiết bị khác & 1.5 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-\multicolumn{6}{|l|}{\textbf{Nhóm 2 – Trí tuệ nhân tạo trên thiết bị (TinyML)}} \\ \hline
-T04 & Thông tin được nội suy từ AI (TinyML chạy trên thiết bị) & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-T05 & Công cụ thu thập dữ liệu, huấn luyện và export ra model TinyML & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-\multicolumn{6}{|l|}{\textbf{Nhóm 3 – Giao tiếp và giao diện cục bộ}} \\ \hline
-T06 & Giao tiếp không dây sử dụng ESP-NOW & 1.5 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-T07 & Webserver trên thiết bị (tự hiện thực – hiển thị, điều khiển local) & 1.0 & \todo{Có/Không} & \todo{x.y} & PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/69}{\#69} \\ \hline
-\multicolumn{6}{|l|}{\textbf{Nhóm 4 – IoT Gateway cục bộ}} \\ \hline
-T08 & IoT Gateway hiện thực trên PC (hoặc Raspberry Pi): tổng hợp dữ liệu, gửi lên CoreIOT, nhận lệnh điều khiển từ CoreIOT và phân phối cho các thiết bị trong mạng local & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-T09 & Chức năng AI chạy trên IoT Gateway local để phân tích dữ liệu, phát hiện (detect) và gửi kết quả lên server & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-T10 & Giao diện giám sát – điều khiển trên IoT Gateway local & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-\multicolumn{6}{|l|}{\textbf{Nhóm 5 – Nền tảng CoreIOT}} \\ \hline
-T11 & Sử dụng template để phát triển ứng dụng, thiết kế dashboard, giám sát và điều khiển từ xa & 1.0 & \todo{Có/Không} & \todo{x.y} & PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/34}{\#34}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/50}{\#50}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/76}{\#76} \\ \hline
-T12 & Sử dụng RuleChain để phát triển tính năng thông minh & 1.0 & \todo{Có/Không} & \todo{x.y} & PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/51}{\#51} \\ \hline
-T13 & Gửi cảnh báo bằng notification khi dữ liệu vượt ngưỡng & 0.5 & \todo{Có/Không} & \todo{x.y} & PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/39}{\#39}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/50}{\#50} \\ \hline
-T14 & Cập nhật firmware OTA cho thiết bị & 2.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-T15 & IoT Gateway trên CoreIOT đồng bộ với IoT Gateway local & 2.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
+\multicolumn{6}{|l|}{\textbf{Nhóm 1 - Cảm biến}} \\ \hline
+T01 & Cảm biến sử dụng giao tiếp I2C trên Tasmota & 0.5 & Không & - & - \\ \hline
+T02 & Cảm biến sử dụng giao tiếp Modbus RS485 & 1.0 & Không & - & - \\ \hline
+T03 & Cảm biến sử dụng kết nối BLE với thiết bị khác & 1.5 & Không & - & - \\ \hline
+\multicolumn{6}{|l|}{\textbf{Nhóm 2 - Trí tuệ nhân tạo trên thiết bị (TinyML)}} \\ \hline
+T04 & Thông tin được nội suy từ AI (TinyML chạy trên thiết bị) & 1.0 & \todo{Có/Không} & \ref{sec:t04} & \todo{link} \\ \hline
+T05 & Công cụ thu thập dữ liệu, huấn luyện và export ra model TinyML & 1.0 & \todo{Có/Không} & \ref{sec:t05} & \todo{link} \\ \hline
+\multicolumn{6}{|l|}{\textbf{Nhóm 3 - Giao tiếp và giao diện cục bộ}} \\ \hline
+T06 & Giao tiếp không dây sử dụng ESP-NOW & 1.5 & \todo{Có/Không} & \ref{sec:t06} & \todo{link} \\ \hline
+T07 & Webserver trên thiết bị (tự hiện thực - hiển thị, điều khiển local) & 1.0 & \todo{Có/Không} & \ref{sec:t07} & PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/69}{\#69} \\ \hline
+\multicolumn{6}{|l|}{\textbf{Nhóm 4 - IoT Gateway cục bộ}} \\ \hline
+T08 & IoT Gateway hiện thực trên PC (hoặc Raspberry Pi): tổng hợp dữ liệu, gửi lên CoreIOT, nhận lệnh điều khiển từ CoreIOT và phân phối cho các thiết bị trong mạng local & 1.0 & \todo{Có/Không} & \ref{sec:t08} & \todo{link} \\ \hline
+T09 & Chức năng AI chạy trên IoT Gateway local để phân tích dữ liệu, phát hiện (detect) và gửi kết quả lên server & 1.0 & \todo{Có/Không} & \ref{sec:t09} & \todo{link} \\ \hline
+T10 & Giao diện giám sát - điều khiển trên IoT Gateway local & 1.0 & \todo{Có/Không} & \ref{sec:t10} & \todo{link} \\ \hline
+\multicolumn{6}{|l|}{\textbf{Nhóm 5 - Nền tảng CoreIOT}} \\ \hline
+T11 & Sử dụng template để phát triển ứng dụng, thiết kế dashboard, giám sát và điều khiển từ xa & 1.0 & \todo{Có/Không} & \ref{sec:t11} & PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/34}{\#34}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/50}{\#50}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/76}{\#76} \\ \hline
+T12 & Sử dụng RuleChain để phát triển tính năng thông minh & 1.0 & \todo{Có/Không} & \ref{sec:t12} & PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/51}{\#51} \\ \hline
+T13 & Gửi cảnh báo bằng notification khi dữ liệu vượt ngưỡng & 0.5 & \todo{Có/Không} & \ref{sec:t13} & PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/39}{\#39}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/50}{\#50} \\ \hline
+T14 & Cập nhật firmware OTA cho thiết bị & 2.0 & \todo{Có/Không} & \ref{sec:t14} & \todo{link} \\ \hline
+T15 & IoT Gateway trên CoreIOT đồng bộ với IoT Gateway local & 2.0 & \todo{Có/Không} & \ref{sec:t15} & \todo{link} \\ \hline
 \end{longtable}
-\textbf{Bảng B. Các tính năng nâng cao (tối đa 1 điểm)}
-\begin{longtable}{|l|p{5.6cm}|c|l|l|l|}
-\hline Mã & Yếu tố & Điểm & Hiện thực & Mục & Minh chứng \\ \hline
-\endhead
-N01 & Trợ lý ảo – LLM & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-N02 & Giọng nói – Âm thanh & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-N03 & Màn hình hiển thị dựa trên LVGL & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-N04 & AI chạy bằng GPU của thiết bị & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-N05 & Ứng dụng mobile được thiết kế riêng & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-N06 & Giao diện dashboard thiết kế riêng, có khả năng phát hiện (detect) và ghi nhận (record) các sự kiện & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-N07 & Tự triển khai (deploy) ThingsBoard trên máy local & 1.0 & \todo{Có/Không} & \todo{x.y} & \todo{link} \\ \hline
-\end{longtable}
-}
-\textbf{Tổng điểm tự đánh giá:} Công nghệ: \todo{…}/8 -- Nâng cao: \todo{…}/1
 
+\clearpage
+\textbf{Bảng B. Các tính năng nâng cao (tối đa 1 điểm)}\par\smallskip
+% N06 (dashboard rieng, detect + record su kien): giao dien nhat ky su kien
+% cua Phu (#63, PR #78 da merge). Minh chot dang ky 30/11. Cac N con lai: Khong.
+% Luu y: N06 va T10 cung nam tren giao dien Gateway -> phan N06 phai noi ro
+% phan detect + record (nhat ky su kien), khong lap lai phan giam sat/dieu khien T10.
+\begin{tabular}{|l|p{5.4cm}|c|c|c|p{3cm}|}
+\hline Mã & Tính năng nâng cao & Điểm & Hiện thực & Mục & Minh chứng \\ \hline
+N01 & Trợ lý ảo - LLM & 1.0 & Không & - & - \\ \hline
+N02 & Giọng nói - Âm thanh & 1.0 & Không & - & - \\ \hline
+N03 & Màn hình hiển thị dựa trên LVGL & 1.0 & Không & - & - \\ \hline
+N04 & AI chạy bằng GPU của thiết bị & 1.0 & Không & - & - \\ \hline
+N05 & Ứng dụng mobile được thiết kế riêng & 1.0 & Không & - & - \\ \hline
+N06 & Giao diện dashboard thiết kế riêng, có khả năng phát hiện (detect) và ghi nhận (record) các sự kiện & 1.0 & Có & \ref{sec:n06} & PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/78}{\#78}, \todo{video} \\ \hline
+N07 & Tự triển khai (deploy) ThingsBoard trên máy local & 1.0 & Không & - & - \\ \hline
+\end{tabular}
+}
+\par\medskip
+\textbf{Tổng điểm tự đánh giá:} Công nghệ: \todo{...}/8 - Nâng cao: \todo{...}/1
+
+% ------------------------------ 5. MUC LUC -----------------------------
+% Tu sinh tu \section, \subsection, \subsubsection. Khong sua tay.
 \clearpage
 \tableofcontents
 
+% ------------------------- 6. TU VIET TAT -----------------------------
+% Ai dung tu viet tat moi trong phan minh thi gui Minh them vao day
+% (xep theo ABC). Tu viet tat dung lan dau trong bai: ghi day du kem
+% viet tat trong ngoac, vd "Remote Procedure Call (RPC)".
+\clearpage
 \section*{DANH MỤC TỪ VIẾT TẮT}
-\begin{tabular}{|l|l|}
+\addcontentsline{toc}{section}{DANH MỤC TỪ VIẾT TẮT}
+\begin{tabularx}{\linewidth}{|l|X|}
 \hline Từ viết tắt & Ý nghĩa \\ \hline
+ADC & Analog-to-Digital Converter \\ \hline
 BLE & Bluetooth Low Energy \\ \hline
+GPIO & General-Purpose Input/Output \\ \hline
+HTTP & HyperText Transfer Protocol \\ \hline
+I2C & Inter-Integrated Circuit \\ \hline
+LCD & Liquid Crystal Display \\ \hline
+MQTT & Message Queuing Telemetry Transport \\ \hline
+NVS & Non-Volatile Storage \\ \hline
 OTA & Over-The-Air (cập nhật firmware từ xa) \\ \hline
+PIR & Passive Infrared (cảm biến chuyển động hồng ngoại) \\ \hline
+PWM & Pulse Width Modulation \\ \hline
+RPC & Remote Procedure Call \\ \hline
 TinyML & Tiny Machine Learning \\ \hline
-\end{tabular}
+\todo{...} & \todo{...} \\ \hline
+\end{tabularx}

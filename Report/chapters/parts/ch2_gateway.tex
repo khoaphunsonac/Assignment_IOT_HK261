@@ -1,0 +1,62 @@
+% =====================================================================
+% parts/ch2_gateway.tex - CHUONG 2, phan Lop IoT Gateway
+% ---------------------------------------------------------------------
+% NGUOI VIET : Tuan (CHI Tuan sua file nay)
+% NAM O      : Muc 2.3.3 "Lop IoT Gateway" (02-phan-tich.tex \input file nay,
+%              ngay truoc file ch2_ai_ui.tex cua Phu)
+% HAN NHAP   : 20:00 CN 6/12 (TASKS_W4 muc 7, issue #85). Khong gia han.
+%
+% CHUONG 2 LA PHAN TICH, KHONG PHAI HIEN THUC:
+%   Moi y tra loi 4 cau (huong dan cua thay, Muc 2.3):
+%     1. YEU CAU: lop nay phai lam gi (lay tu tinh nang F.. o Bang 1.1)
+%     2. PHUONG AN co the dung (2-3 cach)
+%     3. PHUONG AN CHON
+%     4. LY DO (so sanh chi phi, do tre, do phuc tap, thu vien co san...)
+%   Code, log, anh chay that -> de sang ch3_gateway.tex (Chuong 3).
+%   Thay yeu cau o 2.3.3: nen tang phan cung (PC/Raspberry Pi), chuc nang
+%   tong hop du lieu va phan phoi lenh (T08), co che dong bo voi Gateway
+%   tren CoreIOT (T15). (T10 giao dien la phan cua Phu.)
+%
+% CAP TIEU DE: file nay nam TRONG 1 \subsubsection nen chi dung
+%   \paragraph{...} (tieu de dam, khong danh so). KHONG dung \section,
+%   \subsection, \subsubsection o day.
+%
+% NGUON: docs/CONTRACT.md (topic, JSON), slide Gateway cua thay, PR #40
+%   (bridge), #72 (gui bu), #56 (OTA Gateway), #73 (Isolation Forest).
+%
+% QUY DINH CHUNG (TASKS_W4 muc 7):
+%   - Chi ky tu go duoc tren ban phim: "->" thay mui ten, "-" thay gach dai,
+%     "..." thay dau ba cham. Viet giong sinh vien ("nhóm em").
+%   - Anh dat trong figures/gateway/, ten khong dau, khong khoang trang.
+%   - Chi dung lenh co trong mau: \paragraph, figure, table, tabularx,
+%     itemize, \ref, \cite. Mau lenh: xem Report/README.md.
+%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
+% =====================================================================
+
+\paragraph{Yêu cầu}
+\todo{Gateway phải làm gì: nhận dữ liệu Node B, gửi CoreIOT, nhận RPC và chuyển xuống, chạy khi mất mạng...}
+
+\paragraph{Nền tảng và giao thức (T08)}
+% Vi du phuong an: PC + Python / Raspberry Pi / Node-RED. Broker local
+% Mosquitto. Ket noi CoreIOT bang Gateway MQTT API (v1/gateway/...).
+\todo{Phương án, phương án chọn và lý do; có thể làm bảng so sánh}
+
+% Mau bang so sanh (bo comment de dung):
+% \begin{table}[H]\centering\caption{So sánh phương án nền tảng Gateway}\label{tab:pa-gateway}
+% \begin{tabularx}{\linewidth}{|l|X|X|}
+% \hline Tiêu chí & PC + Python & Raspberry Pi \\ \hline
+% Chi phí & ... & ... \\ \hline
+% \end{tabularx}
+% \end{table}
+
+\paragraph{Đồng bộ với Gateway trên CoreIOT (T15)}
+\todo{Thiết bị con node-a/node-b, đồng bộ ngưỡng (shared attributes), lưu tạm và gửi bù khi mất kết nối: vì sao cần, cách chọn}
+
+\paragraph{OTA phía Gateway}
+\todo{Vì sao Gateway giữ file .bin và phát lệnh qua room1/ota thay vì Node B tự tải từ CoreIOT}
+
+\paragraph{Phát hiện bất thường bằng Isolation Forest (một phần T09)}
+\todo{Bài toán, vì sao chọn Isolation Forest (không cần nhãn), đặc trưng đầu vào}
+
+% Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
+% AI: <cong cu> - <dung cho viec gi trong phan nay>

@@ -4,6 +4,7 @@
 Các PR nhắc trong mục này nằm ở repo \url{https://github.com/khoaphunsonac/Assignment_IOT_HK261} (bấm vào tên PR để mở).
 
 \subsubsection{Webserver trên Node B (T07)}
+\label{sec:t07}
 
 Webserver nằm trong \texttt{App/IOT/firmware/node\_b/src/web.cpp}. Bản đầu viết riêng để thử (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/35}{PR \#35}), sau đó gộp vào firmware Node B (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/69}{PR \#69}).
 
@@ -39,6 +40,7 @@ Code nằm ở \texttt{App/IOT/firmware/node\_b/src/lcd.cpp} (\href{https://gith
 \end{figure}
 
 \subsubsection{Dashboard CoreIOT (T11)}
+\label{sec:t11}
 
 Dashboard dựng dần qua 3 PR: bản đầu chạy với dữ liệu giả (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/34}{PR \#34}), chuyển sang thiết bị thật của Gateway (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/50}{PR \#50}), thêm ô OTA và bảng sự kiện AI (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/76}{PR \#76}). File export nằm ở \path{App/IOT/coreiot/dashboard_room1.json}, cách import ghi trong \path{docs/huong_dan/coreiot_web.md}.
 
@@ -75,6 +77,7 @@ Ba hình dưới chụp ngày 30/11 khi chạy \texttt{bridge.py} với \texttt{
 \todo{Ảnh dashboard khi chạy board thật ở lab}
 
 \subsubsection{RuleChain tự động quạt, đèn (T12)}
+\label{sec:t12}
 
 Rule chain \texttt{Room1 Auto Control} (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/51}{PR \#51}), file \texttt{App/IOT/coreiot/rulechain\_room1\_auto.json}. Root Rule Chain chuyển bản tin \texttt{Post telemetry} vào cả \texttt{Room1 Alarms} và \texttt{Room1 Auto Control} (Hình~\ref{fig:rc-root}).
 
@@ -107,6 +110,7 @@ Test ngày 18/11 với \texttt{fake\_node\_b.py} và \texttt{bridge.py}, bơm th
 \end{itemize}
 
 \subsubsection{Alarm và notification (T13)}
+\label{sec:t13}
 
 Rule chain \texttt{Room1 Alarms} (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/39}{PR \#39}; notification thêm ở \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/50}{PR \#50}) dùng node \emph{Switch} \texttt{Phan loai canh bao} chia bản tin theo loại, rồi dùng node \emph{Create Alarm} / \emph{Clear Alarm} cho từng loại ở bảng alarm Chương 2. Với \texttt{Room Empty}: bản tin \texttt{presence} = false của Node A được đổi originator sang \texttt{room1-node-b}, lấy \texttt{fan\_level}, \texttt{light\_on} rồi kiểm cả hai đã tắt mới tạo alarm, tức là báo sau khi Node B đã tự tắt quạt, đèn.
 

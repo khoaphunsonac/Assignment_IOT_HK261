@@ -1,46 +1,111 @@
+% =====================================================================
+% 03-hien-thuc.tex - CHUONG 3. HIEN THUC HE THONG
+% ---------------------------------------------------------------------
+% Nguoi viet file nay: Minh (phan firmware, viet o W5).
+% File cua nguoi khac duoc \input vao (KHONG sua file nay, sua file minh):
+%   3.4   IoT Gateway                   <- parts/ch3_gateway.tex   (Tuan)
+%                                          parts/ch3_ai_ui.tex     (Phu)
+%   3.6   Nen tang CoreIOT              <- parts/ch3_coreiot.tex   (Khoa):
+%         Webserver T07, LCD, Dashboard T11, RuleChain T12, Alarm T13.
+%         (File mau cua thay dat T07 o 3.2; Khoa viet chung vao file nay.)
+%
+% Huong dan cua thay (BaoCaoMau, Chuong 3):
+%   Trinh bay phan hien thuc cua tung thanh phan da phan tich o Chuong 2 va
+%   KET QUA dat duoc cua tung phan (hinh chup mach, anh man hinh dashboard,
+%   log, doan ma quan trong).
+%   Chi trich doan ma NGAN, QUAN TRONG (cau hinh, xu ly chinh); ma day du
+%   de tren GitHub. Moi muc nen ghi ro ma yeu to lien quan, vd
+%   "3.2.1. Node do muc nuoc (T02, T06)".
+%
+% NHAN \label{sec:tXX}: bang tu danh gia (00-front.tex) dung \ref{sec:tXX}
+% de tu dien so muc. KHONG doi ten / KHONG xoa cac nhan nay.
+% =====================================================================
 \chapter{HIỆN THỰC HỆ THỐNG}
+
+% Huong dan: so do dau noi tung node (chan GPIO, nguon cap...), hinh chup
+% phan cung thuc te.
+% Nhom: chan chot Light 1, PIR 6, Fan 8, RGB 10, I2C 11/12 (DHT20 0x38,
+% LCD 0x21) - xem docs/huong_dan/firmware.md.
 \subsection{Phần cứng và sơ đồ kết nối}
-\todo{Sơ đồ đấu nối, ảnh thực tế}
+\todo{Bảng chân GPIO 2 node, ảnh thực tế}
 
+\begin{figure}[H]\centering
+\chenhinh{sơ đồ đấu nối và ảnh thực tế Node A, Node B}
+\caption{Sơ đồ đấu nối và hình ảnh thực tế của Node A và Node B}\label{fig:dau-noi}
+\end{figure}
+
+% Huong dan: moi node 1 muc con: moi truong phat trien (PlatformIO...),
+% so do luong hoat dong hoac may trang thai, cac tac vu chinh (FreeRTOS
+% task), cach ket noi CoreIOT hoac Gateway.
 \subsection{Firmware trên thiết bị}
-\todo{Môi trường phát triển}
+\todo{PlatformIO, espressif32@6.9.0, cấu trúc thư mục firmware, unit test native}
 
-\subsubsection{Node [tên node] ([mã công nghệ])}
-\todo{Luồng hoạt động, tác vụ, kết nối}
+\subsubsection{Node A - cảm biến (T06, T04)}
+\label{sec:node-a}
+\todo{Task FreeRTOS, luồng đọc cảm biến, gửi ESP-NOW, TinyML, watchdog}
 
-\subsubsection{Webserver trên thiết bị (T07)}
-\todo{Chức năng, ảnh giao diện}
+\subsubsection{Node B - chấp hành (T06, T14)}
+\label{sec:node-b}
+\todo{Task FreeRTOS, luật điều khiển, MQTT tới Gateway, chế độ offline, watchdog}
 
-\subsection{Truyền thông giữa các thiết bị}
-\todo{Ghép cặp, gói tin, xác nhận; log gửi – nhận}
+% Webserver tren thiet bi (T07) va LCD: Khoa viet o muc 3.6 (ch3_coreiot.tex).
+% Nhan sec:t07 dat trong file cua Khoa.
 
+% Huong dan: hien thuc ESP-NOW (T06): ghep cap, cau truc goi tin, co che
+% xac nhan/gui lai. Minh chung bang log gui - nhan.
+\subsection{Truyền thông giữa các thiết bị (T06)}
+\label{sec:t06}
+\todo{Ghép cặp PAIR\_REQ/RESP, struct gói tin, gửi lại tối đa 3 lần, PKT\_CONFIG; log gửi - nhận}
+
+% Huong dan: ngon ngu, thu vien; luong tong hop du lieu va gui len CoreIOT;
+% nhan lenh tu CoreIOT va phan phoi cho thiet bi (T08); AI tren Gateway
+% (T09); giao dien giam sat - dieu khien local (T10); dong bo voi Gateway
+% tren CoreIOT (T15).
 \subsection{IoT Gateway}
-\todo{T08, T09, T10, T15}
+\label{sec:ch3-gateway}
+\input{chapters/parts/ch3_gateway}
+\input{chapters/parts/ch3_ai_ui}
 
-\subsection{Trí tuệ nhân tạo}
-\todo{Tóm tắt quy trình}
+% Huong dan: trinh bay DAY DU quy trinh: thu thap du lieu (so mau, so lop,
+% cach gan nhan) -> tien xu ly -> huan luyen (cong cu, kien truc) -> danh
+% gia (do chinh xac, ma tran nham lan) -> export va trien khai len thiet
+% bi (kich thuoc model, thoi gian suy luan). Tuong ung T04, T05, T09, N04.
+% Phan nay chi TinyML Node A; AI tren Gateway (T09) o muc 3.4.
+\subsection{Trí tuệ nhân tạo (T04, T05)}
+\label{sec:t05}
+\todo{1 đoạn tóm tắt quy trình}
 
 \subsubsection{Thu thập và chuẩn bị dữ liệu}
-\todo{Số mẫu, số lớp, gán nhãn}
+\todo{Số mẫu nhãn 0/1, số buổi, cách gán nhãn (docs/THU\_DU\_LIEU\_TINYML.md), công cụ serial/MQTT -> CSV}
 
 \subsubsection{Huấn luyện và đánh giá mô hình}
 \todo{Công cụ, kiến trúc, độ chính xác, ma trận nhầm lẫn}
 
 \subsubsection{Triển khai mô hình}
-\todo{Kích thước mô hình, thời gian suy luận}
+\label{sec:t04}
+\todo{Export, kích thước model, RAM/Flash, thời gian suy luận, log [ML] trên Node A}
 
+% Huong dan: moi muc con can co anh chup man hinh cau hinh va ket qua
+% hoat dong thuc te.
 \subsection{Nền tảng CoreIOT}
-\todo{Ảnh cấu hình và kết quả}
+% File Khoa: Webserver (T07), LCD, Dashboard (T11), RuleChain (T12), Alarm (T13).
+% Nhan sec:t07, sec:t11, sec:t12, sec:t13 phai dat trong file nay.
+\input{chapters/parts/ch3_coreiot}
 
-\subsubsection{Device profile, template và dashboard (T11)}
-\todo{Nội dung}
-
-\subsubsection{RuleChain (T12) và cảnh báo notification (T13)}
-\todo{Sơ đồ, node, ngưỡng, kết quả}
-
+% Huong dan: quy trinh dong goi va tai firmware len CoreIOT, gan cho thiet
+% bi, qua trinh thiet bi tai va cap nhat; log va phien ban truoc/sau cap
+% nhat. Phan Gateway nhan fw_version va phat lenh OTA: Tuan viet o 3.4,
+% muc nay chi tham chieu (\ref{sec:ota-gateway}).
 \subsubsection{Cập nhật firmware OTA (T14)}
-\todo{Quy trình, log, phiên bản trước và sau}
+\label{sec:t14}
+\todo{Package trên CoreIOT, Node B tải HTTP, kiểm sha256, rollback; log phiên bản trước/sau}
 
+% Huong dan: trinh bay cac tinh nang N01-N07 nhom da hien thuc (neu co).
+% Neu khong co, ghi "Không thực hiện".
 \subsection{Các tính năng nâng cao}
-\todo{N01–N07, hoặc ghi Không thực hiện}
-
+% Nhom dang ky N06 (Minh chot 30/11). Noi dung lay tu phan nhat ky su kien
+% cua Phu (PR #78). Chi tiet giao dien da o muc T10, o day tap trung vao
+% phat hien (detect) va ghi nhan (record) su kien.
+\subsubsection{Giao diện ghi nhận sự kiện (N06)}
+\label{sec:n06}
+\todo{Các sự kiện được phát hiện, cách ghi nhận (lưu file, lọc, xem lại), ảnh trang nhật ký; chi tiết giao diện ở Mục \ref{sec:t10}}

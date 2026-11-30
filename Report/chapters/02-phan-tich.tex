@@ -1,47 +1,122 @@
+% =====================================================================
+% 02-phan-tich.tex - CHUONG 2. PHAN TICH HE THONG
+% ---------------------------------------------------------------------
+% Nguoi viet file nay: Minh (#84). Han nhap: 20:00 CN 6/12.
+% File cua nguoi khac duoc \input vao (KHONG sua file nay, sua file minh):
+%   2.3.3 Lop IoT Gateway      <- parts/ch2_gateway.tex (Tuan)
+%                                 parts/ch2_ai_ui.tex   (Phu)
+%   2.3.5.. Webserver, LCD, CoreIOT <- parts/ch2_coreiot.tex (Khoa, file tu
+%                                 tao 3 \subsubsection nen khong co tieu de 2.3.5 o day)
+%
+% Huong dan cua thay (BaoCaoMau, Chuong 2):
+%   Chuong nay chuyen cac tinh nang o Muc 1.4 thanh kien truc he thong va
+%   lua chon cong nghe. MOI lua chon cong nghe phai duoc anh xa vao danh
+%   sach yeu to cong nghe T01-T15, N01-N07 trong thong bao BTL.
+%   Khi dung cong nghe ngoai danh sach, danh 1 muc mo ta (Muc 2.5).
+%
+% Chuong 2 = PHAN TICH (yeu cau, phuong an, chon gi, vi sao).
+% Chuong 3 = HIEN THUC (lam the nao, ket qua, anh/log). Dung lap noi dung.
+% =====================================================================
 \chapter{PHÂN TÍCH HỆ THỐNG}
+
+% Huong dan: ve so do khoi toan he thong: cac node, IoT Gateway, server
+% CoreIOT, nguoi dung (dashboard, mobile). The hien ro huong luong du
+% lieu (telemetry) va luong dieu khien (RPC/command), cung giao thuc tren
+% tung ket noi (I2C, ESP-NOW, Wi-Fi, MQTT, HTTP...).
+% Neu ro nhom chon mo hinh ket noi truc tiep, qua IoT Gateway hay ket hop,
+% va ly do.
+% So do co san: docs/so_do/so_do_he_thong.png -> chep vao figures/chung/.
 \subsection{Kiến trúc tổng thể}
-\todo{Sơ đồ khối, luồng telemetry và RPC, giao thức, mô hình kết nối đã chọn và lý do}
+\label{sec:kien-truc}
+\todo{Mô tả sơ đồ, luồng telemetry và RPC, giao thức, mô hình qua Gateway và lý do}
 
+\begin{figure}[H]\centering
+\chenhinh{figures/chung/so\_do\_he\_thong.png}
+% Co anh roi thi thay dong tren bang:
+% \includegraphics[width=\linewidth]{chung/so_do_he_thong}
+\caption{Sơ đồ kiến trúc tổng thể hệ thống}\label{fig:kien-truc}
+\end{figure}
+
+% Huong dan: phan ra moi tinh nang F0x thanh cac chuc nang con (thu thap,
+% xu ly, truyen, luu tru, hien thi, dieu khien). Dung so do cay hoac use case.
 \subsection{Phân rã chức năng}
-\todo{Sơ đồ phân rã hoặc use case}
+\todo{Giải thích sơ đồ}
 
+\begin{figure}[H]\centering
+\chenhinh{sơ đồ phân rã chức năng}
+\caption{Sơ đồ phân rã chức năng}\label{fig:phan-ra}
+\end{figure}
+
+% Huong dan: phan tich he thong theo tung lop. Voi moi lop trinh bay:
+% YEU CAU, cac PHUONG AN cong nghe co the dung, phuong an DUOC CHON va
+% LY DO (so sanh chi phi, do tre, tam xa, nang luong, do phuc tap...).
+% Mau nay dung cho ca file parts/ch2_*.tex cua cac ban.
 \subsection{Phân lớp tính năng}
-\todo{Giới thiệu các lớp}
+\todo{1 đoạn giới thiệu 5 lớp}
 
+% Huong dan: loai cam bien, dai luong do, giao tiep (T01 I2C Tasmota,
+% T02 Modbus RS485, T03 BLE), tan suat lay mau, do chinh xac.
+% Nhom: DHT20 (I2C, khong phai Tasmota -> khong tinh T01), PIR, anh sang.
 \subsubsection{Lớp cảm biến}
-\todo{Loại cảm biến, giao tiếp, tần suất, độ chính xác}
+\todo{DHT20, PIR, cảm biến ánh sáng: đại lượng, giao tiếp, chu kỳ, độ chính xác theo datasheet}
 
+% Huong dan: giao tiep giua cac thiet bi (ESP-NOW T06, BLE...) va giua
+% thiet bi/gateway voi CoreIOT (MQTT, HTTP). Mo ta dinh dang goi tin,
+% topic MQTT, cau truc JSON telemetry/attribute/RPC. Nguon: docs/CONTRACT.md.
 \subsubsection{Lớp giao tiếp}
-\todo{ESP-NOW, BLE, MQTT, HTTP; định dạng gói tin, topic, JSON}
+\todo{ESP-NOW (unicast, lý do chọn), MQTT local, MQTT Gateway API CoreIOT; topic, JSON}
 
+% Huong dan: nen tang phan cung (PC/Raspberry Pi), chuc nang tong hop du
+% lieu va phan phoi lenh (T08), giao dien local (T10), co che dong bo voi
+% Gateway tren CoreIOT (T15).
 \subsubsection{Lớp IoT Gateway}
-\todo{Phần cứng, T08, T10, T15}
+\label{sec:ch2-gateway}
+\input{chapters/parts/ch2_gateway}
+\input{chapters/parts/ch2_ai_ui}
 
+% Huong dan: bai toan AI can giai quyet (phan loai, phat hien bat thuong,
+% du bao...), vi tri chay mo hinh (tren thiet bi T04, tren Gateway T09,
+% GPU N04), du lieu dau vao/dau ra, cong cu huan luyen (T05).
+% Minh viet tong quan ca 3 cho chay AI (TinyML Node A; luat + Isolation
+% Forest tren Gateway). Chi tiet AI Gateway da co o 2.3.3, chi tham chieu.
 \subsubsection{Lớp trí tuệ nhân tạo}
-\todo{Bài toán AI, vị trí chạy, dữ liệu, công cụ huấn luyện}
+\todo{Bài toán, 3 vị trí chạy AI (bảng), dữ liệu vào/ra, công cụ huấn luyện T05}
 
-\subsubsection{Lớp ứng dụng và nền tảng CoreIOT}
-\todo{Device profile, T11–T14, N05, N06, N01}
+% Huong dan: device profile, template, dashboard (T11), RuleChain (T12),
+% notification (T13), OTA (T14); mobile, dashboard rieng (N05, N06), tro
+% ly ao (N01)... neu co.
+% Tieu de muc do file cua Khoa tu tao (Webserver T07, LCD, Lop ung dung tren
+% nen tang CoreIOT), nen o day KHONG dat \subsubsection rieng.
+\input{chapters/parts/ch2_coreiot}
 
-\subsection{Ánh xạ tính năng – yếu tố công nghệ}
-\todo{Mỗi yếu tố đăng ký phải phục vụ ít nhất một tính năng}
+% Huong dan: bang nay lien ket Chuong 1 voi thang diem. Moi F0x anh xa
+% vao 1 hoac nhieu ma T; nguoc lai moi T dang ky tinh diem phai phuc vu it
+% nhat 1 tinh nang cu the.
+\subsection{Ánh xạ tính năng - yếu tố công nghệ}
+\todo{1-2 câu dẫn}
 
-\begin{table}[H]\centering\caption{Ánh xạ tính năng với các yếu tố công nghệ}
+\begin{table}[H]\centering\caption{Ánh xạ tính năng với các yếu tố công nghệ}\label{tab:anh-xa}
 \begin{tabularx}{\linewidth}{|l|X|l|l|}
-\hline Tính năng & Mô tả ngắn & Mã công nghệ & Thành phần \\ \hline
-F01 & \todo{…} & \todo{T..} & \todo{…} \\ \hline
+\hline Tính năng & Mô tả ngắn & Mã công nghệ & Thiết bị / Thành phần \\ \hline
+F01 & \todo{...} & \todo{T06} & \todo{Node A -> Node B} \\ \hline
+F02 & \todo{...} & \todo{T08, T15} & \todo{Gateway PC} \\ \hline
+F03 & \todo{...} & \todo{T12, T13} & \todo{CoreIOT RuleChain} \\ \hline
 \end{tabularx}
 \end{table}
 
+% Huong dan: neu dung cong nghe ngoai danh sach (LoRa, Zigbee, Node-RED...)
+% thi mo ta nguyen ly, ly do chon, vai tro, co trich dan. Khong co thi ghi
+% "Không sử dụng". (Mosquitto, Streamlit la cong cu cho T08/T10, khong
+% phai cong nghe moi.)
 \subsection{Công nghệ mới (nếu có)}
-\todo{Mô tả và trích dẫn, hoặc ghi Không sử dụng}
+\todo{Mô tả và trích dẫn, hoặc ghi: Không sử dụng}
 
 \subsection{Danh sách thiết bị phần cứng}
-\todo{Liệt kê thiết bị}
-
-\begin{table}[H]\centering\caption{Danh sách thiết bị phần cứng}
+\begin{table}[H]\centering\caption{Danh sách thiết bị phần cứng}\label{tab:thiet-bi}
 \begin{tabularx}{\linewidth}{|c|X|l|c|l|}
-\hline STT & Thiết bị / Linh kiện & Giao tiếp & SL & Vai trò \\ \hline
-1 & YoloUNO (ESP32-S3) & Wi-Fi, BLE & \todo{…} & \todo{…} \\ \hline
+\hline STT & Thiết bị / Linh kiện & Giao tiếp & SL & Vai trò trong hệ thống \\ \hline
+1 & YoloUNO (ESP32-S3) & Wi-Fi, ESP-NOW & 2 & \todo{Node A cảm biến, Node B chấp hành} \\ \hline
+2 & \todo{DHT20} & \todo{I2C} & \todo{1} & \todo{...} \\ \hline
+3 & \todo{...} & \todo{...} & \todo{...} & \todo{...} \\ \hline
 \end{tabularx}
 \end{table}

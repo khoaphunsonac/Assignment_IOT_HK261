@@ -1,25 +1,100 @@
+% =====================================================================
+% main.tex - FILE CHINH CUA BAO CAO BTL IoT (nhom 4, HK261)
+% ---------------------------------------------------------------------
+% Ai sua file nay: CHI Minh. Nguoi khac chi sua file cua minh trong
+% chapters/parts/ (xem README.md, bang "Ai viet file nao").
+%
+% Bien dich:
+%   - Overleaf: compiler pdfLaTeX, main document = main.tex.
+%   - May ca nhan: cd Report && latexmk -pdf -outdir=build main.tex
+%   - Bien dich 2 lan thi muc luc, so trang, \ref moi dung (latexmk tu lam).
+%
+% Thu tu noi dung theo dung file mau cua thay (BaoCaoMau_BaiTapLon_IoT.docx):
+%   Bia -> Thong tin nop bai -> Phan cong -> Bang tu danh gia -> Muc luc
+%   -> Danh muc tu viet tat -> Chuong 1..6 -> Tai lieu tham khao -> Phu luc.
+% =====================================================================
 \documentclass[13pt,a4paper]{extarticle}
+
+% ---------- Tieng Viet ------------------------------------------------
+% Goi vietnam (vntex) co san tren Overleaf va TeX Live (texlive-lang-other).
+% Lam cho "Hinh", "Bang", "Muc luc" hien tieng Viet.
 \usepackage[utf8]{vietnam}
-\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
-\usepackage{graphicx,xcolor,tabularx,longtable,booktabs,array,amsmath,float,caption,listings,titlesec}
+
+% ---------- Kho giay: le trai 3 cm, phai 2 cm, tren/duoi 2.5 cm -------
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,headheight=16pt]{geometry}
+
+% ---------- Cac goi dung trong bao cao ---------------------------------
+% graphicx : chen anh (\includegraphics)
+% tabularx : bang co cot X tu gian theo be rong trang
+% longtable: bang dai qua 1 trang (bang tu danh gia)
+% float    : cho phep [H] = dat hinh/bang DUNG cho, khong troi
+% listings : chen doan code ngan (\begin{lstlisting})
+% titlesec/titletoc: dinh dang tieu de va muc luc
+% fancyhdr : header/footer giong file mau cua thay
+% hyperref : link trong PDF (muc luc, \ref, \url bam duoc)
+\usepackage{graphicx,xcolor,tabularx,longtable,booktabs,array,amsmath,float,caption,listings,titlesec,titletoc,fancyhdr}
 \usepackage[hidelinks]{hyperref}
+
+% Tat ca anh tim trong figures/. Vi du \includegraphics{gateway/bridge_log}
+% se tim figures/gateway/bridge_log.png (khong can ghi duoi .png).
 \graphicspath{{figures/}}
+
+% Doan van: cach doan 6pt, khong thut dau dong (giong file mau).
 \setlength{\parskip}{6pt}
 \setlength{\parindent}{0pt}
-\titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}
+
+% ---------- Tieu de chuong / muc --------------------------------------
+% Bao cao dung class article nen "chuong" thuc chat la \section.
+% \chapter{TEN} = sang trang moi + \section{TEN}, in ra "CHƯƠNG 1. TEN".
+% \subsection    -> 1.1.      \subsubsection -> 1.1.1.
+% \paragraph     -> tieu de dam KHONG danh so (dung trong file parts
+%                   khi file do nam ben trong 1 \subsubsection).
+\titleformat{\section}{\Large\bfseries}{CHƯƠNG \thesection.}{0.5em}{}
 \titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
 \titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection.}{0.5em}{}
-\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,extendedchars=false}
+\titleformat{\paragraph}[hang]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{8pt}{2pt}
+\newcommand{\chapter}[1]{\clearpage\section{#1}}
+
+% Muc luc in "CHƯƠNG 1. GIỚI THIỆU" giong file mau.
+\titlecontents{section}[0pt]{\addvspace{4pt}\bfseries}
+  {CHƯƠNG \thecontentslabel.\ }{}{\titlerule*[0.6pc]{.}\contentspage}
+
+% So hinh/bang theo chuong: Hình 2.1, Bảng 1.1 (giong file mau).
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
 \captionsetup{labelsep=period}
 
+% ---------- Header / footer (chep theo header1/footer1 cua file mau) --
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Trường ĐH Bách Khoa - ĐHQG-HCM}
+\fancyhead[R]{\small Báo cáo BTL môn IoT - Nhóm \groupcode}
+\fancyfoot[C]{\small Trang \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Doan code -------------------------------------------------
+% extendedchars=false: listings KHONG doc duoc chu co dau. Comment trong
+% code chen vao bao cao viet khong dau hoac tieng Anh.
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,extendedchars=false,columns=fullflexible}
+
+% ---------- Lenh rieng cua nhom ---------------------------------------
+% \todo{...}     : cho con thieu, in CHU DO. Truoc khi nop phai het \todo
+%                  (tim trong Overleaf: Ctrl+Shift+F, go \todo).
+% \chenhinh{...} : khung "Chen hinh tai day" khi chua co anh, de PDF van
+%                  bien dich duoc. Co anh roi thi thay bang \includegraphics.
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
-\newcommand{\chapter}[1]{\clearpage\section{#1}}
+\newcommand{\chenhinh}[1]{\fbox{\parbox[c][3cm][c]{0.8\linewidth}{\centering\textcolor{red}{[Chèn hình tại đây: #1]}}}}
+
+% ---------- Thong tin chung (dien 1 lan, dung lai o bia + header) -----
 \newcommand{\topicname}{\todo{TÊN ĐỀ TÀI VIẾT IN HOA}}
 \newcommand{\classcode}{\todo{Mã lớp}}
 \newcommand{\groupcode}{\todo{Mã nhóm}}
 
 \begin{document}
+% Phan dau: bia, thong tin nop bai, phan cong, tu danh gia, muc luc, viet tat
 \input{chapters/00-front}
+% Chuong 1-6. Moi chuong \input them file cua tung nguoi trong chapters/parts/
 \input{chapters/01-gioi-thieu}
 \input{chapters/02-phan-tich}
 \input{chapters/03-hien-thuc}

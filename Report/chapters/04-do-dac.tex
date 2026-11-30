@@ -1,13 +1,49 @@
+% =====================================================================
+% 04-do-dac.tex - CHUONG 4. DO DAC VA THU NGHIEM HE THONG
+% ---------------------------------------------------------------------
+% Nguoi viet file nay: Minh (4.1, 4.3).
+% File cua nguoi khac duoc \input vao muc 4.2 (sua file minh, khong sua file nay):
+%   parts/ch4_tong_hop.tex     Khoa (#83)  Bang 4.1, SINH TU DONG boi
+%                              App/IOT/tools/summarize_measure.py (khong sua tay)
+%   parts/ch4_espnow_loss.tex  Minh (#81)  ti le mat goi ESP-NOW
+%   parts/ch4_latency_up.tex   Tuan (#82)  do tre Node B -> dashboard
+%   parts/ch4_latency_cmd.tex  Khoa (#83)  do tre lenh -> quat doi
+%   parts/ch4_recovery.tex     Khoa (#83)  thoi gian tu phuc hoi (recovery_hotspot.csv, recovery_bridge.csv)
+%   parts/ch4_ota.tex          Tuan (#65)  thoi gian OTA, ti le thanh cong
+%   parts/ch4_tinyml.tex       Minh        do chinh xac, thoi gian suy luan
+%
+% Huong dan cua thay (BaoCaoMau, Chuong 4):
+%   Chuong nay KIEM CHUNG cac muc tieu o Muc 1.3 bang so lieu do dac thuc
+%   te, khong chi mo ta "he thong hoat dong tot". Moi phep do nen lap lai
+%   nhieu lan va bao cao gia tri trung binh, nho nhat, lon nhat.
+%
+% Quy dinh nhom (TASKS_W4 muc 6): moi phep do >= 5 lan, so lieu tho CSV
+% trong Report/data/ dung ten file o tren. File *_fake.csv KHONG dua vao.
+% =====================================================================
 \chapter{ĐO ĐẠC VÀ THỬ NGHIỆM HỆ THỐNG}
+
+% Huong dan: mo ta khong gian thu nghiem, so luong thiet bi, khoang cach,
+% dieu kien mang; liet ke cac kich ban (van hanh lien tuc, mat ket noi
+% Wi-Fi, mo phong gia tri vuot nguong...).
 \subsection{Môi trường và kịch bản thử nghiệm}
-\todo{Không gian, thiết bị, mạng, kịch bản}
+\todo{Phòng lab, 2 node, laptop Gateway, hotspot, đồng bộ giờ; danh sách kịch bản}
 
+% Huong dan: goi y chi so: do tre dau-cuoi (cam bien -> dashboard), do tre
+% dieu khien (dashboard -> thiet bi), ti le mat goi, tam xa, do chinh xac
+% va thoi gian suy luan AI, thoi gian OTA, thoi gian phan hoi canh bao,
+% cong suat. Nen bieu dien bang BANG kem BIEU DO.
 \subsection{Kết quả đo đạc}
-\todo{Dùng số liệu đo thực tế, kèm biểu đồ}
-
-% Bang tong hop (#83, Khoa): sinh boi App/IOT/tools/summarize_measure.py tu Report/data/*.csv
+\label{sec:ket-qua-do}
 \input{chapters/parts/ch4_tong_hop}
+\input{chapters/parts/ch4_espnow_loss}
+\input{chapters/parts/ch4_latency_up}
+\input{chapters/parts/ch4_latency_cmd}
+\input{chapters/parts/ch4_recovery}
+\input{chapters/parts/ch4_ota}
+\input{chapters/parts/ch4_tinyml}
 
+% Huong dan: so sanh ket qua voi muc tieu, giai thich nguyen nhan cac
+% truong hop chua dat, cac loi phat sinh trong qua trinh thu nghiem va
+% cach khac phuc.
 \subsection{Đánh giá}
-\todo{So sánh với mục tiêu, giải thích trường hợp chưa đạt}
-
+\todo{So sánh với mục tiêu ở Mục \ref{sec:muc-tieu}, giải thích trường hợp chưa đạt, lỗi gặp và cách sửa}

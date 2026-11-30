@@ -1,0 +1,67 @@
+% =====================================================================
+% parts/ch3_gateway.tex - CHUONG 3, phan IoT Gateway
+% ---------------------------------------------------------------------
+% NGUOI VIET : Tuan (CHI Tuan sua file nay)
+% NAM O      : Muc 3.4 "IoT Gateway" (03-hien-thuc.tex \input file nay,
+%              ngay truoc ch3_ai_ui.tex cua Phu)
+% HAN NHAP   : 20:00 CN 6/12 (TASKS_W4 muc 7, issue #85). Khong gia han.
+%
+% HUONG DAN CUA THAY (Muc 3.4): ngon ngu, thu vien su dung; luong tong
+% hop du lieu va gui len CoreIOT; nhan lenh tu CoreIOT va phan phoi cho
+% thiet bi (T08); AI tren Gateway (T09); dong bo voi Gateway tren CoreIOT
+% (T15). Chi trich doan ma NGAN, QUAN TRONG; ma day du de tren GitHub.
+% Moi muc ghi ro ma yeu to (vd "... (T08)").
+%
+% MOI MUC CON NEN CO:
+%   1. Lam the nao (luong xu ly, co the ve so do tuan tu)
+%   2. Doan code ngan (5-15 dong) neu can
+%   3. MINH CHUNG: anh/log tu code da merge + link PR (bat buoc moi T).
+%      KHONG dung log test lab cu, KHONG dung anh fake_node_b lam minh chung.
+%
+% NHAN \label: GIU NGUYEN ten nhan ben duoi (sec:t08, sec:t15,
+%   sec:ota-gateway, sec:t09-iforest). Bang tu danh gia va muc OTA
+%   cua Minh dung \ref toi cac nhan nay.
+%
+% CAP TIEU DE: file nay nam trong \subsection 3.4 nen dung \subsubsection
+%   (ra 3.4.1, 3.4.2...). Muon chia nho hon thi dung \paragraph.
+%
+% QUY DINH CHUNG (TASKS_W4 muc 7):
+%   - Chi ky tu go duoc tren ban phim: "->", "-", "...". Giong sinh vien.
+%   - Anh trong figures/gateway/, ten khong dau, khong khoang trang.
+%   - Code trong lstlisting: comment KHONG dau (listings khong doc chu co dau).
+%   - Chi dung lenh co trong mau (xem Report/README.md).
+%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
+% =====================================================================
+
+\subsubsection{Broker MQTT và bridge tổng hợp dữ liệu (T08)}
+\label{sec:t08}
+\todo{Python, paho-mqtt 1.6.1, Mosquitto; luồng Node B -> room1/... -> bridge -> v1/gateway/telemetry; RPC CoreIOT -> room1/cmd -> Node B}
+
+% Mau chen anh (bo \chenhinh khi da co anh):
+\begin{figure}[H]\centering
+\chenhinh{log bridge nhận telemetry và chuyển RPC}
+% \includegraphics[width=0.9\linewidth]{gateway/bridge_log}
+\caption{\todo{Log bridge chuyển telemetry lên CoreIOT và RPC xuống Node B}}\label{fig:bridge-log}
+\end{figure}
+
+% Mau chen doan code (comment trong code KHONG dau):
+% \begin{lstlisting}[language=Python]
+% def on_message(client, userdata, msg):
+%     # chuyen telemetry len CoreIOT
+%     ...
+% \end{lstlisting}
+
+\subsubsection{Đồng bộ với Gateway trên CoreIOT (T15)}
+\label{sec:t15}
+\todo{Kết nối thiết bị con, đồng bộ ngưỡng lúc khởi động, lưu tạm và gửi bù khi mất kết nối (PR \#72); minh chứng}
+
+\subsubsection{OTA phía Gateway}
+\label{sec:ota-gateway}
+\todo{Nhận fw\_version từ CoreIOT, lấy file .bin, kiểm sha256, publish room1/ota, cập nhật fw\_state (PR \#56); minh chứng}
+
+\subsubsection{Phát hiện bất thường bằng Isolation Forest (T09)}
+\label{sec:t09-iforest}
+\todo{Dữ liệu huấn luyện, đặc trưng, ngưỡng, kết quả gửi CoreIOT (PR \#73); minh chứng}
+
+% Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
+% AI: <cong cu> - <dung cho viec gi trong phan nay>

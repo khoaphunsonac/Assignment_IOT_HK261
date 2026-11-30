@@ -1,0 +1,54 @@
+% =====================================================================
+% parts/ch4_latency_cmd.tex - CHUONG 4, phep do: Độ trễ lệnh điều khiển -> quạt đổi trạng thái
+% ---------------------------------------------------------------------
+% NGUOI VIET : Khoa (CHI Khoa sua file nay), issue #83
+% NAM O      : Muc 4.2 "Ket qua do dac" (04-do-dac.tex \input file nay)
+% HAN        : so do + nhap 20:00 CN 6/12 (TASKS_W4 muc 6, 7). Khong gia han.
+%
+% CACH DO   : measure.py latency_cmd --n 5.
+% SO LIEU THO: Report/data/latency_cmd.csv (push main). File *_fake.csv KHONG dung.
+%
+% HUONG DAN CUA THAY (Chuong 4): moi phep do lap lai nhieu lan, bao cao
+%   TRUNG BINH, NHO NHAT, LON NHAT; bieu dien bang BANG kem BIEU DO; so
+%   sanh voi muc tieu o Muc 1.3; giai thich truong hop chua dat.
+%
+% MOI PHEP DO CO 3 PHAN (\paragraph): Cach do / Ket qua / Nhan xet.
+%   Ket qua: bang so lieu (mau ben duoi) + bieu do neu co (anh PNG ve tu
+%   CSV, dat trong figures/do_dac/). Bang 4.1 (ch4_tong_hop.tex) do script
+%   App/IOT/tools/summarize_measure.py tu sinh tu CSV, khong can gui ai.
+%
+% NHAN \label: GIU NGUYEN sec:do-latency-cmd (Bang 4.1 va Muc 4.3 dung \ref).
+% CAP TIEU DE: \subsubsection (ra 4.2.x), chia nho dung \paragraph.
+%
+% QUY DINH CHUNG (TASKS_W4 muc 7):
+%   - Chi ky tu go duoc tren ban phim: "->", "-", "...". Giong sinh vien.
+%   - Dau % trong LaTeX phai viet \% (khong thi mat ca phan sau dong).
+%   - Chi dung lenh co trong mau (xem Report/README.md).
+%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
+% =====================================================================
+
+\subsubsection{Độ trễ lệnh điều khiển -> quạt đổi trạng thái}
+\label{sec:do-latency-cmd}
+
+\paragraph{Cách đo}
+\todo{Bố trí thiết bị, công cụ, số lần đo, điều kiện}
+
+\paragraph{Kết quả}
+\begin{table}[H]\centering\caption{\todo{Kết quả đo độ trễ lệnh điều khiển -> quạt đổi trạng thái}}\label{tab:latency_cmd}
+\begin{tabular}{|c|c|c|c|}
+\hline Lần & Thời điểm gửi lệnh & Thời điểm Node B phản hồi & Độ trễ (ms) \\ \hline
+\todo{...} & \todo{...} & \todo{...} & \todo{...} \\ \hline
+\end{tabular}
+\end{table}
+
+% Bieu do (neu co), bo comment khi da co anh:
+% \begin{figure}[H]\centering
+% \includegraphics[width=0.8\linewidth]{do_dac/latency_cmd}
+% \caption{...}\label{fig:latency_cmd}
+% \end{figure}
+
+\paragraph{Nhận xét}
+\todo{1-3 câu: đạt hay chưa đạt mục tiêu, vì sao}
+
+% Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
+% AI: <cong cu> - <dung cho viec gi trong phan nay>

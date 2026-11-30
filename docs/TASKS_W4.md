@@ -125,11 +125,11 @@ Tài liệu dự án mục 13. Dùng `App/IOT/tools/measure.py` của #67 (**#74
 | Tỉ lệ mất gói ESP-NOW | `espnow_loss.csv` | Minh (#81) | mục 4 |
 | Độ trễ Node B -> dashboard | `latency_up.csv` | Tuấn (#82) | `measure.py latency_up --n 5` |
 | Độ trễ lệnh -> quạt đổi | `latency_cmd.csv` | Khoa (#83) | `measure.py latency_cmd --n 5` |
-| Thời gian tự phục hồi | `recovery.csv` | Khoa (#83) | `measure.py recovery --n 5`, tắt hotspot và tắt bridge, mỗi loại 5 lần |
+| Thời gian tự phục hồi | `recovery_hotspot.csv`, `recovery_bridge.csv` | Khoa (#83) | `measure.py recovery --n 5 --output Report/data/recovery_<loại>.csv`, tắt hotspot và tắt bridge, mỗi loại 5 lần |
 | Thời gian 1 lần OTA, tỉ lệ thành công | `ota.csv` | Tuấn (#65) | Mục #65 trong TASKS_W3: 5 lần + 1 ca sai sha256, có video |
 | Độ chính xác TinyML, thời gian suy luận | `tinyml.csv` | Minh (có sẵn từ #30, #79) | Ma trận nhầm lẫn tập test + log `[ML]` lab 29/11 |
 
-**#83 Khoa thêm:** gom 6 file CSV thành bảng "Tổng hợp kết quả đo đạc" trong `Report/chapters/04-do-dac.tex` (số lần, trung bình, min/max, mục tiêu). Minh duyệt bảng trước khi chốt.
+**#83 Khoa thêm:** chạy `App/IOT/tools/summarize_measure.py` sinh bảng "Tổng hợp kết quả đo đạc" vào `Report/chapters/parts/ch4_tong_hop.tex` (số lần, trung bình, min/max, mục tiêu), không sửa tay. Minh duyệt bảng trước khi chốt.
 
 **Xong khi:** mỗi issue có CSV trong `Report/data/` (push main), ảnh lúc đo, 1-2 dòng nhận xét trong comment issue.
 
@@ -144,7 +144,11 @@ Mỗi người tự viết phần báo cáo về lớp mình giữ (tài liệu 
 | `ch2_gateway.tex`, `ch3_gateway.tex` | Tuấn | Lớp IoT Gateway: broker, bridge, T08, T15 gửi bù, OTA phía Gateway, Isolation Forest (phần học máy của T09) |
 | `ch2_ai_ui.tex`, `ch3_ai_ui.tex` | Phú | Lớp AI trên Gateway: 3 sự kiện luật (T09), giao diện local (T10), thu dữ liệu TinyML trên giao diện |
 | `ch2_coreiot.tex`, `ch3_coreiot.tex` | Khoa | Webserver Node B (T07), LCD, dashboard (T11), RuleChain (T12), notification (T13) |
-| `ch4_<phép đo>.tex` | người đo | Cách đo, bảng/biểu đồ, nhận xét ngắn cho phép đo mình giữ |
+| `ch4_espnow_loss.tex`, `ch4_tinyml.tex` | Minh | Cách đo, bảng/biểu đồ, nhận xét ngắn cho phép đo mình giữ |
+| `ch4_latency_up.tex`, `ch4_ota.tex` | Tuấn | như trên |
+| `ch4_latency_cmd.tex`, `ch4_recovery.tex` | Khoa | như trên |
+
+Đầu mỗi file đã có comment hướng dẫn (mục nào, cần viết gì, nhãn `\label` phải giữ). Bảng đầy đủ ai viết file nào: `Report/README.md`.
 
 Quy định:
 - Ảnh trong `Report/figures/<tên phần>/`, tên file không dấu, không khoảng trắng. Ảnh/log lấy từ PR đã merge (firmware/code thật trong repo), không dùng ảnh test lab cũ.

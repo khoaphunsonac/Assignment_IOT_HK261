@@ -1,0 +1,56 @@
+% =====================================================================
+% parts/ch3_ai_ui.tex - CHUONG 3, phan AI tren Gateway + giao dien local
+% ---------------------------------------------------------------------
+% NGUOI VIET : Phu (CHI Phu sua file nay)
+% NAM O      : Muc 3.4 "IoT Gateway" (03-hien-thuc.tex \input file nay,
+%              ngay sau ch3_gateway.tex cua Tuan -> so muc tiep theo 3.4.5...)
+% HAN NHAP   : 20:00 CN 6/12 (TASKS_W4 muc 7, issue #85). Khong gia han.
+%
+% HUONG DAN CUA THAY (Muc 3.4): AI tren Gateway (T09); giao dien giam sat -
+% dieu khien local (T10). Chi trich doan ma NGAN, QUAN TRONG.
+% Muc 3.5 cua thay noi quy trinh AI phai co: du lieu -> xu ly -> ket qua.
+% Voi 3 su kien luat: ghi ro dau vao, dieu kien, dau ra, thoi diem gui.
+%
+% MOI MUC CON NEN CO:
+%   1. Lam the nao   2. Doan code ngan neu can
+%   3. MINH CHUNG: anh giao dien / log tu code da merge + link PR.
+%
+% NHAN \label: GIU NGUYEN sec:t09, sec:t10 (bang tu danh gia dung \ref).
+%
+% CAP TIEU DE: \subsubsection (ra 3.4.x), chia nho hon dung \paragraph.
+%
+% QUY DINH CHUNG (TASKS_W4 muc 7):
+%   - Chi ky tu go duoc tren ban phim: "->", "-", "...". Giong sinh vien.
+%   - Anh trong figures/ai_ui/, ten khong dau, khong khoang trang.
+%   - Code trong lstlisting: comment KHONG dau.
+%   - Chi dung lenh co trong mau (xem Report/README.md).
+%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
+% =====================================================================
+
+\subsubsection{AI trên Gateway: phát hiện 3 sự kiện (T09)}
+\label{sec:t09}
+\todo{Tên 3 sự kiện, điều kiện, dữ liệu vào, kết quả gửi CoreIOT (PR \#77); minh chứng log và ảnh dashboard}
+
+% Mau bang mo ta su kien (bo comment de dung):
+% \begin{table}[H]\centering\caption{Các sự kiện AI trên Gateway phát hiện}\label{tab:su-kien}
+% \begin{tabularx}{\linewidth}{|l|X|X|}
+% \hline Sự kiện & Điều kiện & Kết quả gửi CoreIOT \\ \hline
+% ... & ... & ... \\ \hline
+% \end{tabularx}
+% \end{table}
+
+\subsubsection{Giao diện giám sát - điều khiển local (T10)}
+\label{sec:t10}
+\todo{Các trang, chức năng giám sát, điều khiển, nhật ký sự kiện (PR \#52, \#78); ảnh giao diện}
+
+\begin{figure}[H]\centering
+\chenhinh{ảnh giao diện Streamlit}
+% \includegraphics[width=0.9\linewidth]{ai_ui/giao_dien_tong_quan}
+\caption{\todo{Giao diện giám sát - điều khiển trên Gateway}}\label{fig:giao-dien}
+\end{figure}
+
+\subsubsection{Thu dữ liệu TinyML trên giao diện}
+\todo{Cách gán nhãn trên giao diện, file CSV ra (PR \#57); ảnh}
+
+% Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
+% AI: <cong cu> - <dung cho viec gi trong phan nay>

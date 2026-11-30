@@ -1,0 +1,44 @@
+% =====================================================================
+% parts/ch2_ai_ui.tex - CHUONG 2, phan AI tren Gateway + giao dien local
+% ---------------------------------------------------------------------
+% NGUOI VIET : Phu (CHI Phu sua file nay)
+% NAM O      : Muc 2.3.3 "Lop IoT Gateway" (02-phan-tich.tex \input file nay,
+%              ngay sau file ch2_gateway.tex cua Tuan)
+% HAN NHAP   : 20:00 CN 6/12 (TASKS_W4 muc 7, issue #85). Khong gia han.
+%
+% CHUONG 2 LA PHAN TICH, KHONG PHAI HIEN THUC:
+%   Moi y tra loi 4 cau (huong dan cua thay, Muc 2.3):
+%     1. YEU CAU   2. PHUONG AN co the dung   3. PHUONG AN CHON   4. LY DO
+%   Code, log, anh chay that -> de sang ch3_ai_ui.tex (Chuong 3).
+%   Thay yeu cau: giao dien local (T10) o lop Gateway; bai toan AI, du lieu
+%   dau vao/dau ra (T09) o lop AI. Vi ca 2 deu chay tren Gateway nen nhom de
+%   chung o 2.3.3; Minh tom tat lai o 2.3.4 va tham chieu ve day.
+%
+% CAP TIEU DE: file nay nam TRONG 1 \subsubsection nen chi dung
+%   \paragraph{...}. KHONG dung \section, \subsection, \subsubsection.
+%
+% NGUON: PR #52 (Streamlit), #57 (thu du lieu TinyML tren UI, #48),
+%   #77 (3 su kien luat), #78 (nhat ky su kien), docs/CONTRACT.md.
+%
+% QUY DINH CHUNG (TASKS_W4 muc 7):
+%   - Chi ky tu go duoc tren ban phim: "->", "-", "...". Giong sinh vien.
+%   - Anh trong figures/ai_ui/, ten khong dau, khong khoang trang.
+%   - Chi dung lenh co trong mau (xem Report/README.md).
+%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
+% =====================================================================
+
+\paragraph{AI trên Gateway: phát hiện sự kiện (T09)}
+% 3 su kien luat: ten, du lieu vao, dieu kien, ket qua gui CoreIOT.
+% Vi sao dung luat (khong can du lieu nhan, giai thich duoc) va phan
+% Isolation Forest cua Tuan bo sung nhu the nao.
+\todo{Yêu cầu, phương án (luật / học máy), phương án chọn, lý do; dữ liệu vào và kết quả ra}
+
+\paragraph{Giao diện giám sát - điều khiển local (T10)}
+% Vi du phuong an: Streamlit / Flask + HTML / ung dung desktop.
+\todo{Yêu cầu (chạy khi không có Internet), phương án, chọn Streamlit vì sao}
+
+\paragraph{Thu dữ liệu TinyML trên giao diện}
+\todo{Vì sao cần gán nhãn trên giao diện, liên hệ T05}
+
+% Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
+% AI: <cong cu> - <dung cho viec gi trong phan nay>

@@ -1,13 +1,49 @@
+% =====================================================================
+% 06-huong-dan.tex - CHUONG 6. HUONG DAN SU DUNG MA NGUON
+% ---------------------------------------------------------------------
+% Nguoi viet: Minh (W5), gop tu docs/huong_dan/*.md va
+% docs/HUONG_DAN_CHAY_HE_THONG.md.
+%
+% Huong dan cua thay: noi dung chuong nay can DONG BO voi README.md tren
+% GitHub. Muc tieu: mot nguoi khac co the tu cai dat va chay lai he thong
+% chi bang cach lam theo huong dan.
+% =====================================================================
 \chapter{HƯỚNG DẪN SỬ DỤNG MÃ NGUỒN}
-\subsection{Đường dẫn và cấu trúc thư mục}
-\todo{Đồng bộ với README.md}
 
+\subsection{Đường dẫn và cấu trúc thư mục}
+Kho mã nguồn: \url{https://github.com/khoaphunsonac/Assignment_IOT_HK261}
+
+% Cay thu muc: dung lstlisting (giu nguyen khoang trang). Chi dung ky tu
+% ASCII: |-- va `-- thay cho ky tu ve khung.
+\begin{lstlisting}
+Assignment_IOT_HK261/
+|-- App/IOT/firmware/node_a/   # TODO: chep cay thu muc that
+|-- App/IOT/firmware/node_b/
+|-- App/IOT/gateway/
+|-- App/IOT/ai/
+|-- docs/
+|-- Report/
+`-- README.md
+\end{lstlisting}
+
+% Huong dan: phan cung can thiet; phan mem va phien ban (PlatformIO,
+% Python, thu vien...).
 \subsection{Yêu cầu môi trường}
 \todo{Phần cứng, phần mềm, phiên bản}
 
+% Huong dan: cac buoc clone, cai thu vien, cau hinh Wi-Fi, access token
+% thiet bi tren CoreIOT, import dashboard va RuleChain.
+% KHONG dua mat khau, token that len GitHub - dung file mau (.env.example).
 \subsection{Cài đặt và cấu hình}
-\todo{Clone, thư viện, Wi-Fi, token, import dashboard và RuleChain}
+\todo{Clone, thư viện, Wi-Fi, .env.example, import dashboard và RuleChain}
 
+% Huong dan: lenh bien dich/nap firmware, khoi chay Gateway, thu tu bat
+% thiet bi, cach kiem tra he thong hoat dong dung.
 \subsection{Biên dịch, nạp và vận hành}
 \todo{Lệnh, thứ tự bật thiết bị, cách kiểm tra}
 
+\begin{lstlisting}
+# Vi du (TODO: thay bang lenh that)
+pio run -e node_b -t upload
+python App/IOT/gateway/bridge.py
+\end{lstlisting}
