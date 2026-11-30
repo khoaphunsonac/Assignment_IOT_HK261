@@ -39,6 +39,7 @@ OTA_PORT=8000
 COREIOT_USER=                 # Tài khoản đăng nhập app.coreiot.io (dùng cho đo đạc latency_cmd)
 COREIOT_PASSWORD=             # Mật khẩu tài khoản CoreIOT
 COREIOT_NODE_B_ID=            # Device ID của room1-node-b trên CoreIOT (chuỗi UUID)
+COREIOT_JWT=                  # Thay cho user/pass khi đăng nhập CoreIOT bằng GitHub/Google (xem App/IOT/tools/README.md)
 ```
 
 ---
@@ -102,7 +103,7 @@ python App/IOT/gateway/ota_publish.py fw/node_b_1.0.1.bin 1.0.1
   Phát hiện bất thường ML được gọi trong `ai_events.py` (#77), chạy theo hướng dẫn của phần AI.
 
 ### 2.5. Chạy công cụ đo đạc hiệu năng (`measure.py` - Chương 4)
-Cấu hình thông tin CoreIOT trong `.env` (`COREIOT_USER`, `COREIOT_PASSWORD`, `COREIOT_NODE_B_ID`) trước khi đo đạc.
+Cấu hình thông tin CoreIOT trong `.env` (`COREIOT_NODE_B_ID` và `COREIOT_USER`/`COREIOT_PASSWORD`, hoặc `COREIOT_JWT` nếu đăng nhập bằng GitHub/Google) trước khi đo đạc.
 - **Đo độ trễ dữ liệu lên Cloud (`latency_up`):**
   - Chạy đo thật với CoreIOT Cloud:
     ```bash

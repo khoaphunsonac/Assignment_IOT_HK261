@@ -13,8 +13,10 @@ from measure import (
     calc_cmd_latencies,
     calc_latency_up,
     find_matching_local_cmd,
+    jwt_seconds_left,
     load_env,
     print_stats,
+    resolve_jwt,
     save_csv,
 )
 
@@ -102,6 +104,41 @@ class TestMeasureTool(unittest.TestCase):
         load_env(env_file)
         self.assertEqual(os.environ.get("TEST_KEY"), "12345")
         self.assertEqual(os.environ.get("ANOTHER"), "hello")
+
+    @staticmethod
+    def _fake_jwt(exp: float) -> str:
+        """JWT giả (chữ ký không hợp lệ), chỉ dùng để thử đọc trường exp."""
+        import base64
+        import json
+        body = base64.urlsafe_b64encode(json.dumps({"exp": int(exp)}).encode()).decode().rstrip("=")
+        return f"eyJhbGciOiJIUzUxMiJ9.{body}.sig"
+
+    def test_jwt_seconds_left(self):
+        """Đọc thời gian còn lại của JWT; chuỗi hỏng trả None."""
+        import time
+        left = jwt_seconds_left(self._fake_jwt(time.time() + 600))
+        self.assertTrue(590 <= left <= 600)
+        self.assertLess(jwt_seconds_left(self._fake_jwt(time.time() - 10)), 0)
+        self.assertIsNone(jwt_seconds_left("khong-phai-jwt"))
+
+    def test_resolve_jwt(self):
+        """COREIOT_JWT còn hạn thì dùng luôn; hết hạn hoặc chế độ fake thì trả None."""
+        import time
+        from unittest import mock
+        import measure
+        good = self._fake_jwt(time.time() + 600)
+        with mock.patch.object(measure, "COREIOT_NODE_B_ID", "node-b"), \
+             mock.patch.object(measure, "COREIOT_JWT", good), \
+             mock.patch.object(measure, "get_coreiot_jwt_token") as login:
+            self.assertEqual(resolve_jwt(False), good)
+            self.assertIsNone(resolve_jwt(True))
+            login.assert_not_called()
+        with mock.patch.object(measure, "COREIOT_NODE_B_ID", "node-b"), \
+             mock.patch.object(measure, "COREIOT_JWT", self._fake_jwt(time.time() - 10)):
+            self.assertIsNone(resolve_jwt(False))
+        with mock.patch.object(measure, "COREIOT_NODE_B_ID", ""), \
+             mock.patch.object(measure, "COREIOT_JWT", good):
+            self.assertIsNone(resolve_jwt(False))
 
 
 if __name__ == "__main__":

@@ -14,9 +14,16 @@ COREIOT_HOST=app.coreiot.io
 COREIOT_USER=                # Điền email đăng nhập CoreIOT (để trống khi chạy --fake)
 COREIOT_PASSWORD=            # Điền mật khẩu CoreIOT (để trống khi chạy --fake)
 COREIOT_NODE_B_ID=           # Device ID của room1-node-b trên CoreIOT
+COREIOT_JWT=                 # Dùng khi đăng nhập CoreIOT bằng GitHub/Google (không có mật khẩu)
 ```
+Tài khoản đăng nhập CoreIOT bằng GitHub/Google không có mật khẩu, nên user/pass sẽ báo 401. Khi đó lấy JWT từ trình duyệt:
+1. Mở app.coreiot.io (đã đăng nhập) → F12 → tab Console.
+2. Gõ `localStorage.jwt_token`, chép chuỗi (bỏ dấu nháy) vào `COREIOT_JWT=`. Có hay không có chữ `Bearer ` đều được.
+
+`COREIOT_JWT` được dùng trước, không có thì mới đăng nhập bằng user/pass. JWT hết hạn sau khoảng 2.5 giờ: lấy JWT mới ngay trước buổi đo. Lúc chạy, script in `Dùng COREIOT_JWT trong .env (còn N phút)`. Nếu thấy dòng cảnh báo `Đo qua broker local, số liệu KHÔNG dùng cho báo cáo` thì dừng lại sửa `.env`.
+
 > [!IMPORTANT]
-> Tuyệt đối không commit giá trị thật của `COREIOT_USER` và `COREIOT_PASSWORD` lên Git.
+> Tuyệt đối không commit giá trị thật của `COREIOT_USER`, `COREIOT_PASSWORD`, `COREIOT_JWT` lên Git.
 
 ---
 
