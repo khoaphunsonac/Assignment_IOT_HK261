@@ -5,6 +5,7 @@
 
 #include <WiFi.h>
 #include <esp_now.h>
+#include <esp_task_wdt.h>  // W4: Task Watchdog
 
 #include "config_store.h"  // #43: đọc empty_timeout_s đang dùng
 #include "control_ext.h"
@@ -179,7 +180,9 @@ void task_espnow(void *pvParameters) {
   (void)pvParameters;
   RxItem it;
   uint32_t last_stats = millis();
+  esp_task_wdt_add(NULL);  // W4: đăng ký với TWDT
   while (1) {
+    esp_task_wdt_reset();  // W4: mỗi vòng <= 1 s (queue chờ tối đa 1 s)
     if (xQueueReceive(s_rx_queue, &it, pdMS_TO_TICKS(1000)) == pdTRUE) {
       PktHeader h;
       memcpy(&h, it.data, sizeof(h));

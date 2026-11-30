@@ -51,6 +51,18 @@ CmdErr control_apply_cmd(const ParsedCmd *c);
 // control_get_lstate: trạng thái hiện tại dạng của node_b_logic (để tạo JSON).
 void control_get_lstate(uint8_t *fan, bool *light, LMode *mode);
 
-// control_tick: main gọi ~200 ms/lần.
-//   Ra : true nếu có gì đổi (Node A online/offline, quạt/đèn/mode) -> cần gửi telemetry.
-bool control_tick(uint32_t manual_timeout_ms);
+// control_tick: task_control (main.cpp) gọi ~200 ms/lần.
+//   Vào : th      = ngưỡng đang dùng (config_store_get()): manual_timeout_s cho ctrl_tick,
+//                   ngưỡng quạt/đèn cho luật offline.
+//         link_ok = MQTT đang nối && room1/gateway/status = online (W4, CONTRACT 13).
+//   Ra  : true nếu có gì đổi (Node A online/offline, vào/ra offline, quạt/đèn/mode)
+//         -> cần gửi telemetry.
+//   Làm (trong 1 lần khóa, thứ tự quan trọng):
+//     (1) Node A im quá 10 s -> online = false.
+//     (2) link_watch_lost: mất liên tục >= 30 s chưa -> ctrl_set_net_lost (vào/ra OFFLINE).
+//     (3) ctrl_tick: phòng trống / hết giờ manual (như W2, nhưng "về chế độ nền").
+//     (4) ctrl_offline_step: đang OFFLINE thì chạy luật quạt/đèn bằng ngưỡng NVS.
+//     (5) xuất ra quạt/đèn.
+//   (3) trước (4): phòng trống thì tắt hết trước, luật offline sau đó thấy presence =
+//   false nên không bật quạt lại.
+bool control_tick(const Thresholds *th, bool link_ok);
