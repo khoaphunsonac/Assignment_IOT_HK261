@@ -10,6 +10,7 @@ Tác giả: Tuấn (TV2 - Gateway)
 """
 
 import argparse
+import base64
 import csv
 import json
 import logging
@@ -55,6 +56,9 @@ COREIOT_HOST = os.getenv("COREIOT_HOST", "app.coreiot.io")
 COREIOT_USER = os.getenv("COREIOT_USER", "")
 COREIOT_PASSWORD = os.getenv("COREIOT_PASSWORD", "")
 COREIOT_NODE_B_ID = os.getenv("COREIOT_NODE_B_ID", "")
+# Tài khoản đăng nhập bằng GitHub/Google không có mật khẩu: dán JWT lấy từ trình duyệt
+# (F12 -> Console -> localStorage.jwt_token). JWT hết hạn sau khoảng 2.5 giờ.
+COREIOT_JWT = os.getenv("COREIOT_JWT", "").strip().removeprefix("Bearer ").strip()
 MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 
@@ -119,6 +123,44 @@ def get_coreiot_jwt_token(host: str, username: str, password: str) -> Optional[s
     except Exception as e:
         logger.warning("Không thể đăng nhập lấy JWT token từ CoreIOT REST (%s): %s", url, e)
         return None
+
+
+def jwt_seconds_left(token: str) -> Optional[int]:
+    """Số giây còn lại của JWT (đọc trường exp), None nếu không đọc được."""
+    try:
+        payload = token.split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        exp = json.loads(base64.urlsafe_b64decode(payload)).get("exp")
+        return int(exp - time.time()) if exp else None
+    except Exception:
+        return None
+
+
+def resolve_jwt(fake_mode: bool) -> Optional[str]:
+    """Chọn JWT cho chế độ Cloud: COREIOT_JWT nếu có, không thì đăng nhập user/pass.
+
+    Trả None (đo qua broker local) và cảnh báo rõ khi không vào được Cloud.
+    """
+    if fake_mode:
+        return None
+    local_warn = "-> Đo qua broker local, số liệu KHÔNG dùng cho báo cáo."
+    if not COREIOT_NODE_B_ID:
+        logger.warning("Thiếu COREIOT_NODE_B_ID trong .env. %s", local_warn)
+        return None
+    if COREIOT_JWT:
+        left = jwt_seconds_left(COREIOT_JWT)
+        if left is not None and left <= 0:
+            logger.warning("COREIOT_JWT đã hết hạn, lấy JWT mới từ trình duyệt. %s", local_warn)
+            return None
+        if left is not None:
+            logger.info("Dùng COREIOT_JWT trong .env (còn %d phút).", left // 60)
+        return COREIOT_JWT
+    token = get_coreiot_jwt_token(COREIOT_HOST, COREIOT_USER, COREIOT_PASSWORD)
+    if token:
+        logger.info("Đã lấy JWT từ CoreIOT bằng COREIOT_USER/COREIOT_PASSWORD (%s)", COREIOT_HOST)
+        return token
+    logger.warning("Không có COREIOT_JWT và đăng nhập user/pass thất bại. %s", local_warn)
+    return None
 
 
 def poll_coreiot_telemetry_ts(host: str, token: str, device_id: str) -> Optional[int]:
@@ -219,13 +261,7 @@ def run_latency_up(n: int = 5, output_file: Optional[Path] = None, fake_mode: bo
     latencies = []
 
     # Kiểm tra JWT token nếu chạy chế độ Cloud thật
-    jwt_token = None
-    if not fake_mode and COREIOT_USER and COREIOT_PASSWORD and COREIOT_NODE_B_ID:
-        jwt_token = get_coreiot_jwt_token(COREIOT_HOST, COREIOT_USER, COREIOT_PASSWORD)
-        if jwt_token:
-            logger.info("Đã lấy thành công JWT Token từ CoreIOT Cloud (%s)", COREIOT_HOST)
-        else:
-            logger.warning("Không lấy được JWT Token, chuyển về đo qua broker local.")
+    jwt_token = resolve_jwt(fake_mode)
 
     if jwt_token and COREIOT_NODE_B_ID and not fake_mode:
         # Chế độ đo thật qua REST API CoreIOT (TASKS #67)
@@ -359,9 +395,7 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
         logger.error("Không thể kết nối tới MQTT Broker: %s", e)
         return
 
-    jwt_token = None
-    if not fake_mode and COREIOT_USER and COREIOT_PASSWORD and COREIOT_NODE_B_ID:
-        jwt_token = get_coreiot_jwt_token(COREIOT_HOST, COREIOT_USER, COREIOT_PASSWORD)
+    jwt_token = resolve_jwt(fake_mode)
 
     try:
         for i in range(1, n + 1):
@@ -453,9 +487,7 @@ def run_recovery(n: int = 3, output_file: Optional[Path] = None, fake_mode: bool
     recovery_times = []
     records = []
 
-    jwt_token = None
-    if not fake_mode and COREIOT_USER and COREIOT_PASSWORD and COREIOT_NODE_B_ID:
-        jwt_token = get_coreiot_jwt_token(COREIOT_HOST, COREIOT_USER, COREIOT_PASSWORD)
+    jwt_token = resolve_jwt(fake_mode)
 
     client = mqtt.Client(client_id=f"measure-recovery-{int(time.time())}")
     rec_event = threading.Event()
