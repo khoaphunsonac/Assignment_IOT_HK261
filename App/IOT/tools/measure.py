@@ -82,6 +82,21 @@ def calc_cmd_latencies(
     return local_ms, cloud_ms
 
 
+def find_matching_local_cmd(
+    local_cmds: List[Dict[str, Any]],
+    after_timestamp: float,
+    method: str = "setFan",
+) -> Optional[Dict[str, Any]]:
+    """
+    Tìm bản tin room1/cmd đầu tiên có method khớp xuất hiện sau after_timestamp.
+    Hỗ trợ ghép cặp RPC Cloud (khi bridge.py đặt id dạng tb-<id>) hoặc script local.
+    """
+    for cmd in local_cmds:
+        if cmd.get("time", 0.0) >= after_timestamp and cmd.get("method") == method:
+            return cmd
+    return None
+
+
 # -------------------------------------------------------------
 # Các hàm giao tiếp REST API CoreIOT
 # -------------------------------------------------------------
@@ -310,19 +325,27 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
     # Giám sát local broker để ghi nhận thời điểm cmd và cmd_resp
     client = mqtt.Client(client_id=f"measure-latency-cmd-{int(time.time())}")
     resp_event = threading.Event()
-    local_times: Dict[str, float] = {}
+    local_cmds: List[Dict[str, Any]] = []
+    local_resps: Dict[str, float] = {}
+    cmd_lock = threading.Lock()
 
     def on_message(c, userdata, msg):
         topic = msg.topic
         now = time.time()
         try:
             payload = json.loads(msg.payload.decode("utf-8"))
-            cid = str(payload.get("id"))
-            if topic == "room1/cmd":
-                local_times[f"{cid}_sent"] = now
-            elif topic == "room1/cmd/resp":
-                local_times[f"{cid}_resp"] = now
-                resp_event.set()
+            cid = str(payload.get("id", ""))
+            with cmd_lock:
+                if topic == "room1/cmd":
+                    local_cmds.append({
+                        "time": now,
+                        "id": cid,
+                        "method": payload.get("method"),
+                        "params": payload.get("params"),
+                    })
+                elif topic == "room1/cmd/resp":
+                    local_resps[cid] = now
+                    resp_event.set()
         except Exception:
             pass
 
@@ -342,20 +365,44 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
 
     try:
         for i in range(1, n + 1):
-            cmd_id = f"meas-{i}-{int(time.time())}"
             target_fan = (i % 2) + 1
 
             if jwt_token and COREIOT_NODE_B_ID and not fake_mode:
                 # Gửi RPC qua REST API CoreIOT (TASKS #67)
                 logger.info("Lần %d: Phát RPC setFan=%d qua CoreIOT REST API...", i, target_fan)
+                t_rest_send = time.time()
                 total_lat, resp = send_coreiot_rpc_twoway(
                     COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID, "setFan", target_fan
                 )
-                t_sent = local_times.get(f"{cmd_id}_sent", 0)
-                t_resp = local_times.get(f"{cmd_id}_resp", 0)
-                local_lat, cloud_lat = calc_cmd_latencies(total_lat, t_sent, t_resp)
+
+                # Tìm bản tin room1/cmd đầu tiên có method == "setFan" xuất hiện sau t_rest_send
+                matched_cmd = None
+                with cmd_lock:
+                    matched_cmd = find_matching_local_cmd(local_cmds, t_rest_send, method="setFan")
+
+                if matched_cmd:
+                    matched_id = matched_cmd["id"]
+                    t_sent = matched_cmd["time"]
+                    t_resp = 0.0
+                    with cmd_lock:
+                        t_resp = local_resps.get(matched_id, 0.0)
+                    if t_resp == 0.0:
+                        t_wait = time.time()
+                        while time.time() - t_wait < 2.0:
+                            with cmd_lock:
+                                if matched_id in local_resps:
+                                    t_resp = local_resps[matched_id]
+                                    break
+                            time.sleep(0.05)
+                    local_lat, cloud_lat = calc_cmd_latencies(total_lat, t_sent, t_resp)
+                    cmd_id = matched_id
+                else:
+                    logger.warning("Lần %d: Không bắt được bản tin room1/cmd tương ứng ở local broker!", i)
+                    local_lat, cloud_lat = calc_cmd_latencies(total_lat, 0, 0)
+                    cmd_id = f"meas-cloud-{i}"
             else:
                 # Gửi RPC qua Local Broker
+                cmd_id = f"meas-{i}-{int(time.time())}"
                 cmd_payload = {"id": cmd_id, "method": "setFan", "params": target_fan}
                 resp_event.clear()
                 start_time = time.time()
@@ -367,9 +414,9 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
 
                 end_time = time.time()
                 total_lat = (end_time - start_time) * 1000.0
-                t_sent = local_times.get(f"{cmd_id}_sent", start_time)
-                t_resp = local_times.get(f"{cmd_id}_resp", end_time)
-                local_lat, cloud_lat = calc_cmd_latencies(total_lat, t_sent, t_resp)
+                with cmd_lock:
+                    t_resp = local_resps.get(cmd_id, end_time)
+                local_lat, cloud_lat = calc_cmd_latencies(total_lat, start_time, t_resp)
 
             total_latencies.append(total_lat)
             records.append([i, cmd_id, round(total_lat, 2), local_lat, cloud_lat])

@@ -12,6 +12,7 @@ from pathlib import Path
 from measure import (
     calc_cmd_latencies,
     calc_latency_up,
+    find_matching_local_cmd,
     load_env,
     print_stats,
     save_csv,
@@ -46,6 +47,28 @@ class TestMeasureTool(unittest.TestCase):
         local_ms2, cloud_ms2 = calc_cmd_latencies(50.0, 0, 0)
         self.assertEqual(local_ms2, 0.0)
         self.assertEqual(cloud_ms2, 50.0)
+
+    def test_find_matching_local_cmd(self):
+        """Kiểm tra tìm và ghép cặp lệnh local theo method và thời gian sau khi gửi REST."""
+        local_cmds = [
+            {"time": 100.0, "id": "tb-99", "method": "setFan", "params": 1},
+            {"time": 105.1, "id": "tb-100", "method": "otherMethod", "params": 0},
+            {"time": 105.3, "id": "tb-101", "method": "setFan", "params": 2},
+            {"time": 106.0, "id": "tb-102", "method": "setFan", "params": 1},
+        ]
+        # Sau mốc 105.0, bản tin setFan đầu tiên là tb-101
+        matched = find_matching_local_cmd(local_cmds, 105.0, "setFan")
+        self.assertIsNotNone(matched)
+        self.assertEqual(matched["id"], "tb-101")
+        self.assertEqual(matched["time"], 105.3)
+
+        # Không tìm thấy nếu mốc thời gian quá lớn
+        not_found = find_matching_local_cmd(local_cmds, 200.0, "setFan")
+        self.assertIsNone(not_found)
+
+        # Không tìm thấy nếu sai method
+        no_method = find_matching_local_cmd(local_cmds, 105.0, "setLight")
+        self.assertIsNone(no_method)
 
     def test_save_csv(self):
         """Kiểm tra lưu dữ liệu đo ra file CSV đúng chuẩn."""
