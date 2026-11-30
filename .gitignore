@@ -27,6 +27,7 @@ Report/*.synctex.gz
 
 # IoT secrets and Python
 secrets.h
+App/IOT/gateway/buffer.jsonl
 __pycache__/
 .venv/
 venv/
