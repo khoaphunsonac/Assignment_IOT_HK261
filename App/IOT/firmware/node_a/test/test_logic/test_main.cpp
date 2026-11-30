@@ -190,6 +190,83 @@ void test_cfgpkt_unaligned(void) {
   TEST_ASSERT_EQUAL_UINT16(600, out);
 }
 
+// ---------------- 5. TinyML (T04) ----------------
+// Tham số giả, số tròn cho dễ tính tay (KHÔNG phải model thật).
+static const MlParams P = {29.0f, 1.5f, 48.0f, 24.0f, 0.5f};
+
+void test_ml_input_mean_is_zero(void) {
+  float x[2] = {99.0f, 99.0f};
+  ml_make_input(&P, 29.0f, 48.0f, x);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, x[0]);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, x[1]);
+}
+
+void test_ml_input_order_and_sign(void) {
+  float x[2];
+  ml_make_input(&P, 32.0f, 96.0f, x);   // +2 std cả hai
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 2.0f, x[0]);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 2.0f, x[1]);
+  ml_make_input(&P, 27.5f, 60.0f, x);   // T -1 std, H +0.5 std: bắt lỗi đảo thứ tự t/h
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, -1.0f, x[0]);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.5f, x[1]);
+}
+
+void test_ml_decide_threshold(void) {
+  uint8_t a = 9; float s = 9.0f;
+  ml_decide(&P, true, 0.5f, &a, &s);    // bằng ngưỡng -> bất thường
+  TEST_ASSERT_EQUAL_UINT8(1, a);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.5f, s);
+  ml_decide(&P, true, 0.49f, &a, &s);
+  TEST_ASSERT_EQUAL_UINT8(0, a);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.49f, s);
+  ml_decide(&P, true, 0.0f, &a, &s);    // 0 là score thật, KHÔNG phải -1
+  TEST_ASSERT_EQUAL_UINT8(0, a);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, s);
+  ml_decide(&P, true, 1.0f, &a, &s);
+  TEST_ASSERT_EQUAL_UINT8(1, a);
+}
+
+void test_ml_decide_not_run(void) {
+  uint8_t a = 9; float s = 9.0f;
+  ml_decide(&P, false, 0.9f, &a, &s);   // model không chạy: bỏ qua score
+  TEST_ASSERT_EQUAL_UINT8(0, a);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, -1.0f, s);
+}
+
+void test_ml_decide_bad_score(void) {
+  uint8_t a = 9; float s = 9.0f;
+  ml_decide(&P, true, NAN, &a, &s);
+  TEST_ASSERT_EQUAL_UINT8(0, a);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, -1.0f, s);
+  a = 9; s = 9.0f;
+  ml_decide(&P, true, 1.2f, &a, &s);
+  TEST_ASSERT_EQUAL_UINT8(0, a);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, -1.0f, s);
+  a = 9; s = 9.0f;
+  ml_decide(&P, true, -0.1f, &a, &s);
+  TEST_ASSERT_EQUAL_UINT8(0, a);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, -1.0f, s);
+}
+
+void test_ml_timing(void) {
+  MlTiming t;
+  ml_timing_init(&t);
+  TEST_ASSERT_EQUAL_UINT32(0, ml_timing_avg_us(&t));   // chưa có lần nào: không chia 0
+  ml_timing_add(&t, 100);
+  ml_timing_add(&t, 300);
+  ml_timing_add(&t, 140);
+  TEST_ASSERT_EQUAL_UINT32(3, t.count);
+  TEST_ASSERT_EQUAL_UINT32(300, t.max_us);
+  TEST_ASSERT_EQUAL_UINT32(180, ml_timing_avg_us(&t));
+}
+
+void test_ml_timing_no_overflow(void) {
+  MlTiming t;
+  ml_timing_init(&t);
+  for (int i = 0; i < 3; i++) ml_timing_add(&t, 4000000000u);  // tổng 12e9 > uint32_t
+  TEST_ASSERT_EQUAL_UINT32(4000000000u, ml_timing_avg_us(&t));
+}
+
 static int run_all(void) {
   UNITY_BEGIN();
   RUN_TEST(test_valid_normal);
@@ -210,6 +287,14 @@ static int run_all(void) {
   RUN_TEST(test_cfgpkt_bad_header);
   RUN_TEST(test_cfgpkt_timeout_range);
   RUN_TEST(test_cfgpkt_unaligned);
+  // 5 (T04)
+  RUN_TEST(test_ml_input_mean_is_zero);
+  RUN_TEST(test_ml_input_order_and_sign);
+  RUN_TEST(test_ml_decide_threshold);
+  RUN_TEST(test_ml_decide_not_run);
+  RUN_TEST(test_ml_decide_bad_score);
+  RUN_TEST(test_ml_timing);
+  RUN_TEST(test_ml_timing_no_overflow);
   return UNITY_END();
 }
 

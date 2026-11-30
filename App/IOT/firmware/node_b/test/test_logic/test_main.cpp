@@ -1,10 +1,11 @@
-// Testcase cho lib/node_b_logic (38 test).
+// Testcase cho lib/node_b_logic (60 test: 44 cũ + 16 offline W4).
 // Chạy trên PC:     pio test -e native     (cần gcc/g++ trong PATH, như #26)
 // Chạy trên board:  pio test -e yolo_uno   (cắm board, không cần gcc)
 //
 // Nhóm test (tên hàm test bắt đầu bằng):
 //   seq_   temp_avg_   thresholds_valid   config_parse   cmd_parse   ctrl_set_
-//   ctrl_tick   telemetry_build   resp_build
+//   ctrl_tick   telemetry_build   resp_build   cfgtx_
+//   W4 offline: link_watch_   net_lost_   offline_   rule_next_
 // Test FAIL: Unity in tên hàm test + số dòng TEST_ASSERT bị sai (`pio test -e native -v`).
 #include <unity.h>
 #include <math.h>
@@ -616,6 +617,185 @@ void test_cfgtx_millis_wrap(void) {
   TEST_ASSERT_TRUE(cfg_tx_should_send(&s, 30, t0 + 30000u));
 }
 
+// ================= 10. offline (W4, CONTRACT 8 và 13) =================
+// Ngưỡng mặc định dùng ở đây: quạt 31/29/33/31, đèn 1500/2500 (thresholds_default).
+
+void test_link_watch_boot_counts_as_down(void) {
+  // Boot lúc 1000 mà chưa có mạng: tính "đang mất" từ 1000, đủ 30 s thì offline.
+  LinkWatch w;
+  link_watch_init(&w, 1000);
+  TEST_ASSERT_FALSE(link_watch_lost(&w, false, 30999, LINK_LOST_MS));  // mới 29,999 s
+  TEST_ASSERT_TRUE(link_watch_lost(&w, false, 31000, LINK_LOST_MS));   // đủ 30 s
+}
+
+void test_link_watch_ok_resets_timer(void) {
+  LinkWatch w;
+  link_watch_init(&w, 0);
+  TEST_ASSERT_FALSE(link_watch_lost(&w, true, 5000, LINK_LOST_MS));   // có mạng
+  TEST_ASSERT_FALSE(link_watch_lost(&w, false, 10000, LINK_LOST_MS)); // bắt đầu mất @10000
+  TEST_ASSERT_FALSE(link_watch_lost(&w, false, 39999, LINK_LOST_MS));
+  TEST_ASSERT_TRUE(link_watch_lost(&w, false, 40000, LINK_LOST_MS));
+  // Có lại 1 lần -> hết mất NGAY, không đợi
+  TEST_ASSERT_FALSE(link_watch_lost(&w, true, 41000, LINK_LOST_MS));
+  // Mất lại: đếm lại từ đầu (bridge khởi động lại vài giây không được vào offline ngay)
+  TEST_ASSERT_FALSE(link_watch_lost(&w, false, 42000, LINK_LOST_MS));
+  TEST_ASSERT_FALSE(link_watch_lost(&w, false, 71999, LINK_LOST_MS));
+  TEST_ASSERT_TRUE(link_watch_lost(&w, false, 72000, LINK_LOST_MS));
+}
+
+void test_link_watch_millis_wrap(void) {
+  LinkWatch w;
+  link_watch_init(&w, 0);
+  link_watch_lost(&w, true, 100, LINK_LOST_MS);
+  uint32_t t0 = 0xFFFFC000u;  // 16,4 s trước khi millis() tràn
+  TEST_ASSERT_FALSE(link_watch_lost(&w, false, t0, LINK_LOST_MS));
+  TEST_ASSERT_FALSE(link_watch_lost(&w, false, t0 + 29999u, LINK_LOST_MS));
+  TEST_ASSERT_TRUE(link_watch_lost(&w, false, t0 + 30000u, LINK_LOST_MS));
+}
+
+void test_net_lost_auto_to_offline_and_back(void) {
+  CtrlLogic c;
+  ctrl_init(&c);
+  TEST_ASSERT_FALSE(c.net_lost);
+  TEST_ASSERT_TRUE(ctrl_set_net_lost(&c, true));
+  TEST_ASSERT_EQUAL_INT(LMODE_OFFLINE, c.mode);
+  TEST_ASSERT_FALSE(ctrl_set_net_lost(&c, true));   // gọi lại cùng giá trị: không đổi
+  TEST_ASSERT_TRUE(ctrl_set_net_lost(&c, false));
+  TEST_ASSERT_EQUAL_INT(LMODE_AUTO, c.mode);         // về chế độ trước đó
+  TEST_ASSERT_FALSE(ctrl_set_net_lost(&c, false));
+}
+
+void test_net_lost_keeps_manual(void) {
+  CtrlLogic c;
+  ctrl_init(&c);
+  ctrl_set_fan(&c, 2, false, 1000);                  // lệnh tay -> MANUAL
+  TEST_ASSERT_TRUE(ctrl_set_net_lost(&c, true));     // net_lost đổi -> true
+  TEST_ASSERT_EQUAL_INT(LMODE_MANUAL, c.mode);       // nhưng giữ manual
+  TEST_ASSERT_EQUAL_UINT8(2, c.fan);
+  TEST_ASSERT_TRUE(ctrl_set_net_lost(&c, false));
+  TEST_ASSERT_EQUAL_INT(LMODE_MANUAL, c.mode);
+}
+
+void test_offline_manual_timeout_returns_offline(void) {
+  // CONTRACT 13: offline vẫn nhận lệnh tay; hết giờ quay về offline nếu vẫn mất mạng.
+  CtrlLogic c;
+  ctrl_init(&c);
+  ctrl_set_net_lost(&c, true);
+  TEST_ASSERT_EQUAL_INT(CMD_OK, ctrl_set_fan(&c, 1, false, 1000));
+  TEST_ASSERT_EQUAL_INT(LMODE_MANUAL, c.mode);
+  TEST_ASSERT_FALSE(ctrl_tick(&c, true, true, 1000 + 59999, 60000));
+  TEST_ASSERT_TRUE(ctrl_tick(&c, true, true, 1000 + 60000, 60000));
+  TEST_ASSERT_EQUAL_INT(LMODE_OFFLINE, c.mode);
+  TEST_ASSERT_EQUAL_UINT8(1, c.fan);                 // giữ quạt như ctrl_tick cũ
+}
+
+void test_offline_empty_room_stays_offline(void) {
+  CtrlLogic c;
+  ctrl_init(&c);
+  ctrl_set_net_lost(&c, true);
+  ctrl_set_light(&c, true, false, 0);                // MANUAL, đèn bật
+  TEST_ASSERT_TRUE(ctrl_tick(&c, true, false, 100, 60000));
+  TEST_ASSERT_EQUAL_UINT8(0, c.fan);
+  TEST_ASSERT_FALSE(c.light);
+  TEST_ASSERT_EQUAL_INT(LMODE_OFFLINE, c.mode);      // về OFFLINE, KHÔNG về AUTO
+  TEST_ASSERT_FALSE(ctrl_tick(&c, true, false, 300, 60000));  // đã tắt hết: false
+}
+
+void test_offline_set_mode_auto_means_offline(void) {
+  CtrlLogic c;
+  ctrl_init(&c);
+  ctrl_set_net_lost(&c, true);
+  ctrl_set_mode(&c, LMODE_MANUAL, 0);
+  TEST_ASSERT_EQUAL_INT(CMD_OK, ctrl_set_mode(&c, LMODE_AUTO, 10));
+  TEST_ASSERT_EQUAL_INT(LMODE_OFFLINE, c.mode);
+  TEST_ASSERT_EQUAL_INT(CMD_BAD_PARAMS, ctrl_set_mode(&c, LMODE_OFFLINE, 20));
+}
+
+void test_offline_ignores_rule_cmd(void) {
+  // autoFan cũ còn sót trên broker tới lúc offline: không được ăn (mode khác AUTO)
+  CtrlLogic c;
+  ctrl_init(&c);
+  ctrl_set_net_lost(&c, true);
+  TEST_ASSERT_EQUAL_INT(CMD_IGNORED_NOT_AUTO, ctrl_set_fan(&c, 2, true, 0));
+  TEST_ASSERT_EQUAL_UINT8(0, c.fan);
+}
+
+void test_rule_next_fan_from_0(void) {
+  Thresholds th = def_th();
+  TEST_ASSERT_EQUAL_UINT8(0, rule_next_fan(0, 30.9f, &th));
+  TEST_ASSERT_EQUAL_UINT8(1, rule_next_fan(0, 31.0f, &th));
+  TEST_ASSERT_EQUAL_UINT8(1, rule_next_fan(0, 32.9f, &th));
+  TEST_ASSERT_EQUAL_UINT8(2, rule_next_fan(0, 33.0f, &th));  // nhảy thẳng lên 2
+}
+
+void test_rule_next_fan_from_1(void) {
+  Thresholds th = def_th();
+  TEST_ASSERT_EQUAL_UINT8(1, rule_next_fan(1, 30.0f, &th));  // hysteresis: 30 chưa tắt
+  TEST_ASSERT_EQUAL_UINT8(1, rule_next_fan(1, 29.1f, &th));
+  TEST_ASSERT_EQUAL_UINT8(0, rule_next_fan(1, 29.0f, &th));
+  TEST_ASSERT_EQUAL_UINT8(2, rule_next_fan(1, 33.0f, &th));
+}
+
+void test_rule_next_fan_from_2(void) {
+  Thresholds th = def_th();
+  TEST_ASSERT_EQUAL_UINT8(2, rule_next_fan(2, 32.0f, &th));  // hysteresis: 32 vẫn mức 2
+  TEST_ASSERT_EQUAL_UINT8(1, rule_next_fan(2, 31.0f, &th));
+  TEST_ASSERT_EQUAL_UINT8(0, rule_next_fan(2, 29.0f, &th));  // tụt thẳng về 0
+}
+
+void test_rule_next_light(void) {
+  Thresholds th = def_th();
+  TEST_ASSERT_TRUE(rule_next_light(false, 900, true, &th));    // có người, tối -> bật
+  TEST_ASSERT_FALSE(rule_next_light(false, 900, false, &th));  // không người: giữ
+  TEST_ASSERT_TRUE(rule_next_light(true, 2000, true, &th));    // giữa 2 ngưỡng: giữ
+  TEST_ASSERT_FALSE(rule_next_light(false, 2000, true, &th));
+  TEST_ASSERT_FALSE(rule_next_light(true, 3000, true, &th));   // sáng -> tắt
+  TEST_ASSERT_TRUE(rule_next_light(true, 2500, true, &th));    // = bright: chưa tắt
+}
+
+void test_offline_step_only_in_offline(void) {
+  Thresholds th = def_th();
+  CtrlLogic c;
+  ctrl_init(&c);                                     // AUTO: RuleChain lo, không đụng
+  TEST_ASSERT_FALSE(ctrl_offline_step(&c, &th, true, 34.0f, 900, true));
+  TEST_ASSERT_EQUAL_UINT8(0, c.fan);
+  ctrl_set_fan(&c, 1, false, 0);                     // MANUAL: không đụng
+  TEST_ASSERT_FALSE(ctrl_offline_step(&c, &th, true, 34.0f, 900, true));
+  TEST_ASSERT_EQUAL_UINT8(1, c.fan);
+  TEST_ASSERT_FALSE(c.light);
+}
+
+void test_offline_step_runs_rules(void) {
+  Thresholds th = def_th();
+  CtrlLogic c;
+  ctrl_init(&c);
+  ctrl_set_net_lost(&c, true);
+  TEST_ASSERT_TRUE(ctrl_offline_step(&c, &th, true, 31.5f, 900, true));
+  TEST_ASSERT_EQUAL_UINT8(1, c.fan);
+  TEST_ASSERT_TRUE(c.light);
+  TEST_ASSERT_FALSE(ctrl_offline_step(&c, &th, true, 30.0f, 2000, true));  // hysteresis
+  TEST_ASSERT_TRUE(ctrl_offline_step(&c, &th, true, 28.5f, 2000, true));
+  TEST_ASSERT_EQUAL_UINT8(0, c.fan);
+  TEST_ASSERT_TRUE(c.light);
+}
+
+void test_offline_step_no_sensor_or_empty(void) {
+  Thresholds th = def_th();
+  CtrlLogic c;
+  ctrl_init(&c);
+  ctrl_set_net_lost(&c, true);
+  // Node A mất: giữ nguyên
+  TEST_ASSERT_FALSE(ctrl_offline_step(&c, &th, false, 34.0f, 900, true));
+  TEST_ASSERT_EQUAL_UINT8(0, c.fan);
+  // Không người: quạt không tính (giống RuleChain), đèn chỉ tắt khi sáng
+  c.fan = 1;
+  c.light = true;
+  TEST_ASSERT_FALSE(ctrl_offline_step(&c, &th, true, 34.0f, 900, false));
+  TEST_ASSERT_EQUAL_UINT8(1, c.fan);
+  TEST_ASSERT_TRUE(ctrl_offline_step(&c, &th, true, 34.0f, 3000, false));
+  TEST_ASSERT_FALSE(c.light);
+}
+
 static int run_all(void) {
   UNITY_BEGIN();
   // 1
@@ -672,6 +852,23 @@ static int run_all(void) {
   RUN_TEST(test_cfgtx_resend_every_30s);
   RUN_TEST(test_cfgtx_repair_sends_again);
   RUN_TEST(test_cfgtx_millis_wrap);
+  // 10 (W4 offline)
+  RUN_TEST(test_link_watch_boot_counts_as_down);
+  RUN_TEST(test_link_watch_ok_resets_timer);
+  RUN_TEST(test_link_watch_millis_wrap);
+  RUN_TEST(test_net_lost_auto_to_offline_and_back);
+  RUN_TEST(test_net_lost_keeps_manual);
+  RUN_TEST(test_offline_manual_timeout_returns_offline);
+  RUN_TEST(test_offline_empty_room_stays_offline);
+  RUN_TEST(test_offline_set_mode_auto_means_offline);
+  RUN_TEST(test_offline_ignores_rule_cmd);
+  RUN_TEST(test_rule_next_fan_from_0);
+  RUN_TEST(test_rule_next_fan_from_1);
+  RUN_TEST(test_rule_next_fan_from_2);
+  RUN_TEST(test_rule_next_light);
+  RUN_TEST(test_offline_step_only_in_offline);
+  RUN_TEST(test_offline_step_runs_rules);
+  RUN_TEST(test_offline_step_no_sensor_or_empty);
   return UNITY_END();
 }
 

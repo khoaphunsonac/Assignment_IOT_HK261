@@ -2,7 +2,7 @@
 //
 // Vì sao tách riêng thư viện này:
 //   - KHÔNG gọi Arduino/FreeRTOS, KHÔNG tự đọc millis(). Thời gian luôn truyền vào bằng
-//     tham số now_ms. Nhờ vậy chạy được trên PC: `pio test -e native` (17 testcase trong
+//     tham số now_ms. Nhờ vậy chạy được trên PC: `pio test -e native` (24 testcase trong
 //     test/test_logic/test_main.cpp), không cần board.
 //   - Phần dễ sai nhất (kiểm số đo, presence có thời gian chờ, quyết định gửi lại) được
 //     test kỹ ở đây; phần gọi phần cứng (sensors.cpp, espnow_link.cpp) chỉ còn "nối dây".
@@ -112,3 +112,55 @@ TxAction tx_on_result(TxState *s, bool ok, uint32_t now_ms);
 //   KHÔNG kiểm MAC người gửi ở đây (hàm thuần, không biết MAC Node B). Kiểm MAC nằm ở
 //   espnow_link_poll_config().
 bool config_pkt_parse(const uint8_t *data, int len, uint16_t *out_timeout_s);
+
+// ---------- 5. TinyML (T04): chuẩn hóa input, quyết định anomaly, đo thời gian ----------
+// Phần gọi TensorFlow Lite nằm ở src/tinyml.cpp (cần board). Ở đây chỉ còn 3 việc tính
+// toán thuần quanh model, để test được trên PC: chuẩn hóa input, đổi score ra
+// anomaly/anomaly_score gửi trong PktData, và gom thời gian suy luận để in minh chứng.
+
+// Tham số đi cùng model. tinyml.cpp điền từ các hằng TINYML_* trong
+// App/IOT/ai/models/tinyml_model.h (do train_tinyml.py sinh ra, cùng lúc với mảng model).
+// Vì sao truyền struct thay vì dùng thẳng #define: test trên PC dùng số tự chọn, không phụ
+// thuộc model đang có; train lại ra mean/std mới thì test không phải sửa.
+typedef struct {
+  float temp_mean, temp_std;  // nhiệt độ: mean/std tính trên tập TRAIN (norm.json)
+  float hum_mean, hum_std;    // độ ẩm
+  float threshold;            // score >= threshold -> anomaly = 1 (hiện là 0.5)
+} MlParams;
+
+// ml_make_input: chuẩn hóa 1 cặp số đo đúng như normalize() trong train_tinyml.py.
+//   Vào : p = tham số model, t = nhiệt độ (°C), h = độ ẩm (%).
+//   Ra  : out[0] = (t - temp_mean) / temp_std   <- input [0] của model là NHIỆT ĐỘ
+//         out[1] = (h - hum_mean)  / hum_std    <- input [1] là ĐỘ ẨM (FEATURES trong train)
+//   Vì sao quan trọng: model học trên số đã chuẩn hóa. Đưa số thô (29, 45) vào thì model
+//   thấy "29 lần std" -> score luôn 0 hoặc 1. Đảo thứ tự t/h cũng ra số rác mà không báo lỗi.
+//   std = 0 không xảy ra: compute_norm() trong train_tinyml.py đã thay std quá nhỏ bằng 1.
+void ml_make_input(const MlParams *p, float t, float h, float out[2]);
+
+// ml_decide: đổi kết quả chạy model thành 2 trường gửi trong PktData (CONTRACT mục 3).
+//   Vào : p = tham số (lấy threshold), ran_ok = model chạy được không (tinyml_run trả về),
+//         score = output sigmoid của model.
+//   Ra  : *anomaly (0/1), *anomaly_score.
+//   Quy tắc:
+//     ran_ok = false                       -> anomaly 0, score -1  ("chưa chạy TinyML")
+//     score NaN hoặc ngoài [0, 1]          -> anomaly 0, score -1  (model hỏng, không tin)
+//     score >= threshold                   -> anomaly 1, score giữ nguyên
+//     còn lại                              -> anomaly 0, score giữ nguyên
+//   Vì sao -1: CONTRACT mục 5 quy định Node B BỎ key anomaly_score khi nhận -1, dashboard
+//   không vẽ số giả. 0 là một score thật nên không dùng 0 để báo lỗi.
+void ml_decide(const MlParams *p, bool ran_ok, float score, uint8_t *anomaly, float *anomaly_score);
+
+// Thống kê thời gian 1 lần suy luận (micros() quanh Invoke), để ghi báo cáo T04:
+// "trung bình X us, lớn nhất Y us trên N lần".
+typedef struct {
+  uint32_t count;   // số lần đã cộng
+  uint64_t sum_us;  // tổng micro giây (64 bit: 32 bit tràn sau ~4295 s nếu mỗi lần 1 s)
+  uint32_t max_us;  // lần chậm nhất
+} MlTiming;
+
+// ml_timing_init: về 0 hết. Gọi 1 lần trước khi dùng.
+void ml_timing_init(MlTiming *t);
+// ml_timing_add: cộng 1 lần đo us. Cập nhật count, sum_us, max_us.
+void ml_timing_add(MlTiming *t, uint32_t us);
+// ml_timing_avg_us: trung bình (làm tròn xuống). count = 0 -> 0 (không chia cho 0).
+uint32_t ml_timing_avg_us(const MlTiming *t);
