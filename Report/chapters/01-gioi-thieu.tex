@@ -2,6 +2,8 @@
 % 01-gioi-thieu.tex - CHUONG 1. GIOI THIEU
 % ---------------------------------------------------------------------
 % Nguoi viet: Minh (#84). Han nhap: 20:00 CN 6/12.
+% BAN NHAP 30/11 do AI soan theo tai lieu du an, Minh doc va sua lai
+% (khai bao o Phu luc). Cho nao Minh can chot co ghi "% MINH CHOT".
 %
 % Huong dan cua thay (BaoCaoMau, Chuong 1):
 %   Chuong nay tra loi: Van de la gi? Tai sao can giai quyet? He thong cua
@@ -18,16 +20,46 @@
 % Huong dan: mo ta boi canh thuc te va van de can giai quyet, doi tuong
 % su dung, nhu cau cu the. Nen co so lieu minh chung (co trich dan) de cho
 % thay van de la co that va co y nghia.
-% Vi du cua thay: "Theo [1], ...% ngap ung do thi xay ra ... dan den ...;
-% cac giai phap hien tai nhu [2], [3] con han che o ...".
 \subsection{Phát biểu vấn đề}
-\todo{Bối cảnh phòng học, đối tượng, nhu cầu; có số liệu và trích dẫn \textbackslash cite}
+
+Phòng học ở TP. Hồ Chí Minh nóng gần như quanh năm. Ở nhiều phòng, quạt và đèn chỉ được bật hoặc tắt khi có người nhớ ra. Lúc phòng đã nóng thì không ai bật quạt kịp, còn hết tiết thì phòng trống mà quạt, đèn vẫn chạy. Ngoài ra, không ai biết nhiệt độ và độ ẩm thực tế trong phòng là bao nhiêu để điều chỉnh cho phù hợp.
+
+Hai việc này đều có ảnh hưởng thật. Về năng lượng, tòa nhà chiếm khoảng 20-40\% tổng năng lượng tiêu thụ ở các nước phát triển, và hệ thống điều hòa, thông gió (HVAC) là phần tiêu thụ lớn nhất trong tòa nhà \cite{perezlombard2008}. Thiết bị chạy khi phòng trống là lãng phí có thể tránh được nếu hệ thống tự biết phòng có người hay không. Về việc học, thí nghiệm của Wargocki và Wyon cho thấy khi giảm nhiệt độ phòng học từ khoảng 25 °C xuống 20 °C và tăng thông gió thì học sinh làm bài nhanh hơn rõ rệt \cite{wargocki2007}. Như vậy giữ phòng ở nhiệt độ hợp lý không chỉ để dễ chịu mà còn giúp người học làm việc hiệu quả hơn.
+
+Đối tượng sử dụng của hệ thống là giảng viên, sinh viên trong phòng và người quản lý phòng (nhân viên cơ sở vật chất). Nhu cầu cụ thể:
+\begin{itemize}
+\item Người trong phòng: quạt tự bật khi nóng, đèn tự bật khi có người và trời tối, vẫn điều khiển tay được ngay tại phòng mà không cần Internet.
+\item Người quản lý: xem nhiệt độ, độ ẩm, trạng thái thiết bị từ xa, tự tắt thiết bị khi phòng trống, nhận cảnh báo khi phòng quá nóng hoặc thiết bị mất kết nối.
+\item Người bảo trì: cập nhật firmware cho thiết bị từ xa (OTA), không phải đến từng phòng cắm cáp nạp lại.
+\end{itemize}
 
 % Huong dan: khao sat ngan gon 2-4 he thong/san pham/nghien cuu tuong tu:
 % chuc nang chinh, cong nghe, uu va nhuoc diem. Ket thuc bang nhan xet
 % ve khoang trong ma de tai huong den. Nen tong hop thanh bang so sanh.
 \subsection{Các giải pháp liên quan}
-\todo{Khảo sát 2-4 hệ thống tương tự, bảng so sánh, chỉ ra khoảng trống}
+
+Nhóm em tìm hiểu hai giải pháp gần với đề tài.
+
+\textbf{Hệ thống chiếu sáng thông minh cho phòng học dùng hai cảm biến PIR} \cite{chong2024triz}. Chong và cộng sự đặt hai cảm biến PIR ở cửa để đếm số người ra vào, vi điều khiển AT89S51 dựa vào số người để bật hoặc tắt đèn qua relay và hiện số người trên LCD 16x2. Ưu điểm là đơn giản, rẻ, không cần mạng. Nhược điểm là hệ thống chỉ chạy tại chỗ: không đo nhiệt độ, độ ẩm, không giám sát từ xa, không cảnh báo và muốn đổi chương trình thì phải nạp lại trực tiếp.
+
+\textbf{Mẫu giải pháp Smart Office của ThingsBoard} \cite{tbsmartoffice}. ThingsBoard cung cấp sẵn mẫu giải pháp văn phòng thông minh gồm cảm biến môi trường có cảnh báo nhiệt độ cao, thiết bị HVAC chỉnh được từ dashboard, đồng hồ điện, nước và một khu tổng hợp cảnh báo. Ưu điểm là giao diện, lưu trữ, cảnh báo đều có sẵn, cài nhanh. Nhược điểm là xử lý mặc định nằm trên server; muốn chạy khi mất Internet thì phải cài thêm ThingsBoard Edge; mẫu cũng không có phần AI trên thiết bị hay ở Gateway.
+
+Bảng \ref{tab:so-sanh} so sánh hai giải pháp trên với hệ thống của nhóm em.
+
+\begin{table}[H]\centering\caption{So sánh với các giải pháp liên quan}\label{tab:so-sanh}
+\begin{tabularx}{\linewidth}{|X|c|c|c|}
+\hline Tiêu chí & PIR kép \cite{chong2024triz} & Smart Office \cite{tbsmartoffice} & Nhóm em \\ \hline
+Đo nhiệt độ, độ ẩm & Không & Có & Có \\ \hline
+Biết phòng có người & Có (đếm người) & Có & Có (PIR) \\ \hline
+Tự điều khiển quạt, đèn & Chỉ đèn & Có (trên server) & Có \\ \hline
+Giám sát, điều khiển từ xa & Không & Có & Có \\ \hline
+Vẫn chạy khi mất Internet & Có & Cần thêm Edge & Có (chế độ offline) \\ \hline
+AI trên thiết bị / Gateway & Không & Không & Có \\ \hline
+Cập nhật firmware từ xa (OTA) & Không & Tùy thiết bị & Có \\ \hline
+\end{tabularx}
+\end{table}
+
+Từ bảng trên, khoảng trống mà đề tài hướng đến là: một hệ thống vừa giám sát, điều khiển được từ xa qua nền tảng IoT, vừa tự chạy được tại phòng khi mất mạng, có phát hiện bất thường bằng AI ngay trên thiết bị và trên Gateway, và cập nhật firmware từ xa được.
 
 % Huong dan: muc tieu tong quat + cac muc tieu cu the, DO LUONG DUOC
 % (vd do tre canh bao duoi 5 giay, do chinh xac tren 90%...). Cac muc
@@ -35,33 +67,65 @@
 % dong tuong ung trong bang "Tong hop ket qua do dac" (Bang 4.1).
 \subsection{Mục tiêu đề tài}
 \label{sec:muc-tieu}
-\todo{Mục tiêu tổng quát và các mục tiêu đo được (khớp 6 phép đo ở Chương 4)}
+
+\textbf{Mục tiêu tổng quát.} Xây dựng hệ thống giám sát và điều hòa một phòng học gồm mạng cảm biến ESP-NOW, IoT Gateway trên PC và nền tảng CoreIOT. Hệ thống tự điều khiển quạt, đèn theo nhiệt độ, ánh sáng và việc có người; cho phép giám sát, điều khiển tại chỗ, trên Gateway và từ xa; phát hiện bất thường bằng AI và cập nhật firmware OTA.
+
+\textbf{Mục tiêu cụ thể.} Các mục tiêu dưới đây đo được và được kiểm chứng lại ở Chương 4 (cột Mục tiêu của bảng tổng hợp kết quả đo).
+% Tai lieu du an muc 13 chi chon 6 phep do, khong co so muc tieu. Nhom tu
+% dat (Minh chot 30/11), do tre tinh theo gia tri trung binh. Do xong muc
+% nao khong dat thi GIU muc tieu, ghi "chua dat" + nguyen nhan o Chuong 4.
+\begin{enumerate}
+\item Tỉ lệ mất gói ESP-NOW từ Node A đến Node B dưới 1\% trong phạm vi một phòng học (khoảng cách đến 7 m, có gửi lại).
+\item Độ trễ trung bình từ lúc Node B nhận số đo đến lúc CoreIOT nhận dưới 2 giây.
+\item Độ trễ trung bình từ lúc bấm lệnh trên dashboard đến lúc quạt đổi mức dưới 3 giây.
+\item Sau khi hotspot hoặc Gateway bị tắt rồi bật lại, dữ liệu lên dashboard trở lại trong vòng 60 giây (trung bình).
+\item Mỗi lần cập nhật firmware OTA cho Node B mất dưới 2 phút, 5/5 lần thử thành công, firmware sai checksum bị từ chối.
+\item Mô hình TinyML trên Node A đạt độ chính xác từ 90\% trở lên trên tập test, thời gian một lần dự đoán dưới 10 ms.
+\end{enumerate}
 
 % Huong dan: DAY LA PHAN QUAN TRONG NHAT CUA CHUONG 1. Liet ke toan bo
 % tinh nang, moi tinh nang co ma F01, F02... de tham chieu xuyen suot bao
 % cao (Bang 2.1 anh xa F -> T, Chuong 5 danh gia lai tung F).
-% Moi tinh nang mo ta ro rang, cu the, kiem chung duoc. Tranh "giam sat
-% thong minh"; nen viet "Do nhiet do, do am moi 10 giay, hien thi tren
-% dashboard va canh bao khi nhiet do vuot 35 °C".
+% Moi tinh nang mo ta ro rang, cu the, kiem chung duoc.
 \subsection{Đề xuất tính năng hệ thống}
 \label{sec:tinh-nang}
-\todo{Mô tả ngắn trước bảng}
+
+Hệ thống gồm hai node YoloUNO (ESP32-S3): Node A đặt cảm biến, Node B điều khiển quạt, đèn. Một laptop chạy IoT Gateway, và nền tảng CoreIOT trên Internet. Bảng \ref{tab:tinh-nang} liệt kê 12 tính năng, mỗi tính năng có mã F01-F12 để tham chiếu trong các chương sau. Các giá trị ngưỡng trong bảng là mặc định, người dùng sửa được trên dashboard.
 
 \begin{table}[H]\centering\caption{Danh sách tính năng của hệ thống}\label{tab:tinh-nang}
 \begin{tabularx}{\linewidth}{|l|X|l|l|}
 \hline Mã & Mô tả tính năng & Thiết bị thực hiện & Mức ưu tiên \\ \hline
-F01 & \todo{Mô tả cụ thể tính năng} & \todo{Node A} & \todo{Bắt buộc} \\ \hline
-F02 & \todo{...} & \todo{Gateway} & \todo{Bắt buộc} \\ \hline
-F03 & \todo{...} & \todo{CoreIOT} & \todo{Mở rộng} \\ \hline
+F01 & Đo nhiệt độ, độ ẩm (DHT20), ánh sáng và có người (PIR) mỗi 2 giây; mẫu đọc lỗi hoặc ngoài khoảng hợp lệ thì bỏ và đếm số lần lỗi & Node A & Bắt buộc \\ \hline
+F02 & Gửi mỗi mẫu từ Node A sang Node B bằng ESP-NOW unicast, gửi lại tối đa 3 lần khi lỗi, tự quét lại channel và ghép cặp lại khi mất Node B khoảng 10 giây & Node A, Node B & Bắt buộc \\ \hline
+F03 & Chạy mô hình TinyML trên Node A với đầu vào nhiệt độ, độ ẩm để báo mẫu bất thường (\texttt{anomaly}, \texttt{anomaly\_score}); có công cụ thu dữ liệu, huấn luyện và xuất mô hình & Node A, PC & Bắt buộc \\ \hline
+F04 & Tự điều khiển: quạt mức 1 khi nhiệt độ từ 31 °C, mức 2 khi từ 33 °C, tắt khi xuống 29 °C; bật đèn khi có người và trời tối; tắt hết khi phòng trống quá 10 phút. Lệnh tay giữ chế độ \texttt{manual} 30 phút rồi tự về \texttt{auto} & CoreIOT, Node B & Bắt buộc \\ \hline
+F05 & Giám sát, điều khiển tại chỗ: LCD 16x2 hiện số đo và trạng thái; webserver trên Node B cho điện thoại trong cùng mạng xem số liệu, đổi mức quạt, bật tắt đèn, đổi chế độ & Node B & Bắt buộc \\ \hline
+F06 & IoT Gateway: nhận dữ liệu của Node B qua MQTT local, gửi lên CoreIOT qua Gateway API, nhận lệnh RPC và chuyển xuống Node B; lưu tạm và gửi bù khi mất Internet & Gateway & Bắt buộc \\ \hline
+F07 & AI trên Gateway: luật phát hiện lãng phí điện, cảm biến đứng giá trị, node mất kết nối; Isolation Forest phát hiện thay đổi bất thường theo thời gian; gửi sự kiện lên CoreIOT & Gateway & Bắt buộc \\ \hline
+F08 & Giao diện local trên Gateway: xem số liệu, điều khiển quạt, đèn, xem nhật ký sự kiện AI, chạy được khi mất Internet & Gateway & Bắt buộc \\ \hline
+F09 & Dashboard CoreIOT: ô số liệu, biểu đồ, nút điều khiển từ xa và ô sửa ngưỡng & CoreIOT & Bắt buộc \\ \hline
+F10 & Cảnh báo bằng notification khi nhiệt độ từ 35 °C, khi có bất thường, khi Node B hoặc Gateway mất kết nối quá 1 phút & CoreIOT & Bắt buộc \\ \hline
+F11 & Cập nhật firmware OTA cho Node B: phát hành gói trên CoreIOT, Gateway tải về và báo Node B, Node B kiểm tra SHA-256, lỗi thì quay lại bản cũ & CoreIOT, Gateway, Node B & Bắt buộc \\ \hline
+F12 & Chế độ \texttt{offline}: mất broker hoặc Gateway quá 30 giây thì Node B tự điều khiển theo ngưỡng lưu trong bộ nhớ; watchdog tự khởi động lại khi treo & Node B & Mở rộng \\ \hline
 \end{tabularx}
 \end{table}
 
 % Huong dan: neu ro nhung gi he thong se lam va KHONG lam trong khuon kho
-% BTL (vd chi thu nghiem trong phong lab, 1 phong, 2 node, hotspot dien
-% thoai thay WiFi truong...).
+% BTL.
 \subsection{Phạm vi và giới hạn}
-\todo{Những gì hệ thống làm và không làm}
+
+Trong khuôn khổ bài tập lớn, hệ thống có các giới hạn sau:
+\begin{itemize}
+\item Chỉ thử nghiệm cho một phòng (\texttt{room1}) tại phòng lab, gồm 2 node và 1 Gateway. Kiến trúc cho phép thêm phòng nhưng nhóm em chưa thử.
+\item Mạng dùng hotspot điện thoại thay cho Wi-Fi của trường, vì Wi-Fi trường bắt đăng nhập nên ESP32 khó kết nối.
+\item Gateway chạy trên laptop của nhóm, không dùng Raspberry Pi.
+\item Quạt mini và LED RGB trong kit đại diện cho quạt, đèn thật; hệ thống không đóng ngắt tải điện lưới.
+\item Node A không kết nối Wi-Fi (chỉ gửi ESP-NOW) nên OTA chỉ làm cho Node B.
+\item Mô hình TinyML chỉ dùng nhiệt độ, độ ẩm, dữ liệu huấn luyện thu ở phòng lab trong vài buổi nên chưa bao hết điều kiện thời tiết.
+\item Khi demo, thời gian chờ phòng trống rút còn 1 phút và thời gian giữ \texttt{manual} rút còn 2 phút để dễ quan sát.
+\end{itemize}
 
 % Huong dan: tom tat noi dung cac chuong tiep theo trong 1 doan van.
 \subsection{Cấu trúc báo cáo}
-\todo{Tóm tắt Chương 2-6 trong 1 đoạn}
+
+Chương 2 phân tích kiến trúc, các lớp của hệ thống và ánh xạ từng tính năng vào yếu tố công nghệ T01-T15. Chương 3 trình bày cách hiện thực từng thành phần: Node A, Node B, ESP-NOW, Gateway, AI, CoreIOT và OTA. Chương 4 trình bày kết quả đo đạc và so sánh với mục tiêu ở Mục \ref{sec:muc-tieu}. Chương 5 đánh giá mức độ hoàn thành từng tính năng, kết luận và đề xuất hướng mở rộng. Chương 6 hướng dẫn cài đặt và chạy mã nguồn của hệ thống.

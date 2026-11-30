@@ -2,6 +2,8 @@
 % 02-phan-tich.tex - CHUONG 2. PHAN TICH HE THONG
 % ---------------------------------------------------------------------
 % Nguoi viet file nay: Minh (#84). Han nhap: 20:00 CN 6/12.
+% BAN NHAP 30/11 do AI soan theo tai lieu du an + CONTRACT.md, Minh doc va
+% sua lai (khai bao o Phu luc). Cho can Minh chot co ghi "% MINH CHOT".
 % File cua nguoi khac duoc \input vao (KHONG sua file nay, sua file minh):
 %   2.3.3 Lop IoT Gateway      <- parts/ch2_gateway.tex (Tuan)
 %                                 parts/ch2_ai_ui.tex   (Phu)
@@ -28,22 +30,55 @@
 % So do co san: docs/so_do/so_do_he_thong.png -> chep vao figures/chung/.
 \subsection{Kiến trúc tổng thể}
 \label{sec:kien-truc}
-\todo{Mô tả sơ đồ, luồng telemetry và RPC, giao thức, mô hình qua Gateway và lý do}
+Hình \ref{fig:kien-truc} là sơ đồ khối của hệ thống. Hệ thống gồm 4 phần:
+\begin{itemize}
+\item \textbf{Node A} (YoloUNO): đọc DHT20 qua I2C, cảm biến ánh sáng qua ADC, PIR qua chân digital, chạy mô hình TinyML rồi gửi mỗi mẫu sang Node B bằng ESP-NOW. Node A không kết nối Wi-Fi.
+\item \textbf{Node B} (YoloUNO): nhận gói ESP-NOW, điều khiển quạt (PWM) và đèn (LED RGB), hiện LCD, chạy webserver. Node B kết nối Wi-Fi (hotspot) và gửi dữ liệu lên broker MQTT trên Gateway.
+\item \textbf{IoT Gateway} (laptop): broker Mosquitto, chương trình \texttt{bridge.py} chuyển dữ liệu giữa MQTT local và CoreIOT, module AI và giao diện local.
+\item \textbf{CoreIOT} (\url{https://app.coreiot.io}): lưu telemetry, dashboard, RuleChain, notification và quản lý gói OTA. Người dùng xem dashboard trên trình duyệt hoặc điện thoại.
+\end{itemize}
+
+Có hai luồng dữ liệu chính:
+\begin{itemize}
+\item \textbf{Luồng telemetry (đi lên):}\\ Node A -> (ESP-NOW) -> Node B -> (Wi-Fi, MQTT topic \texttt{room1/telemetry}) -> Gateway -> (MQTT Gateway API \texttt{v1/gateway/telemetry}) -> CoreIOT.
+\item \textbf{Luồng điều khiển (đi xuống):}\\ dashboard hoặc RuleChain -> (RPC \texttt{v1/gateway/rpc}) -> Gateway -> (MQTT \texttt{room1/cmd}) -> Node B -> quạt, đèn. Node B trả kết quả qua \texttt{room1/cmd/resp}, Gateway trả lại cho CoreIOT.
+\end{itemize}
+
+Nhóm em chọn mô hình \textbf{kết nối qua IoT Gateway} (không cho từng node kết nối thẳng lên CoreIOT) vì:
+\begin{itemize}
+\item Node A chỉ dùng ESP-NOW, không cần Wi-Fi nên không thể kết nối thẳng lên server.
+\item Khi mất Internet, Gateway, giao diện local và Node B vẫn chạy trong mạng local, người dùng vẫn điều khiển được.
+\item Chỉ Gateway giữ Access Token của CoreIOT. Node A, Node B là thiết bị con, được tạo tự động qua Gateway API nên thêm node không phải cấu hình token cho từng board.
+\item Gateway là chỗ tập trung dữ liệu của cả hai node, nên đặt AI phân tích theo thời gian và lưu tạm khi mất mạng ở đây là hợp lý.
+\end{itemize}
 
 \begin{figure}[H]\centering
-\chenhinh{figures/chung/so\_do\_he\_thong.png}
-% Co anh roi thi thay dong tren bang:
-% \includegraphics[width=\linewidth]{chung/so_do_he_thong}
+\includegraphics[width=\linewidth]{chung/so_do_he_thong}
 \caption{Sơ đồ kiến trúc tổng thể hệ thống}\label{fig:kien-truc}
 \end{figure}
 
 % Huong dan: phan ra moi tinh nang F0x thanh cac chuc nang con (thu thap,
 % xu ly, truyen, luu tru, hien thi, dieu khien). Dung so do cay hoac use case.
 \subsection{Phân rã chức năng}
-\todo{Giải thích sơ đồ}
+Hình \ref{fig:phan-ra} phân rã 12 tính năng ở Bảng \ref{tab:tinh-nang} thành 6 nhóm chức năng con: thu thập, xử lý, truyền, lưu trữ và hiển thị, điều khiển, cảnh báo và bảo trì. Mã trong ngoặc là tính năng mà chức năng con đó phục vụ. Một số tính năng có mặt ở nhiều nhóm, ví dụ F06 vừa truyền dữ liệu lên vừa chuyển lệnh xuống.
 
+% So do ve bang TikZ (can \usepackage{tikz} trong main.tex). Muon sua noi
+% dung o nhanh nao thi sua chu trong \node tuong ung.
 \begin{figure}[H]\centering
-\chenhinh{sơ đồ phân rã chức năng}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  goc/.style={draw, thick, rounded corners, fill=gray!15, font=\small\bfseries, align=center, inner sep=5pt},
+  nhanh/.style={draw, rounded corners, font=\scriptsize, align=left, text width=2.35cm, anchor=north, inner sep=3pt},
+]
+\node[goc] (goc) at (0,0) {Hệ thống giám sát và điều hòa phòng học};
+\node[nhanh] (n1) at (-6.75,-1.3) {\textbf{Thu thập}\\- Đo nhiệt độ, độ ẩm (F01)\\- Đo ánh sáng (F01)\\- Phát hiện có người (F01)\\- Bỏ mẫu lỗi, đếm lỗi (F01)};
+\node[nhanh] (n2) at (-4.05,-1.3) {\textbf{Xử lý}\\- TinyML trên Node A (F03)\\- Luật và Isolation Forest trên Gateway (F07)\\- Luật điều khiển trên RuleChain (F04)};
+\node[nhanh] (n3) at (-1.35,-1.3) {\textbf{Truyền}\\- ESP-NOW Node A -> Node B (F02)\\- MQTT local (F06)\\- Gateway API lên CoreIOT (F06)\\- Lưu tạm, gửi bù (F06)};
+\node[nhanh] (n4) at (1.35,-1.3) {\textbf{Lưu trữ, hiển thị}\\- Lưu telemetry trên CoreIOT (F09)\\- Dashboard (F09)\\- Giao diện local, nhật ký sự kiện (F08)\\- LCD, webserver (F05)};
+\node[nhanh] (n5) at (4.05,-1.3) {\textbf{Điều khiển}\\- Tự động theo ngưỡng (F04)\\- Tại chỗ qua web (F05)\\- Trên Gateway (F08)\\- Từ xa qua dashboard (F09)\\- Chế độ offline (F12)};
+\node[nhanh] (n6) at (6.75,-1.3) {\textbf{Cảnh báo, bảo trì}\\- Notification (F10)\\- Sự kiện AI lên CoreIOT (F07)\\- OTA Node B (F11)\\- Watchdog (F12)};
+\foreach \i in {1,...,6} { \draw (goc.south) -- ++(0,-0.4) -| (n\i.north); }
+\end{tikzpicture}}
 \caption{Sơ đồ phân rã chức năng}\label{fig:phan-ra}
 \end{figure}
 
@@ -52,19 +87,83 @@
 % LY DO (so sanh chi phi, do tre, tam xa, nang luong, do phuc tap...).
 % Mau nay dung cho ca file parts/ch2_*.tex cua cac ban.
 \subsection{Phân lớp tính năng}
-\todo{1 đoạn giới thiệu 5 lớp}
+Nhóm em chia hệ thống thành 5 lớp, đi từ dưới lên: lớp cảm biến (Node A đọc số đo), lớp giao tiếp (ESP-NOW giữa hai node, MQTT trong mạng local và lên CoreIOT), lớp IoT Gateway (laptop), lớp trí tuệ nhân tạo (chạy ở Node A và Gateway) và lớp ứng dụng (webserver, LCD trên Node B và nền tảng CoreIOT). Với mỗi lớp, nhóm em trình bày yêu cầu, các phương án có thể dùng, phương án chọn và lý do.
 
 % Huong dan: loai cam bien, dai luong do, giao tiep (T01 I2C Tasmota,
 % T02 Modbus RS485, T03 BLE), tan suat lay mau, do chinh xac.
 % Nhom: DHT20 (I2C, khong phai Tasmota -> khong tinh T01), PIR, anh sang.
 \subsubsection{Lớp cảm biến}
-\todo{DHT20, PIR, cảm biến ánh sáng: đại lượng, giao tiếp, chu kỳ, độ chính xác theo datasheet}
+\textbf{Yêu cầu} (F01): đo nhiệt độ, độ ẩm đủ chính xác để điều khiển quạt theo ngưỡng cách nhau 2 °C (29, 31, 33 °C); biết trời tối hay sáng; biết phòng có người hay không. Chỉ dùng linh kiện có trong kit.
+
+\begin{table}[H]\centering\caption{Các cảm biến trên Node A}\label{tab:cam-bien}
+\begin{tabularx}{\linewidth}{|l|X|l|X|}
+\hline Cảm biến & Đại lượng & Giao tiếp & Thông số \\ \hline
+DHT20 & Nhiệt độ (°C), độ ẩm (\%) & I2C, địa chỉ \texttt{0x38} & ±0.5 °C, ±3 \%RH; nhiệt độ -40 đến 80 °C, độ ẩm 0-100 \%RH \cite{dht20} \\ \hline
+Cảm biến ánh sáng & Mức sáng (giá trị ADC thô 0-4095) & Analog, chân 1 (ADC1) & Chỉ cần so với ngưỡng tối, sáng nên không đổi ra lux \\ \hline
+PIR & Có chuyển động (0/1) & Digital, chân 6 & Có người khi thấy chuyển động; phòng trống khi không thấy chuyển động quá \texttt{empty\_timeout\_s} \\ \hline
+\end{tabularx}
+\end{table}
+
+\textbf{Phương án và lựa chọn:}
+\begin{itemize}
+\item \textbf{Nhiệt độ, độ ẩm:} kit có DHT20. Sai số ±0.5 °C nhỏ hơn nhiều so với khoảng cách 2 °C giữa các ngưỡng nên đủ dùng. DHT20 giao tiếp I2C thông thường, không qua Tasmota nên nhóm em không tính T01.
+\item \textbf{Ánh sáng:} dùng chân ADC1 vì trên ESP32-S3, ADC2 dùng chung với Wi-Fi nên đọc không ổn định khi radio đang chạy (Node A bật radio cho ESP-NOW).
+\item \textbf{Có người:} PIR chỉ báo chuyển động, người ngồi yên lâu có thể không bị phát hiện. Vì vậy Node A chỉ coi phòng là trống khi không thấy chuyển động liên tục quá \texttt{empty\_timeout\_s} (mặc định 600 giây, demo 60 giây). Phương án đếm người bằng hai PIR ở cửa như \cite{chong2024triz} chính xác hơn nhưng cần lắp ở cửa, không hợp với kit.
+\end{itemize}
+
+\textbf{Chu kỳ lấy mẫu:} 2 giây một mẫu. Nhiệt độ phòng thay đổi chậm nên 2 giây là đủ, đồng thời đủ nhanh để thấy thay đổi khi demo (nắm tay vào cảm biến). Mẫu DHT20 đọc lỗi hoặc ngoài khoảng hợp lệ thì Node A bỏ, không gửi, và tăng biến đếm \texttt{dht\_fail}.
 
 % Huong dan: giao tiep giua cac thiet bi (ESP-NOW T06, BLE...) va giua
 % thiet bi/gateway voi CoreIOT (MQTT, HTTP). Mo ta dinh dang goi tin,
 % topic MQTT, cau truc JSON telemetry/attribute/RPC. Nguon: docs/CONTRACT.md.
 \subsubsection{Lớp giao tiếp}
-\todo{ESP-NOW (unicast, lý do chọn), MQTT local, MQTT Gateway API CoreIOT; topic, JSON}
+Hệ thống có 3 chặng giao tiếp: Node A -> Node B, Node B <-> Gateway và Gateway <-> CoreIOT.
+
+\paragraph{Node A -> Node B (T06).}
+\textbf{Yêu cầu} (F02): gửi một gói nhỏ mỗi 2 giây trong phạm vi một phòng, ít mất gói, Node A không cần kết nối Wi-Fi.
+\textbf{Phương án:} (1) cả hai node vào Wi-Fi rồi gửi qua MQTT; (2) BLE; (3) ESP-NOW.
+\textbf{Chọn ESP-NOW} vì đây là giao thức của Espressif cho các board ESP32 gửi gói trực tiếp với nhau, không cần access point, mỗi gói tối đa 250 byte \cite{espnow}. Node A không phải kết nối và giữ Wi-Fi nên đơn giản hơn phương án (1), còn BLE cần thêm bước kết nối và thư viện riêng.
+
+Nhóm em dùng \textbf{unicast} thay cho broadcast. Theo tài liệu của Espressif, gói unicast được bên nhận xác nhận (ACK) ở tầng MAC nên bên gửi biết gửi được hay không để gửi lại, còn gói broadcast thì không có xác nhận \cite{espnow}. Để unicast mà không ghi cứng địa chỉ MAC (board mượn mỗi buổi khác nhau), Node A broadcast gói ghép cặp, Node B trả lời kèm channel Wi-Fi đang dùng, Node A học MAC của Node B từ gói trả lời. ESP-NOW chỉ gửi được khi hai bên cùng channel, mà Node B phải theo channel của hotspot, nên khi gửi lỗi liên tục khoảng 10 giây Node A quét lại channel và ghép cặp lại.
+
+Gói dữ liệu \texttt{PktData} là một struct cố định 28 byte, dùng chung một file header cho cả hai node: số thứ tự \texttt{seq}, nhiệt độ, độ ẩm, ánh sáng, có người, kết quả TinyML (\texttt{anomaly}, \texttt{anomaly\_score}) và số lần đọc DHT20 lỗi. Gửi lỗi thì Node A gửi lại cùng \texttt{seq}, tối đa 3 lần. Node B dựa vào \texttt{seq} để bỏ gói trùng và đếm gói mất.
+
+\paragraph{Node B <-> Gateway (MQTT local).}
+\textbf{Yêu cầu:} Node B gửi số đo, nhận lệnh, ngưỡng và thông báo OTA từ Gateway; giao diện local cũng đọc được cùng dữ liệu đó.
+\textbf{Phương án:} HTTP (Node B gọi API của Gateway) hoặc MQTT. \textbf{Chọn MQTT} \cite{mqtt311} vì theo mô hình publish/subscribe, nhiều chương trình trên Gateway (bridge, AI, giao diện) cùng subscribe một topic mà Node B chỉ gửi một lần. MQTT còn có retained message và Last Will để biết thiết bị online hay offline. Broker là Mosquitto chạy trên laptop. Bảng \ref{tab:topic} là các topic chính.
+
+\begin{table}[H]\centering\caption{Các topic MQTT local}\label{tab:topic}
+\begin{tabularx}{\linewidth}{|l|l|c|X|}
+\hline Topic & Chiều & Retained & Nội dung \\ \hline
+\texttt{room1/telemetry} & Node B -> Gateway, UI & Không & Số đo và trạng thái, khoảng 2 giây một lần \\ \hline
+\texttt{room1/cmd} & Gateway, UI -> Node B & Không & Lệnh (\texttt{setFan}, \texttt{setLight}, \texttt{setMode}...) \\ \hline
+\texttt{room1/cmd/resp} & Node B -> Gateway, UI & Không & Kết quả thực hiện lệnh \\ \hline
+\texttt{room1/config} & Gateway -> Node B & Có & Bộ ngưỡng đầy đủ \\ \hline
+\texttt{room1/status} & Node B -> tất cả & Có & \texttt{online}/\texttt{offline} (Last Will) \\ \hline
+\texttt{room1/gateway/status} & Gateway -> Node B, UI & Có & \texttt{online}/\texttt{offline} (Last Will) \\ \hline
+\texttt{room1/ota}, \texttt{room1/ota/status} & Gateway <-> Node B & Không & Báo có firmware mới, tiến trình OTA \\ \hline
+\texttt{room1/event} & AI Gateway -> UI & Không & Sự kiện AI \\ \hline
+\end{tabularx}
+\end{table}
+
+Dữ liệu là JSON. Ví dụ một bản tin \texttt{room1/telemetry} (rút gọn):
+\begin{lstlisting}
+{"ts": 1762761600123, "seq": 1532, "temperature": 30.5, "humidity": 65.2,
+ "light": 1830, "presence": true, "anomaly": false, "anomaly_score": 0.124,
+ "fan_level": 1, "light_on": true, "mode": "auto", "rssi": -45,
+ "fw_version": "1.0.0"}
+\end{lstlisting}
+Trường \texttt{ts} là thời điểm Node B nhận gói (epoch ms, lấy giờ qua NTP), dùng để đo độ trễ ở Chương 4.
+
+\paragraph{Gateway <-> CoreIOT.}
+Gateway dùng MQTT Gateway API của ThingsBoard \cite{tbgatewayapi} (CoreIOT dựa trên ThingsBoard):
+\begin{itemize}
+\item \texttt{v1/gateway/connect}: khai báo thiết bị con \texttt{room1-node-a}, \texttt{room1-node-b}.
+\item \texttt{v1/gateway/telemetry}: gửi số đo của các thiết bị con.
+\item \texttt{v1/gateway/rpc}: nhận lệnh từ dashboard, RuleChain và trả kết quả.
+\item \texttt{v1/gateway/attributes}: nhận ngưỡng (shared attribute).
+\end{itemize}
+Chi tiết phần này ở Mục \ref{sec:ch2-gateway}.
 
 % Huong dan: nen tang phan cung (PC/Raspberry Pi), chuc nang tong hop du
 % lieu va phan phoi lenh (T08), giao dien local (T10), co che dong bo voi
@@ -80,7 +179,22 @@
 % Minh viet tong quan ca 3 cho chay AI (TinyML Node A; luat + Isolation
 % Forest tren Gateway). Chi tiet AI Gateway da co o 2.3.3, chi tham chieu.
 \subsubsection{Lớp trí tuệ nhân tạo}
-\todo{Bài toán, 3 vị trí chạy AI (bảng), dữ liệu vào/ra, công cụ huấn luyện T05}
+\textbf{Bài toán:} phát hiện bất thường trong phòng, gồm số đo bất thường (nhiệt độ, độ ẩm vượt khỏi vùng thường gặp, ví dụ có nguồn nóng ẩm áp sát cảm biến) và tình huống bất thường theo thời gian (quạt, đèn bật khi phòng trống, cảm biến đứng giá trị, node mất kết nối, số đo thay đổi đột ngột). Nhóm em đặt AI ở hai nơi, với ba cách khác nhau (Bảng \ref{tab:ai}).
+
+\begin{table}[H]\centering\caption{Các vị trí chạy AI trong hệ thống}\label{tab:ai}
+\begin{tabularx}{\linewidth}{|l|X|X|X|l|}
+\hline Vị trí & Bài toán & Đầu vào & Đầu ra & Mã \\ \hline
+Node A (TinyML) & Phân loại mỗi mẫu là bình thường hay bất thường & Nhiệt độ, độ ẩm của mẫu hiện tại (đã chuẩn hóa) & \texttt{anomaly\_score} 0-1, \texttt{anomaly} khi score vượt ngưỡng & T04, T05 \\ \hline
+Gateway (luật) & Lãng phí điện, cảm biến đứng giá trị, node mất kết nối & Chuỗi telemetry của cả hai node theo thời gian & Sự kiện \texttt{waste\_energy}, \texttt{sensor\_stuck}, \texttt{node\_offline} & T09 \\ \hline
+Gateway (Isolation Forest) & Thay đổi bất thường theo thời gian & Độ thay đổi nhiệt độ, độ ẩm, ánh sáng sau khoảng 30 giây & Sự kiện \texttt{anomaly\_ml} & T09 \\ \hline
+\end{tabularx}
+\end{table}
+
+\textbf{Vì sao chia hai nơi:} TinyML trên Node A cho kết quả ngay ở thiết bị, không phụ thuộc mạng, nhưng RAM, Flash của vi điều khiển giới hạn nên mô hình phải rất nhỏ và chỉ nhìn từng mẫu. Gateway là PC, nhìn được dữ liệu của cả hai node theo thời gian nên phát hiện được các tình huống mà một mẫu đơn lẻ không thấy. Sự kiện của cả hai nơi đều được gửi lên CoreIOT để RuleChain cảnh báo (F10).
+
+\textbf{Mô hình TinyML (T04):} mạng nơ-ron 2 đầu vào -> 1 lớp ẩn 8 nơ-ron (ReLU) -> 1 đầu ra (sigmoid), tổng 33 tham số, theo khung script mẫu của môn học. Mô hình nhỏ nên chạy trong task đọc cảm biến 2 giây một lần mà không ảnh hưởng chu kỳ gửi. Thư viện chạy trên thiết bị là TensorFlow Lite Micro \cite{tflm}.
+
+\textbf{Công cụ thu dữ liệu và huấn luyện (T05):} script \texttt{serial\_to\_csv.py}, \texttt{mqtt\_to\_csv.py} ghi số đo từ Serial hoặc MQTT thành file CSV có nhãn; \texttt{train\_tinyml.py} huấn luyện bằng TensorFlow, chuyển sang TensorFlow Lite và xuất thành mảng C \texttt{tinyml\_model.h} để biên dịch vào firmware Node A; \texttt{check\_model.py} kiểm tra mô hình trước khi nạp. Mô hình Isolation Forest trên Gateway huấn luyện bằng scikit-learn (\texttt{train\_iforest.py}). Chi tiết phần AI trên Gateway ở Mục \ref{sec:ch2-gateway}, hiện thực TinyML ở Mục \ref{sec:t04}.
 
 % Huong dan: device profile, template, dashboard (T11), RuleChain (T12),
 % notification (T13), OTA (T14); mobile, dashboard rieng (N05, N06), tro
@@ -93,14 +207,23 @@
 % vao 1 hoac nhieu ma T; nguoc lai moi T dang ky tinh diem phai phuc vu it
 % nhat 1 tinh nang cu the.
 \subsection{Ánh xạ tính năng - yếu tố công nghệ}
-\todo{1-2 câu dẫn}
+Bảng \ref{tab:anh-xa} ánh xạ từng tính năng ở Bảng \ref{tab:tinh-nang} vào yếu tố công nghệ trong thông báo BTL. Nhóm em đăng ký 12 yếu tố T04-T15 và yếu tố nâng cao N06. Mỗi yếu tố đăng ký đều phục vụ ít nhất một tính năng. F01 và F12 không tính điểm riêng nhưng cần để các tính năng khác chạy được.
 
 \begin{table}[H]\centering\caption{Ánh xạ tính năng với các yếu tố công nghệ}\label{tab:anh-xa}
 \begin{tabularx}{\linewidth}{|l|X|l|l|}
 \hline Tính năng & Mô tả ngắn & Mã công nghệ & Thiết bị / Thành phần \\ \hline
-F01 & \todo{...} & \todo{T06} & \todo{Node A -> Node B} \\ \hline
-F02 & \todo{...} & \todo{T08, T15} & \todo{Gateway PC} \\ \hline
-F03 & \todo{...} & \todo{T12, T13} & \todo{CoreIOT RuleChain} \\ \hline
+F01 & Đo nhiệt độ, độ ẩm, ánh sáng, có người & - & Node A \\ \hline
+F02 & Gửi mẫu Node A -> Node B & T06 & Node A, Node B \\ \hline
+F03 & TinyML phát hiện bất thường, công cụ huấn luyện & T04, T05 & Node A, PC \\ \hline
+F04 & Tự điều khiển quạt, đèn theo ngưỡng & T12 & CoreIOT RuleChain, Node B \\ \hline
+F05 & LCD, webserver tại chỗ & T07 & Node B \\ \hline
+F06 & Gateway chuyển dữ liệu, lệnh, gửi bù & T08, T15 & Gateway (laptop) \\ \hline
+F07 & AI trên Gateway & T09 & Gateway (laptop) \\ \hline
+F08 & Giao diện local, nhật ký sự kiện & T10, N06 & Gateway (laptop) \\ \hline
+F09 & Dashboard giám sát, điều khiển từ xa & T11 & CoreIOT \\ \hline
+F10 & Cảnh báo notification & T13 & CoreIOT RuleChain \\ \hline
+F11 & OTA firmware Node B & T14 & CoreIOT, Gateway, Node B \\ \hline
+F12 & Chế độ offline, watchdog & - & Node B \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -109,14 +232,20 @@ F03 & \todo{...} & \todo{T12, T13} & \todo{CoreIOT RuleChain} \\ \hline
 % "Không sử dụng". (Mosquitto, Streamlit la cong cu cho T08/T10, khong
 % phai cong nghe moi.)
 \subsection{Công nghệ mới (nếu có)}
-\todo{Mô tả và trích dẫn, hoặc ghi: Không sử dụng}
+Không sử dụng. Các công cụ như Mosquitto (broker MQTT), Streamlit (giao diện local), TensorFlow, scikit-learn chỉ là công cụ để hiện thực các yếu tố T04, T05, T08, T09, T10 trong danh sách.
 
 \subsection{Danh sách thiết bị phần cứng}
 \begin{table}[H]\centering\caption{Danh sách thiết bị phần cứng}\label{tab:thiet-bi}
 \begin{tabularx}{\linewidth}{|c|X|l|c|l|}
 \hline STT & Thiết bị / Linh kiện & Giao tiếp & SL & Vai trò trong hệ thống \\ \hline
-1 & YoloUNO (ESP32-S3) & Wi-Fi, ESP-NOW & 2 & \todo{Node A cảm biến, Node B chấp hành} \\ \hline
-2 & \todo{DHT20} & \todo{I2C} & \todo{1} & \todo{...} \\ \hline
-3 & \todo{...} & \todo{...} & \todo{...} & \todo{...} \\ \hline
+1 & YoloUNO (ESP32-S3) & Wi-Fi, ESP-NOW & 2 & Node A (cảm biến), Node B (chấp hành) \\ \hline
+2 & Cảm biến nhiệt độ, độ ẩm DHT20 & I2C (\texttt{0x38}) & 1 & Node A: đo nhiệt độ, độ ẩm \\ \hline
+3 & Cảm biến ánh sáng & Analog (ADC1, chân 1) & 1 & Node A: biết trời tối, sáng \\ \hline
+4 & Cảm biến chuyển động PIR & Digital (chân 6) & 1 & Node A: biết phòng có người \\ \hline
+5 & Quạt mini & PWM (chân 8) & 1 & Node B: quạt 3 mức 0/1/2 \\ \hline
+6 & Module LED RGB 4 bóng & NeoPixel (chân 10) & 1 & Node B: đèn phòng \\ \hline
+7 & LCD 16x2 & I2C (\texttt{0x21}) & 1 & Node B: hiển thị tại chỗ \\ \hline
+8 & Laptop & Wi-Fi & 1 & IoT Gateway \\ \hline
+9 & Điện thoại (hotspot) & Wi-Fi & 1 & Mạng Wi-Fi cho Node B và Gateway \\ \hline
 \end{tabularx}
 \end{table}

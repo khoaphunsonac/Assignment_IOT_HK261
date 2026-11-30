@@ -32,7 +32,7 @@
 % titlesec/titletoc: dinh dang tieu de va muc luc
 % fancyhdr : header/footer giong file mau cua thay
 % hyperref : link trong PDF (muc luc, \ref, \url bam duoc)
-\usepackage{graphicx,xcolor,tabularx,longtable,booktabs,array,amsmath,float,caption,listings,titlesec,titletoc,fancyhdr}
+\usepackage{graphicx,xcolor,tabularx,longtable,booktabs,array,amsmath,float,caption,listings,titlesec,titletoc,fancyhdr,tikz}
 \usepackage[hidelinks]{hyperref}
 
 % Tat ca anh tim trong figures/. Vi du \includegraphics{gateway/bridge_log}
@@ -69,7 +69,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small Trường ĐH Bách Khoa - ĐHQG-HCM}
-\fancyhead[R]{\small Báo cáo BTL môn IoT - Nhóm \groupcode}
+\fancyhead[R]{\small Báo cáo BTL môn IoT - Lớp \classcode}
 \fancyfoot[C]{\small Trang \thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -88,8 +88,8 @@
 
 % ---------- Thong tin chung (dien 1 lan, dung lai o bia + header) -----
 \newcommand{\topicname}{\todo{TÊN ĐỀ TÀI VIẾT IN HOA}}
-\newcommand{\classcode}{\todo{Mã lớp}}
-\newcommand{\groupcode}{\todo{Mã nhóm}}
+\newcommand{\classcode}{L01}
+% Lop L01 khong co ma nhom (Minh 30/11) nen bia va header khong ghi Nhom.
 
 \begin{document}
 % Phan dau: bia, thong tin nop bai, phan cong, tu danh gia, muc luc, viet tat
