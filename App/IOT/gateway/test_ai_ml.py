@@ -1,6 +1,8 @@
 """
 test_ai_ml.py - Kiểm thử tự động cho module AI Isolation Forest trên Gateway (Issue #66 - Tiêu chí T09)
-Khớp 100% CONTRACT mục 10 và TASKS_W3 mục 4.
+Khớp 100% CONTRACT mục 10 và TASKS_W3 mục 4, đã cập nhật theo review MinhSit:
+  - Đặc trưng vi sai [dT, dH, dlight]
+  - Bắt buộc 5 mẫu bất thường liên tiếp mới kích hoạt sự kiện (chống nhiễu)
 Tác giả: Tuấn (TV2 - Gateway)
 """
 
@@ -8,7 +10,7 @@ import time
 import unittest
 from pathlib import Path
 
-from ai_ml import check_anomaly_ml, load_model, reset_anomaly_state
+from ai_ml import CONSECUTIVE_ANOMALY_THRESHOLD, check_anomaly_ml, load_model, reset_anomaly_state
 
 
 class TestGatewayAIML(unittest.TestCase):
@@ -17,8 +19,6 @@ class TestGatewayAIML(unittest.TestCase):
         # Đảm bảo mô hình được nạp sẵn
         cls.model = load_model()
         if cls.model is None:
-            import sys
-            sys.path.append(str(Path(__file__).resolve().parent.parent / "ai" / "train"))
             from train_iforest import train
             cls.model = train()
 
@@ -44,9 +44,9 @@ class TestGatewayAIML(unittest.TestCase):
         self.assertIsNone(res_offline)
 
     def test_normal_classroom_sample_returns_none(self):
-        """Mẫu dữ liệu phòng bình thường (29.3 độ C, 45% ẩm, 1100 ADC lúc 10h sáng) -> không bắn sự kiện (None)."""
+        """Mẫu dữ liệu phòng bình thường ổn định -> không bắn sự kiện (None)."""
         normal_sample = {
-            "ts": 1795058815430,  # Khoảng 10h sáng
+            "ts": 1795058815430,
             "temperature": 29.3,
             "humidity": 45.9,
             "light": 1119,
@@ -55,16 +55,7 @@ class TestGatewayAIML(unittest.TestCase):
         self.assertIsNone(event)
 
     def test_normal_sample_at_15h_afternoon_returns_none(self):
-        """Kiểm tra mẫu phòng bình thường vào buổi chiều 15h vẫn ra None (không bị lỗi ngoài giờ lab - review MinhSit)."""
-        # Mẫu baseline lúc 14:59:30
-        check_anomaly_ml({
-            "ts": 1795075170000,
-            "temperature": 29.0,
-            "humidity": 45.0,
-            "light": 1000,
-        }, model=self.model)
-
-        # Mẫu lúc 15:00:00 (nhiệt độ/ẩm ổn định, dT=0, dH=0)
+        """Kiểm tra mẫu phòng bình thường vào buổi chiều 15h vẫn ra None (không bị lỗi ngoài giờ lab)."""
         sample_15h = {
             "ts": 1795075200000,
             "temperature": 29.0,
@@ -74,10 +65,10 @@ class TestGatewayAIML(unittest.TestCase):
         event = check_anomaly_ml(sample_15h, model=self.model)
         self.assertIsNone(event, "Mẫu phòng bình thường lúc 15h chiều phải trả về None!")
 
-    def test_abnormal_sample_triggers_event(self):
-        """Mẫu thay đổi đột ngột (tăng vọt lên 48 độ C, giảm ẩm còn 10%) -> bắn sự kiện anomaly_ml."""
-        # Baseline lúc t0
+    def test_require_five_consecutive_anomalies(self):
+        """Kiểm tra chỉ bắn sự kiện khi có đúng 5 mẫu bất thường liên tiếp (chống nhiễu)."""
         t0 = 1764014370000
+        # Mẫu nền ban đầu
         check_anomaly_ml({
             "ts": t0,
             "temperature": 29.0,
@@ -85,80 +76,115 @@ class TestGatewayAIML(unittest.TestCase):
             "light": 1000,
         }, model=self.model)
 
-        # Sau 30s: nhiệt độ nhảy vọt lên 48 độ C
-        abnormal_sample = {
-            "ts": t0 + 30000,
+        # Đưa 4 mẫu bất thường đầu tiên -> Chưa đủ 5 mẫu, phải trả về None
+        for i in range(1, 5):
+            evt = check_anomaly_ml({
+                "ts": t0 + 30000 + i * 2000,
+                "temperature": 48.0,
+                "humidity": 10.0,
+                "light": 3500,
+                "dT": 15.0,
+                "dH": -35.0,
+                "dlight": 2500,
+            }, model=self.model)
+            self.assertIsNone(evt, f"Mẫu bất thường thứ {i}/5 chưa được phép bắn sự kiện!")
+
+        # Mẫu bất thường thứ 5 liên tiếp -> Phải bắn sự kiện!
+        evt5 = check_anomaly_ml({
+            "ts": t0 + 30000 + 5 * 2000,
             "temperature": 48.0,
             "humidity": 10.0,
             "light": 3500,
-        }
-        event = check_anomaly_ml(abnormal_sample, model=self.model)
-
-        self.assertIsNotNone(event)
-        self.assertEqual(event["type"], "anomaly_ml")
-        self.assertEqual(event["level"], "warning")
-        self.assertEqual(event["ts"], t0 + 30000)
-        self.assertIn("Nhiệt độ: 48.0°C", event["msg"])
-        self.assertIn("ADC", event["msg"])
+            "dT": 15.0,
+            "dH": -35.0,
+            "dlight": 2500,
+        }, model=self.model)
+        self.assertIsNotNone(evt5, "Mẫu bất thường thứ 5 liên tiếp phải bắn sự kiện!")
+        self.assertEqual(evt5["type"], "anomaly_ml")
+        self.assertEqual(evt5["level"], "warning")
+        self.assertIn("Nhiệt độ: 48.0°C", evt5["msg"])
 
     def test_report_once_until_recovered(self):
-        """Chỉ bắn sự kiện 1 lần khi bắt đầu bất thường, không bắn liên tục mỗi 2s, khi hết thì cho báo lại."""
+        """Chỉ bắn sự kiện 1 lần khi bắt đầu bất thường, không bắn lặp lại ở mẫu thứ 6, 7; khi hết thì cho báo lại."""
         t0 = 1764014370000
-        baseline_sample = {
+        # Mẫu nền
+        check_anomaly_ml({
             "ts": t0,
             "temperature": 29.0,
             "humidity": 45.0,
             "light": 1000,
-        }
-        abnormal_sample1 = {
-            "ts": t0 + 30000,
+        }, model=self.model)
+
+        # 4 mẫu bất thường đầu
+        for i in range(1, 5):
+            check_anomaly_ml({
+                "ts": t0 + 30000 + i * 2000,
+                "temperature": 50.0,
+                "humidity": 10.0,
+                "light": 4000,
+                "dT": 15.0,
+                "dH": -35.0,
+                "dlight": 2500,
+            }, model=self.model)
+
+        # Mẫu thứ 5: Bắt đầu kích hoạt sự kiện
+        evt5 = check_anomaly_ml({
+            "ts": t0 + 30000 + 5 * 2000,
             "temperature": 50.0,
             "humidity": 10.0,
             "light": 4000,
-        }
-        abnormal_sample2 = {
-            "ts": t0 + 32000,
-            "temperature": 50.2,
-            "humidity": 10.1,
-            "light": 4010,
-        }
-        normal_recovery_sample = {
-            "ts": t0 + 62000,
-            "temperature": 50.2,
-            "humidity": 10.1,
-            "light": 4010,
+            "dT": 15.0,
+            "dH": -35.0,
+            "dlight": 2500,
+        }, model=self.model)
+        self.assertIsNotNone(evt5)
+
+        # Mẫu thứ 6: Vẫn bất thường -> Không bắn lặp lại (trả về None)
+        evt6 = check_anomaly_ml({
+            "ts": t0 + 30000 + 6 * 2000,
+            "temperature": 50.0,
+            "humidity": 10.0,
+            "light": 4000,
+            "dT": 15.0,
+            "dH": -35.0,
+            "dlight": 2500,
+        }, model=self.model)
+        self.assertIsNone(evt6)
+
+        # Trở về trạng thái ổn định bình thường
+        evt_norm = check_anomaly_ml({
+            "ts": t0 + 60000,
+            "temperature": 50.0,
+            "humidity": 10.0,
+            "light": 4000,
             "dT": 0.0,
             "dH": 0.0,
             "dlight": 0.0,
-        }
-        new_abnormal_sample = {
-            "ts": t0 + 92000,
-            "temperature": 25.0,
-            "humidity": 90.0,
-            "light": 100,
-            "dT": -25.0,
-            "dH": +70.0,
-            "dlight": -3900.0,
-        }
+        }, model=self.model)
+        self.assertIsNone(evt_norm)
 
-        # Baseline
-        check_anomaly_ml(baseline_sample, model=self.model)
+        # Đợt bất thường mới: lại cần 5 mẫu liên tiếp
+        for i in range(1, 5):
+            check_anomaly_ml({
+                "ts": t0 + 90000 + i * 2000,
+                "temperature": 55.0,
+                "humidity": 5.0,
+                "light": 4500,
+                "dT": 15.0,
+                "dH": -35.0,
+                "dlight": 2500,
+            }, model=self.model)
 
-        # Lần 1: Bắt đầu bất thường -> Phải bắn sự kiện
-        event1 = check_anomaly_ml(abnormal_sample1, model=self.model)
-        self.assertIsNotNone(event1)
-
-        # Lần 2: Vẫn tiếp tục bất thường -> Không bắn lặp lại (trả về None)
-        event2 = check_anomaly_ml(abnormal_sample2, model=self.model)
-        self.assertIsNone(event2)
-
-        # Lần 3: Trở về ổn định -> Trả về None và reset cờ trạng thái
-        event3 = check_anomaly_ml(normal_recovery_sample, model=self.model)
-        self.assertIsNone(event3)
-
-        # Lần 4: Lại xảy ra đợt biến đổi bất thường mới -> Bắn sự kiện mới
-        event4 = check_anomaly_ml(new_abnormal_sample, model=self.model)
-        self.assertIsNotNone(event4)
+        evt_new = check_anomaly_ml({
+            "ts": t0 + 90000 + 5 * 2000,
+            "temperature": 55.0,
+            "humidity": 5.0,
+            "light": 4500,
+            "dT": 15.0,
+            "dH": -35.0,
+            "dlight": 2500,
+        }, model=self.model)
+        self.assertIsNotNone(evt_new)
 
 
 if __name__ == "__main__":

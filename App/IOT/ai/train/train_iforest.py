@@ -162,9 +162,13 @@ def extract_diff_features(
 def train(data_dir: Path = DEFAULT_DATA_DIR, model_out: Path = DEFAULT_MODEL_PATH) -> IsolationForest:
     """Huấn luyện mô hình Isolation Forest vi sai (3 đặc trưng: [dT, dH, dlight])."""
     log_dir = data_dir / "mqtt_log"
-    logger.info("Nạp dữ liệu huấn luyện (chỉ nhãn 0 ngày 19/11) từ: %s", log_dir)
+    logger.info("Nạp dữ liệu huấn luyện (nhãn 0 ngày 19/11 và 29/11) từ: %s", log_dir)
 
-    train_files = [log_dir / "mqtt_20261119_sang.log", log_dir / "mqtt_20261119_sang2.log"]
+    train_files = [
+        log_dir / "mqtt_20261119_sang.log",
+        log_dir / "mqtt_20261119_sang2.log",
+        log_dir / "mqtt_20261129_sang.log",
+    ]
     train_X_list = []
 
     for f in train_files:
@@ -179,11 +183,11 @@ def train(data_dir: Path = DEFAULT_DATA_DIR, model_out: Path = DEFAULT_MODEL_PAT
     if len(train_X_list) < 100:
         raise ValueError(
             f"Số lượng mẫu nhãn 0 quá ít ({len(train_X_list)} mẫu, yêu cầu >= 100 mẫu). "
-            f"Vui lòng kiểm tra lại file log ngày 19/11!"
+            f"Vui lòng kiểm tra lại file log!"
         )
 
     X_train = np.array(train_X_list)
-    logger.info("Số mẫu sạch đưa vào huấn luyện (nhãn 0 ngày 19/11): %d mẫu", len(X_train))
+    logger.info("Số mẫu sạch đưa vào huấn luyện (nhãn 0 ngày 19/11 và 29/11): %d mẫu", len(X_train))
 
     # Contamination = 0.01 để model nắm bắt chặt chẽ phân phối vi sai bình thường
     clf = IsolationForest(
@@ -261,10 +265,12 @@ def evaluate(clf: IsolationForest, log_dir: Path):
             )
             idx += 1
 
+    pct = (caught_count / total_valid_windows * 100.0) if total_valid_windows > 0 else 0.0
     logger.info(
-        "   => TỔNG KẾT: Bắt được %d / %d khoảng bất thường thực tế (100%%)",
+        "   => TỔNG KẾT: Bắt được %d / %d khoảng bất thường thực tế (%.1f%%)",
         caught_count,
         total_valid_windows,
+        pct,
     )
 
 

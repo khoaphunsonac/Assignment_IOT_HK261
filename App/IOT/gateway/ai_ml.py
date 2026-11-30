@@ -22,6 +22,8 @@ DEFAULT_MODEL_FILE = (
 
 # Trạng thái theo dõi bất thường và lịch sử telemetry gần nhất để tính vi sai
 _is_currently_anomaly: bool = False
+_consecutive_anomalies: int = 0
+CONSECUTIVE_ANOMALY_THRESHOLD: int = 5  # Bắt buộc 5 mẫu bất thường liên tiếp (~10s) mới phát sự kiện
 _loaded_model = None
 _telemetry_history: List[Dict[str, Any]] = []
 WINDOW_MS = 30000  # 30 giây
@@ -48,8 +50,9 @@ def load_model(path: Optional[Union[str, Path]] = None):
 
 def reset_anomaly_state():
     """Reset cờ trạng thái bất thường và lịch sử vi sai (dùng cho unit test hoặc khi khởi động lại)."""
-    global _is_currently_anomaly, _telemetry_history
+    global _is_currently_anomaly, _consecutive_anomalies, _telemetry_history
     _is_currently_anomaly = False
+    _consecutive_anomalies = 0
     _telemetry_history.clear()
 
 
@@ -107,7 +110,7 @@ def check_anomaly_ml(sample: Dict[str, Any], model=None) -> Optional[Dict[str, A
         {"ts": ..., "type": "anomaly_ml", "level": "warning", "msg": "..."}
       hoặc None nếu bình thường / đã báo rồi.
     """
-    global _is_currently_anomaly, _loaded_model
+    global _is_currently_anomaly, _consecutive_anomalies, _loaded_model
 
     clf = model or _loaded_model
     if clf is None:
@@ -144,26 +147,43 @@ def check_anomaly_ml(sample: Dict[str, Any], model=None) -> Optional[Dict[str, A
         logger.error("Lỗi khi dự đoán Isolation Forest: %s", e)
         return None
 
-    # 4. Quản lý trạng thái thông báo (chỉ bắn 1 lần khi bắt đầu bất thường)
+    # 4. Quản lý trạng thái thông báo: Chỉ bắn sự kiện khi có ít nhất 5 mẫu bất thường liên tiếp
     if pred == -1:
-        if not _is_currently_anomaly:
-            _is_currently_anomaly = True
-            event = {
-                "ts": ts_event,
-                "type": "anomaly_ml",
-                "level": "warning",
-                "msg": (
-                    f"Bất thường môi trường phát hiện bởi Isolation Forest "
-                    f"(Nhiệt độ: {temp_val:.1f}°C, Độ ẩm: {hum_val:.1f}%, Ánh sáng: {int(light_val)} ADC)"
-                ),
-            }
-            logger.warning("AI Gateway phát hiện bất thường: %s (dT=%.2f, dH=%.2f, dlight=%.1f)", event["msg"], dT, dH, dlight)
-            return event
+        _consecutive_anomalies += 1
+        if _consecutive_anomalies >= CONSECUTIVE_ANOMALY_THRESHOLD:
+            if not _is_currently_anomaly:
+                _is_currently_anomaly = True
+                event = {
+                    "ts": ts_event,
+                    "type": "anomaly_ml",
+                    "level": "warning",
+                    "msg": (
+                        f"Bất thường môi trường phát hiện bởi Isolation Forest "
+                        f"(Nhiệt độ: {temp_val:.1f}°C, Độ ẩm: {hum_val:.1f}%, Ánh sáng: {int(light_val)} ADC)"
+                    ),
+                }
+                logger.warning(
+                    "AI Gateway phát hiện bất thường liên tiếp %d mẫu: %s (dT=%.2f, dH=%.2f, dlight=%.1f)",
+                    _consecutive_anomalies,
+                    event["msg"],
+                    dT,
+                    dH,
+                    dlight,
+                )
+                return event
+            else:
+                # Đang trong đợt bất thường, không báo lặp lại mỗi chu kỳ
+                return None
         else:
-            # Đang trong đợt bất thường, không báo lặp lại mỗi chu kỳ
+            logger.debug(
+                "Phát hiện mẫu bất thường (%d/%d mẫu liên tiếp)",
+                _consecutive_anomalies,
+                CONSECUTIVE_ANOMALY_THRESHOLD,
+            )
             return None
     else:
-        # Trở về trạng thái bình thường -> giải phóng cờ để lần sau có thể báo tiếp
+        # Trở về trạng thái bình thường -> reset chuỗi bất thường liên tiếp
+        _consecutive_anomalies = 0
         if _is_currently_anomaly:
             logger.info("Chỉ số môi trường đã trở về trạng thái bình thường.")
             _is_currently_anomaly = False
