@@ -1,6 +1,8 @@
-# Thư viện cho #30 (train TinyML). Cài trong .venv ở gốc repo:
+# Thư viện cho #30 (train TinyML) và #66 (Isolation Forest). Cài trong .venv ở gốc repo:
 #   pip install -r App/IOT/ai/requirements.txt
 tensorflow>=2.16
 pandas
-scikit-learn
+scikit-learn==1.7.2
+joblib>=1.3.0
+numpy>=1.24.0
 pytest
