@@ -186,6 +186,11 @@ def poll_coreiot_telemetry_ts(host: str, token: str, device_id: str) -> Optional
                     if ts > latest_ts:
                         latest_ts = ts
             return latest_ts if latest_ts > 0 else None
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            raise SystemExit("JWT CoreIOT hết hạn hoặc sai (401): lấy JWT mới rồi đo lại từ đầu.")
+        logger.debug("Lỗi khi poll telemetry từ CoreIOT: %s", e)
+        return None
     except Exception as e:
         logger.debug("Lỗi khi poll telemetry từ CoreIOT: %s", e)
         return None

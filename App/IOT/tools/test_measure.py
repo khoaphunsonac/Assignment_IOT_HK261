@@ -217,6 +217,16 @@ class TestMeasureTool(unittest.TestCase):
         """Không có key nào có dữ liệu thật thì trả None."""
         self.assertIsNone(self._poll({"fan_level": [{"ts": 1796095756236, "value": None}]})[0])
 
+    def test_poll_expired_jwt_stops(self):
+        """JWT hết hạn (401) phải dừng hẳn, không được thành timeout giả."""
+        import urllib.error
+        from unittest import mock
+        import measure
+        err = urllib.error.HTTPError("u", 401, "Unauthorized", {}, None)
+        with mock.patch.object(measure.urllib.request, "urlopen", side_effect=err):
+            with self.assertRaises(SystemExit):
+                measure.poll_coreiot_telemetry_ts("h", "jwt", "node-b")
+
     def test_summary_shows_failed_runs(self):
         """Bảng tổng hợp ghi 1/2 khi có lần đo không đạt, không lặng lẽ bỏ."""
         from unittest import mock
