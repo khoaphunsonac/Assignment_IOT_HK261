@@ -18,7 +18,7 @@ Cách làm:
 Kết quả test trên board ngày 23/11 (Node B nối hotspot, Mosquitto và \texttt{bridge.py} chạy trên laptop):
 \begin{itemize}
 \item Serial in \texttt{[WEB] fan level=1 ok=1}, \texttt{[WEB] light on=1 ok=1} khi bấm trên điện thoại.
-\item \texttt{mosquitto\_sub} thấy \texttt{room1/telemetry} có \texttt{"fan\_level":1, "mode":"manual"} khoảng 0.3 giây sau khi bấm.
+\item \texttt{mosquitto\_sub} thấy \texttt{room1/telemetry} có \texttt{"fan\_level":1, "mode":"manual"} sau khi bấm (chưa đo thời gian, độ trễ lệnh xem Mục \ref{sec:do-latency-cmd}).
 \item \texttt{/api/fan?level=5} trả \texttt{bad\_params}. Đang \texttt{manual}, áp tay vào DHT20 cho nhiệt độ vượt 31 độ C thì RuleChain không bật quạt đè. Bấm về \texttt{auto} thì RuleChain chạy lại.
 \item Lab không có LED RGB nên đèn chỉ kiểm qua trạng thái \texttt{light\_on} trên web, MQTT và Serial.
 \end{itemize}

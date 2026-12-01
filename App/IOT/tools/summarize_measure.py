@@ -24,17 +24,17 @@ OUT = ROOT / "Report" / "chapters" / "parts" / "ch4_tong_hop.tex"
 
 # (ten chi so, file CSV, cac ten cot co the co, cach tinh, muc tieu)
 # cach tinh: "stats" = so lan / TB / min-max; "rate" = ti le % gia tri dung (1/true/ok)
-# Muc tieu lay o tai lieu du an muc 13, chua chot thi de None -> \todo.
+# Muc tieu: Minh chot 30/11 (muc 1.3 bao cao). Do khong dat cung KHONG sua so nay.
 METRICS = [
-    ("Độ trễ Node B -> dashboard (ms)", ["latency_up.csv"], ["latency_ms"], "stats", None),
-    ("Độ trễ lệnh dashboard -> quạt đổi (ms)", ["latency_cmd.csv"], ["total_latency_ms"], "stats", None),
-    ("Phục hồi khi tắt hotspot (s)", ["recovery_hotspot.csv", "recovery.csv"], ["recovery_time_s"], "stats", None),
-    ("Phục hồi khi tắt bridge (s)", ["recovery_bridge.csv"], ["recovery_time_s"], "stats", None),
-    ("Tỉ lệ mất gói ESP-NOW (\\%)", ["espnow_loss.csv"], ["loss_pct", "loss_percent", "loss"], "stats", None),
-    ("Độ chính xác TinyML (\\%)", ["tinyml.csv"], ["accuracy_pct", "accuracy"], "stats", None),
-    ("Thời gian suy luận TinyML (ms)", ["tinyml.csv"], ["inference_ms", "infer_ms"], "stats", None),
-    ("Thời gian 1 lần OTA (s)", ["ota.csv"], ["duration_s", "ota_time_s", "time_s"], "stats", None),
-    ("Tỉ lệ OTA thành công (\\%)", ["ota.csv"], ["success", "ok", "result"], "rate", None),
+    ("Độ trễ Node B -> dashboard (ms)", ["latency_up.csv"], ["latency_ms"], "stats", "< 2000"),
+    ("Độ trễ lệnh dashboard -> quạt đổi (ms)", ["latency_cmd.csv"], ["total_latency_ms"], "stats", "< 3000"),
+    ("Phục hồi khi tắt hotspot (s)", ["recovery_hotspot.csv", "recovery.csv"], ["recovery_time_s"], "stats", "< 60"),
+    ("Phục hồi khi tắt bridge (s)", ["recovery_bridge.csv"], ["recovery_time_s"], "stats", "< 60"),
+    ("Tỉ lệ mất gói ESP-NOW (\\%)", ["espnow_loss.csv"], ["loss_pct", "loss_percent", "loss"], "stats", "< 1"),
+    ("Độ chính xác TinyML (\\%)", ["tinyml.csv"], ["accuracy_pct", "accuracy"], "stats", ">= 90"),
+    ("Thời gian suy luận TinyML (ms)", ["tinyml.csv"], ["inference_ms", "infer_ms"], "stats", "< 10"),
+    ("Thời gian 1 lần OTA (s)", ["ota.csv"], ["duration_s", "ota_time_s", "time_s"], "stats", "< 120"),
+    ("Tỉ lệ OTA thành công (\\%)", ["ota.csv"], ["success", "ok", "result"], "rate", "100 (5/5)"),
 ]
 
 TRUE_WORDS = {"1", "true", "ok", "success", "updated", "yes"}
@@ -51,7 +51,7 @@ def read_column(path: Path, candidates):
         key = next((cols[c] for c in candidates if c in cols), None)
         if key is None:
             return None, list(cols)
-        return [row[key].strip() for row in reader if row.get(key, "").strip()], None
+        return [(row.get(key) or "").strip() for row in reader], None
 
 
 def summarize(name, files, candidates, kind, target, fake):
@@ -67,13 +67,22 @@ def summarize(name, files, candidates, kind, target, fake):
         if values is None:
             print(f"[!] {fn}: khong thay cot {candidates}, co: {cols}", file=sys.stderr)
             return [name, todo, todo, todo, tgt]
+        total = len(values)  # ke ca lan do loi (o trong)
+        values = [v for v in values if v]
+        if not values:
+            print(f"[!] {fn}: khong co lan do nao thanh cong", file=sys.stderr)
+            return [name, f"0/{total}", todo, todo, tgt]
         if kind == "rate":
             ok = sum(v.lower() in TRUE_WORDS for v in values)
             print(f"[ok] {fn}: {ok}/{len(values)} thanh cong")
             return [name, str(len(values)), fmt(100 * ok / len(values)), f"{ok}/{len(values)}", tgt]
         nums = [float(v) for v in values]
         print(f"[ok] {fn}: n={len(nums)} tb={statistics.mean(nums):.3f} min={min(nums)} max={max(nums)}")
-        return [name, str(len(nums)), fmt(statistics.mean(nums)), f"{fmt(min(nums))} / {fmt(max(nums))}", tgt]
+        # tinyml.csv de trong o la binh thuong; chi cac phep do co lan loi moi ghi x/y
+        count = str(len(nums))
+        if len(nums) < total and fn.startswith(("recovery", "latency_cmd")):
+            count = f"{len(nums)}/{total}"
+        return [name, count, fmt(statistics.mean(nums)), f"{fmt(min(nums))} / {fmt(max(nums))}", tgt]
     print(f"[-] chua co {files}", file=sys.stderr)
     return [name, todo, todo, todo, tgt]
 

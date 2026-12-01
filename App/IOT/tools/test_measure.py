@@ -140,6 +140,74 @@ class TestMeasureTool(unittest.TestCase):
              mock.patch.object(measure, "COREIOT_JWT", good):
             self.assertIsNone(resolve_jwt(False))
 
+    def _read(self, path):
+        with open(path, encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+
+    def _run_recovery(self, polls, timeout_s=0.5):
+        """Chạy run_recovery 1 lần ở chế độ Cloud; polls(call_no) trả ts hoặc None."""
+        from unittest import mock
+        import measure
+        out = Path(self.temp_dir.name) / "recovery.csv"
+        calls = {"n": 0}
+
+        def fake_poll(*_):
+            calls["n"] += 1
+            return polls(calls["n"])
+
+        with mock.patch.object(measure.mqtt, "Client"), \
+             mock.patch.object(measure, "COREIOT_NODE_B_ID", "node-b"), \
+             mock.patch.object(measure, "resolve_jwt", return_value="jwt"), \
+             mock.patch.object(measure, "poll_coreiot_telemetry_ts", side_effect=fake_poll), \
+             mock.patch.object(measure, "RECOVERY_TIMEOUT_S", timeout_s, create=True), \
+             mock.patch("builtins.input", return_value=""), \
+             mock.patch.object(measure.time, "sleep"):
+            measure.run_recovery(1, out)
+        return self._read(out)
+
+    def test_recovery_ignores_old_telemetry(self):
+        """Vừa bật lại, chưa có mạng (poll None): gặp bản tin cũ không được tính là phục hồi."""
+        import time
+        old = int(time.time() * 1000) - 30000
+        rows = self._run_recovery(lambda n: None if n == 1 else old, timeout_s=0.02)
+        self.assertEqual(rows[0]["status"], "timeout")
+        self.assertEqual(rows[0]["recovery_time_s"], "")
+
+    def test_recovery_new_telemetry(self):
+        """Bản tin có ts sau lúc bấm giờ thì tính là đã phục hồi."""
+        import time
+        rows = self._run_recovery(lambda n: None if n == 1 else int(time.time() * 1000) + 1)
+        self.assertEqual(rows[0]["status"], "ok")
+        self.assertGreaterEqual(float(rows[0]["recovery_time_s"]), 0)
+
+    def test_latency_cmd_failed_rpc_not_measured(self):
+        """RPC lỗi (None) hoặc Node B trả ok=false không được tính là một lần đo."""
+        from unittest import mock
+        import measure
+        out = Path(self.temp_dir.name) / "cmd.csv"
+        replies = [(120.0, {"ok": True}), (7000.0, None), (5000.0, {"ok": False, "error": "timeout"})]
+        with mock.patch.object(measure.mqtt, "Client"), \
+             mock.patch.object(measure, "COREIOT_NODE_B_ID", "node-b"), \
+             mock.patch.object(measure, "resolve_jwt", return_value="jwt"), \
+             mock.patch.object(measure, "send_coreiot_rpc_twoway", side_effect=replies), \
+             mock.patch.object(measure.time, "sleep"):
+            measure.run_latency_cmd(3, out)
+        rows = self._read(out)
+        self.assertEqual([r["status"] for r in rows], ["ok", "error", "error"])
+        self.assertEqual([r["total_latency_ms"] for r in rows], ["120.0", "", ""])
+
+    def test_summary_shows_failed_runs(self):
+        """Bảng tổng hợp ghi 1/2 khi có lần đo không đạt, không lặng lẽ bỏ."""
+        from unittest import mock
+        import summarize_measure
+        save_csv(Path(self.temp_dir.name) / "recovery_bridge.csv",
+                 ["iteration", "recovery_time_s", "timestamp", "status"],
+                 [[1, 12.5, "t", "ok"], [2, "", "t", "timeout"]])
+        with mock.patch.object(summarize_measure, "DATA", Path(self.temp_dir.name)):
+            row = summarize_measure.summarize(
+                "x", ["recovery_bridge.csv"], ["recovery_time_s"], "stats", "< 60", False)
+        self.assertEqual(row, ["x", "1/2", "12.5", "12.5 / 12.5", "< 60"])
+
 
 if __name__ == "__main__":
     unittest.main()

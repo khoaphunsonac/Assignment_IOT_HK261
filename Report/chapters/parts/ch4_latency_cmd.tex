@@ -48,7 +48,7 @@ Mỗi lần đo, script làm các bước sau:
 \item Phần còn lại, \textbf{đoạn cloud} = tổng - local, gồm Internet từ laptop lên CoreIOT, xử lý RPC trên CoreIOT và bridge chuyển lệnh.
 \end{enumerate}
 
-Đo 5 lần, nghỉ 1 giây giữa hai lần. Đăng nhập CoreIOT bằng JWT lấy từ trình duyệt (biến \texttt{COREIOT\_JWT} trong \path{.env}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/89}{PR \#89}), vì tài khoản nhóm đăng nhập bằng GitHub nên không có mật khẩu.
+Lần nào REST báo lỗi, quá thời gian chờ hoặc Node B không trả \texttt{ok: true} thì ghi \texttt{error} và không tính độ trễ. Đo 5 lần, nghỉ 1 giây giữa hai lần. Đăng nhập CoreIOT bằng JWT lấy từ trình duyệt (biến \texttt{COREIOT\_JWT} trong \path{.env}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/89}{PR \#89}), vì tài khoản nhóm đăng nhập bằng GitHub nên không có mật khẩu.
 
 \paragraph{Kết quả}
 \begin{table}[H]\centering\caption{Kết quả đo độ trễ lệnh điều khiển -> quạt đổi trạng thái}\label{tab:latency_cmd}

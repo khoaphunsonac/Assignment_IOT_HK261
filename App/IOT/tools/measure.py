@@ -61,6 +61,8 @@ COREIOT_NODE_B_ID = os.getenv("COREIOT_NODE_B_ID", "")
 COREIOT_JWT = os.getenv("COREIOT_JWT", "").strip().removeprefix("Bearer ").strip()
 MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
+# Dài hơn mục tiêu 60 s: lần phục hồi chậm vẫn có số thật, không làm đẹp trung bình.
+RECOVERY_TIMEOUT_S = 180.0
 
 
 # -------------------------------------------------------------
@@ -408,6 +410,12 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
                 total_lat, resp = send_coreiot_rpc_twoway(
                     COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID, "setFan", target_fan
                 )
+                # Lệnh lỗi/timeout hoặc Node B từ chối: ghi lại nhưng không tính độ trễ
+                if not isinstance(resp, dict) or resp.get("ok") is not True:
+                    logger.warning("Lần %d: lệnh không thành công (%s), không tính độ trễ.", i, resp)
+                    records.append([i, f"meas-cloud-{i}", "", "", "", "error"])
+                    time.sleep(1.0)
+                    continue
 
                 # Tìm bản tin room1/cmd đầu tiên có method == "setFan" xuất hiện sau t_rest_send
                 matched_cmd = None
@@ -453,7 +461,7 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
                 local_lat, cloud_lat = calc_cmd_latencies(total_lat, start_time, t_resp)
 
             total_latencies.append(total_lat)
-            records.append([i, cmd_id, round(total_lat, 2), local_lat, cloud_lat])
+            records.append([i, cmd_id, round(total_lat, 2), local_lat, cloud_lat, "ok"])
             logger.info(
                 "  Lần %d: Tổng độ trễ=%.2f ms (Local=%.2f ms, Cloud=%.2f ms)",
                 i,
@@ -466,7 +474,7 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
         client.loop_stop()
         client.disconnect()
 
-    header = ["iteration", "cmd_id", "total_latency_ms", "local_latency_ms", "cloud_latency_ms"]
+    header = ["iteration", "cmd_id", "total_latency_ms", "local_latency_ms", "cloud_latency_ms", "status"]
     save_csv(out_path, header, records)
     print_stats("latency_cmd", total_latencies, "ms")
 
@@ -515,30 +523,33 @@ def run_recovery(n: int = 3, output_file: Optional[Path] = None, fake_mode: bool
 
             found = False
             if jwt_token and COREIOT_NODE_B_ID and not fake_mode:
-                last_ts = poll_coreiot_telemetry_ts(COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID) or 0
-                while time.time() - start_t < 60.0:
+                # Chỉ nhận bản tin Node B tạo ra SAU lúc bấm giờ. Không lấy mốc bằng cách hỏi
+                # CoreIOT: lúc này laptop có thể chưa có mạng, và bridge còn gửi bù bản tin cũ.
+                start_ms = int(start_t * 1000)
+                while time.time() - start_t < RECOVERY_TIMEOUT_S:
                     curr = poll_coreiot_telemetry_ts(COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID)
-                    if curr and curr > last_ts:
+                    if curr and curr > start_ms:
                         found = True
                         break
                     time.sleep(0.2)
             else:
                 rec_event.clear()
-                found = rec_event.wait(timeout=60)
+                found = rec_event.wait(timeout=RECOVERY_TIMEOUT_S)
 
             if not found:
-                logger.warning("Quá 60s không thấy dữ liệu phục hồi!")
+                logger.warning("Quá %.0f s không thấy dữ liệu phục hồi!", RECOVERY_TIMEOUT_S)
+                records.append([i, "", datetime.now().isoformat(), "timeout"])
                 continue
 
             recovery_s = time.time() - start_t
             recovery_times.append(recovery_s)
-            records.append([i, round(recovery_s, 2), datetime.now().isoformat()])
+            records.append([i, round(recovery_s, 2), datetime.now().isoformat(), "ok"])
             logger.info("  Lần %d: Thời gian phục hồi = %.2f giây", i, recovery_s)
     finally:
         client.loop_stop()
         client.disconnect()
 
-    header = ["iteration", "recovery_time_s", "timestamp"]
+    header = ["iteration", "recovery_time_s", "timestamp", "status"]
     save_csv(out_path, header, records)
     print_stats("recovery", recovery_times, "s")
 
