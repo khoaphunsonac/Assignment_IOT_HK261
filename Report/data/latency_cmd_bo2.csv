@@ -1,0 +1,6 @@
+iteration,cmd_id,total_latency_ms,local_latency_ms,cloud_latency_ms,status
+1,tb-64,3535.58,20.6,3514.98,ok
+2,tb-65,2548.02,39.96,2508.06,ok
+3,tb-66,2214.19,55.53,2158.66,ok
+4,tb-67,1861.61,25.83,1835.78,ok
+5,tb-68,2035.94,26.33,2009.61,ok

@@ -167,7 +167,7 @@ def resolve_jwt(fake_mode: bool) -> Optional[str]:
 
 def poll_coreiot_telemetry_ts(host: str, token: str, device_id: str) -> Optional[int]:
     """Đọc timestamp telemetry mới nhất của thiết bị qua REST API CoreIOT."""
-    url = f"https://{host}/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries?keys=temperature,humidity,fan_level"
+    url = f"https://{host}/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries?keys=fan_level"
     req = urllib.request.Request(
         url,
         headers={"X-Authorization": f"Bearer {token}", "Accept": "application/json"},
@@ -179,10 +179,18 @@ def poll_coreiot_telemetry_ts(host: str, token: str, device_id: str) -> Optional
             latest_ts = 0
             for key_entries in data.values():
                 if isinstance(key_entries, list) and key_entries:
+                    # Key không có dữ liệu: CoreIOT vẫn trả value null với ts = giờ server
+                    if key_entries[0].get("value") is None:
+                        continue
                     ts = key_entries[0].get("ts", 0)
                     if ts > latest_ts:
                         latest_ts = ts
             return latest_ts if latest_ts > 0 else None
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            raise SystemExit("JWT CoreIOT hết hạn hoặc sai (401): lấy JWT mới rồi đo lại từ đầu.")
+        logger.debug("Lỗi khi poll telemetry từ CoreIOT: %s", e)
+        return None
     except Exception as e:
         logger.debug("Lỗi khi poll telemetry từ CoreIOT: %s", e)
         return None

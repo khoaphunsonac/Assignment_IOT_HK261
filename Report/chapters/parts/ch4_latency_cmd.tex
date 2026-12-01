@@ -35,8 +35,8 @@ Phép đo này đo thời gian từ lúc gửi lệnh đổi mức quạt trên 
 
 Bố trí:
 \begin{itemize}
-\item Node B (YoloUNO) chạy firmware đã merge, nối hotspot điện thoại, đang ở chế độ \texttt{auto}.
-\item Laptop nối cùng hotspot, chạy Mosquitto, \texttt{bridge.py} (chỉ 1 bridge) và công cụ đo \path{App/IOT/tools/measure.py}. Laptop đồng bộ giờ Internet trước khi đo.
+\item Node B (YoloUNO) chạy firmware đã merge, nối hotspot điện thoại.
+\item Laptop nối cùng hotspot, chạy Mosquitto, \texttt{bridge.py} (chỉ 1 bridge) và công cụ đo \path{App/IOT/tools/measure.py}. Phép đo chỉ lấy hiệu hai mốc trên cùng đồng hồ laptop nên không cần đồng bộ giờ.
 \item Lệnh chạy: \texttt{python App/IOT/tools/measure.py latency\_cmd --n 5}, số liệu thô lưu ở \path{Report/data/latency_cmd.csv}.
 \end{itemize}
 
@@ -48,13 +48,24 @@ Mỗi lần đo, script làm các bước sau:
 \item Phần còn lại, \textbf{đoạn cloud} = tổng - local, gồm Internet từ laptop lên CoreIOT, xử lý RPC trên CoreIOT và bridge chuyển lệnh.
 \end{enumerate}
 
-Lần nào REST báo lỗi, quá thời gian chờ hoặc Node B không trả \texttt{ok: true} thì ghi \texttt{error} và không tính độ trễ. Đo 5 lần, nghỉ 1 giây giữa hai lần. Đăng nhập CoreIOT bằng JWT lấy từ trình duyệt (biến \texttt{COREIOT\_JWT} trong \path{.env}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/89}{PR \#89}), vì tài khoản nhóm đăng nhập bằng GitHub nên không có mật khẩu.
+Lần nào REST báo lỗi, quá thời gian chờ hoặc Node B không trả \texttt{ok: true} thì ghi \texttt{error} và không tính độ trễ. Đo hai bộ ngày 1/12/2026 (10:13 và 10:17), mỗi bộ 5 lệnh, nghỉ 1 giây giữa hai lệnh, cùng firmware và cùng mạng. Nhóm báo cáo cả 10 lệnh; \path{latency_cmd.csv} gộp từ \path{latency_cmd_bo1.csv} và \path{latency_cmd_bo2.csv}. Đăng nhập CoreIOT bằng JWT lấy từ trình duyệt (biến \texttt{COREIOT\_JWT} trong \path{.env}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/89}{PR \#89}), vì tài khoản nhóm đăng nhập bằng GitHub nên không có mật khẩu.
 
 \paragraph{Kết quả}
 \begin{table}[H]\centering\caption{Kết quả đo độ trễ lệnh điều khiển -> quạt đổi trạng thái}\label{tab:latency_cmd}
 \begin{tabular}{|c|c|c|c|c|}
 \hline Lần & Id lệnh & Tổng (ms) & Đoạn local (ms) & Đoạn cloud (ms) \\ \hline
-\todo{...} & \todo{...} & \todo{...} & \todo{...} & \todo{...} \\ \hline
+1 & \texttt{tb-59} & 4216 & 81 & 4135 \\ \hline
+2 & \texttt{tb-60} & 2214 & 40 & 2174 \\ \hline
+3 & \texttt{tb-61} & 2981 & 23 & 2958 \\ \hline
+4 & \texttt{tb-62} & 3138 & 58 & 3079 \\ \hline
+5 & \texttt{tb-63} & 11152 & 83 & 11069 \\ \hline
+6 & \texttt{tb-64} & 3536 & 21 & 3515 \\ \hline
+7 & \texttt{tb-65} & 2548 & 40 & 2508 \\ \hline
+8 & \texttt{tb-66} & 2214 & 56 & 2159 \\ \hline
+9 & \texttt{tb-67} & 1862 & 26 & 1836 \\ \hline
+10 & \texttt{tb-68} & 2036 & 26 & 2010 \\ \hline
+\multicolumn{2}{|c|}{Trung bình} & 3590 & 45 & 3544 \\ \hline
+\multicolumn{2}{|c|}{Nhỏ nhất / lớn nhất} & 1862 / 11152 & 21 / 83 & 1836 / 11069 \\ \hline
 \end{tabular}
 \end{table}
 
@@ -64,10 +75,17 @@ Lần nào REST báo lỗi, quá thời gian chờ hoặc Node B không trả \t
 % \caption{...}\label{fig:latency_cmd}
 % \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{do_dac/latency_cmd}
+\caption{Độ trễ 10 lệnh setFan (lệnh 1-5 là bộ 1, 6-10 là bộ 2) so với mục tiêu}\label{fig:latency-cmd}
+\end{figure}
+
 \paragraph{Nhận xét}
-\todo{1-3 câu: đạt hay chưa đạt mục tiêu (Mục \ref{sec:muc-tieu}), vì sao}
+10/10 lệnh thành công nhưng độ trễ trung bình 3590 ms, \textbf{chưa đạt} mục tiêu dưới 3000 ms (Mục \ref{sec:muc-tieu}). Trung vị là 2764 ms; 4/10 lệnh vượt 3000 ms. Hai bộ chênh nhau nhiều: 4740 ms và 2439 ms, không có lý do kỹ thuật để bỏ bộ nào nên nhóm gộp cả hai.
+
+Đoạn local chỉ 21-83 ms, nên phần chậm nằm ở đoạn cloud. Mạng 4G lúc đo có ping tới CoreIOT trung bình 368-440 ms. Ngoài ra script mở một kết nối HTTPS mới cho mỗi lệnh, thử riêng bước này mất khoảng 0.7-1.5 giây; dashboard thường dùng lại kết nối nên độ trễ thật khi bấm nút có thể thấp hơn, nhưng nhóm chưa đo. Lệnh 5 mất 11152 ms, chưa xác định được nguyên nhân.
 % Ghi chu cho Khoa: chay thu 30/11 voi fake_node_b (khong dung lam so lieu) ra tong khoang 2.8-3.1 s,
 % doan local 0-1 ms (fake node cung may voi broker). Voi board that doan local se lon hon (Wi-Fi hotspot).
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: Khoa dung Claude (Claude Code) de soan nhap muc Cach do tu code measure.py; Khoa doc lai va sua.
+% AI: Khoa dung Claude (Claude Code) de sua measure.py, chay lenh do (do tre lenh, tat bridge), doi chieu log, ve bieu do va soan nhap Cach do, Ket qua, Nhan xet; Khoa thao tac hotspot, can doc lai va sua.
