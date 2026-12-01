@@ -293,6 +293,11 @@ class TestGatewayBridge(unittest.TestCase):
             if test_bin.exists():
                 test_bin.unlink()
 
+    def test_cloud_reconnect_delay_capped(self):
+        """Mất mạng lâu, bridge vẫn thử nối lại CoreIOT tối đa 5 s một lần (#83)."""
+        client = GatewayBridge().cloud_client
+        self.assertEqual((client._reconnect_min_delay, client._reconnect_max_delay), (1, 5))
+
 
 if __name__ == "__main__":
     unittest.main()
