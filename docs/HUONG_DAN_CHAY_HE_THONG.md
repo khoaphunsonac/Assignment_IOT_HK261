@@ -284,11 +284,11 @@ Ràng buộc: `fan_off_1 < fan_on_1 <= fan_off_2 < fan_on_2` và `light_dark < l
 
 | Phần | Issue | Cần ghi vào file này |
 |---|---|---|
-| TinyML trên Node A | #30 | Model ở đâu, nạp thế nào, `anomaly_score` trên dashboard |
+| TinyML trên Node A | #30, #87 | **Xong:** xem `huong_dan/firmware.md` mục 4 (TinyML) |
 | Giao diện local + AI Gateway | #31, #48 | Cài thêm gì, lệnh chạy, cổng web |
 | OTA qua Gateway | #45 | Tạo package trên CoreIOT, `fw/`, cách kiểm `fw_state` |
 | LCD, webserver Node B | W3 | Màn hình hiện gì, địa chỉ web, các nút |
-| Chế độ offline | W4 | Mất Gateway thì Node B làm gì, cách thử |
+| Chế độ offline | #80, #88 | **Xong:** tắt `bridge.py` 30 s thì Node B in `[OFFLINE] Mat broker/Gateway >= 30 s -> Node B tu dieu khien`, tự bật quạt/đèn theo ngưỡng trong NVS; bật lại bridge thì về chế độ trước đó |
 
 ---
 

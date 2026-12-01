@@ -44,7 +44,7 @@ pio test -e native
 cd ..\node_b
 pio test -e native
 ```
-**Kết quả đúng:** Node A `17 Tests 0 Failures`; Node B 2 bộ `test_logic` 44 test và `test_ota` 32 test, đều `0 Failures`.
+**Kết quả đúng:** Node A `24 test cases: 24 succeeded`; Node B 2 bộ `test_logic` 60 test và `test_ota` 32 test, `92 test cases: 92 succeeded`.
 
 ## 3. Nạp Node B (nạp trước)
 
@@ -86,7 +86,23 @@ pio device monitor
 ```
 Node A không cần WiFi, chỉ dùng hotspot để biết channel. Node B in `[B] seq=.. T=.. H=..` theo mỗi gói, `room1/telemetry` có đủ `temperature`, `humidity`, `light`, `presence`, `"node_a_online":true`. Xong có thể cắm Node A vào củ sạc.
 
-**TinyML (T04):** đang làm ở W4. Khi merge, Node A in thêm `[ML] tu kiem: PASS` lúc boot và dòng `[ML] score ... anomaly ...` mỗi 2 s; mục này sẽ ghi cách đổi model (train lại rồi build lại).
+**TinyML (T04, PR #87).** Lúc boot Node A in thêm:
+```
+[WDT] reset_reason=POWERON
+[ML] OK model 1848 byte, arena dung .../... byte
+[ML] mean T 27.972 std 2.190 | mean H 48.233 std 20.129 | nguong 0.50
+[ML] tu kiem: PASS
+```
+Sau đó mỗi mẫu hợp lệ in `[ML] score 0.000 anomaly 0 (142 us)`, mỗi 5 mẫu (khoảng 10 s) in `[ML] thong ke: n=.. tb=.. us max=.. us`. Nắm tay lên DHT20 khoảng 1 phút thì score lên gần 1, `anomaly 1`, dashboard thấy `anomaly_score` tăng. DHT20 lỗi hoặc model lỗi thì gửi `-1`, Node A vẫn chạy.
+
+Đổi model: thu thêm dữ liệu theo `docs/THU_DU_LIEU_TINYML.md`, rồi ở thư mục gốc repo (đã activate `.venv`):
+```powershell
+python App/IOT/ai/train/train_tinyml.py
+python App/IOT/ai/train/check_model.py
+```
+Script ghi đè `App/IOT/ai/models/tinyml_model.h`. Firmware include thẳng file này (`-I ../../ai/models` trong `platformio.ini`), nên chỉ cần `pio run -t upload` lại Node A.
+
+**Watchdog.** `task_sensor` (Node A) và `task_net`, `task_espnow`, `task_control` (Node B) treo quá 30 s thì board tự reset, boot lại in `[WDT] reset_reason=TASK_WDT`.
 
 ## 5. OTA Node B (T14)
 

@@ -3,7 +3,7 @@
 > Tuần này **đóng hết code** và **viết báo cáo**. Sau tuần này không nhận tính năng mới; W5 (7/12 - 13/12) chỉ ghép báo cáo, dựng video, sửa và nộp.
 > **Tồn W3: sửa xong trước 20:00 T3 1/12.**
 > **Hạn mở PR việc mới W4: 20:00 T5 3/12.**
-> **Hạn minh chứng (test board, số đo, video) + bản nháp báo cáo: 20:00 CN 6/12.**
+> **Hạn minh chứng (test board, số đo, video) + báo cáo phần mình: 20:00 CN 6/12.** Bản báo cáo này coi như **bản nộp được** (đủ ảnh, log, link PR, biên dịch được): nếu trường cho nộp sớm, Minh ghép và nộp luôn, không còn vòng sửa.
 > **Không gia hạn.** Trễ bất kỳ hạn nào ở trên thì việc chuyển cho Khoa và Minh, giảm % đóng góp người bị chuyển.
 > Lab mở cả tuần T2 30/11 - CN 6/12, ai cần thì lên (đo đạc, test board, quay video).
 > Issue có ghi "Cần lên lab: có" chỉ merge khi có minh chứng board thật.
@@ -102,7 +102,7 @@ Cần lên lab: **có**. Không có code mới, dùng log thống kê sẵn có 
 ### #84 Báo cáo: khung + chương 1, 2 (phần chung)
 Cần lên lab: **không**. File `Report/chapters/01-gioi-thieu.tex`, `02-phan-tich.tex` (mục kiến trúc tổng thể, phân rã chức năng, ánh xạ tính năng - yếu tố, danh sách thiết bị). Tạo sẵn các file trống ở mục 7 và dòng `\input` trong chương 2-4 trước **T2 30/11** để mọi người viết vào.
 
-Phần firmware của Minh (chương 3: Node A, Node B, ESP-NOW, OTA phía thiết bị, TinyML trên chip) viết ở W5.
+Kéo từ W5 lên W4 (Minh, hạn 20:00 CN 6/12): chương 3 phần firmware (Node A, Node B, ESP-NOW, OTA phía thiết bị, TinyML trên chip), chương 5, chương 6 (gộp từ `docs/huong_dan/`), bìa, phân công, bảng tự đánh giá.
 
 ---
 
@@ -204,9 +204,9 @@ Tạo milestone **W4**, hạn CN 6/12. **Tạo theo đúng thứ tự bảng** �
 
 | Việc | Người |
 |---|---|
-| Chương 3 phần firmware (Node A, Node B, ESP-NOW, OTA thiết bị, TinyML), chương 5, ghép + sửa toàn bộ báo cáo, bảng tự đánh giá, phân công | Minh |
-| Dựng video 5-10 phút | Khoa |
-| Sửa phần báo cáo của mình theo góp ý Minh | Tuấn, Phú, Khoa |
-| README, chương 6 (gộp từ `docs/huong_dan/`), kiểm repo, nộp LMS | Minh |
+| Ghép báo cáo, sửa cho thống nhất, có bản nộp được khoảng T4 9/12 | Minh |
+| Dựng video 5-10 phút | Khoa (Minh phụ) |
+| Sửa phần báo cáo của mình theo góp ý Minh (**chỉ làm nếu còn thời gian**; bị hối nộp thì bỏ) | Tuấn, Phú, Khoa |
+| README, kiểm repo, nộp LMS | Minh |
 
 Hạn nộp: 13/12 (ThongBao_BaiTapLon_IoT.docx, "Tuần 16"; giờ chính xác xem LMS).
