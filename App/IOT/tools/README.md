@@ -45,7 +45,7 @@ Tài khoản đăng nhập CoreIOT bằng GitHub/Google không có mật khẩu,
   ```bash
   python App/IOT/tools/measure.py latency_cmd --n 5
   ```
-  Kết quả lưu tại: `Report/data/latency_cmd.csv`.
+  Kết quả lưu tại: `Report/data/latency_cmd.csv`. Lệnh lỗi hoặc Node B không trả `ok: true` thì ghi `status=error`, không tính độ trễ.
 - **Chế độ thử nghiệm (`--fake`):** Gửi RPC và nhận phản hồi trực tiếp trên broker local qua `fake_node_b.py`. Kết quả lưu tại `Report/data/latency_cmd_fake.csv`:
   ```bash
   python App/IOT/tools/measure.py latency_cmd --fake --n 5
@@ -56,7 +56,7 @@ Tài khoản đăng nhập CoreIOT bằng GitHub/Google không có mật khẩu,
   ```bash
   python App/IOT/tools/measure.py recovery --n 3
   ```
-  Kết quả lưu tại: `Report/data/recovery.csv`.
+  Kết quả lưu tại: `Report/data/recovery.csv`. Chỉ tính bản tin Node B tạo sau lúc bấm Enter lần hai, nên đồng bộ giờ Windows trước khi đo. Quá 180 s thì ghi `status=timeout`.
 - **Chế độ thử nghiệm (`--fake`):** Chờ bản tin telemetry kế tiếp trên broker local. Kết quả lưu tại `Report/data/recovery_fake.csv`:
   ```bash
   python App/IOT/tools/measure.py recovery --fake --n 3

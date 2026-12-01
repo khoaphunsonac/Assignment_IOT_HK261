@@ -42,7 +42,7 @@ Bố trí giống phép đo độ trễ lệnh (Mục \ref{sec:do-latency-cmd}):
 \item \textbf{Tắt bridge}: dừng \texttt{bridge.py} (Ctrl+C) rồi chạy lại. Node B vẫn gửi lên broker local nhưng CoreIOT không nhận được gì. Khi bridge chạy lại, nó phải tự kết nối CoreIOT và chuyển tiếp telemetry. Lệnh như trên với \path{--output Report/data/recovery_bridge.csv}.
 \end{itemize}
 
-Mỗi lần, script dừng chờ người đo nhấn Enter hai lần: lần đầu sau khi đã gây sự cố, lần hai ngay khi bật lại hotspot hoặc bridge. Từ lần nhấn thứ hai, script đọc thời điểm \texttt{ts} của telemetry mới nhất của \texttt{room1-node-b} qua REST API telemetry của CoreIOT, lặp lại mỗi 200 ms. Thấy \texttt{ts} lớn hơn giá trị trước đó thì dừng bấm giờ, kết quả ghi vào cột \texttt{recovery\_time\_s}. Quá 60 giây không thấy thì lần đó tính là không phục hồi.
+Mỗi lần, script dừng chờ người đo nhấn Enter hai lần: lần đầu sau khi đã gây sự cố, lần hai ngay khi bật lại hotspot hoặc bridge. Từ lần nhấn thứ hai, script đọc thời điểm \texttt{ts} của telemetry mới nhất của \texttt{room1-node-b} qua REST API telemetry của CoreIOT, lặp lại mỗi 200 ms. Thấy \texttt{ts} lớn hơn thời điểm bắt đầu bấm giờ (bản tin được tạo sau khi bật lại, không phải bản tin cũ hay bản tin gửi bù) thì dừng, kết quả ghi vào cột \texttt{recovery\_time\_s}. Vì so giờ của Node B với giờ laptop nên cả hai phải đồng bộ giờ Internet. Quá 180 giây không thấy thì lần đó ghi \texttt{timeout}, không tính vào trung bình nhưng vẫn thể hiện ở cột Số lần (ví dụ 4/5).
 
 Vì Node B gửi telemetry 5 giây một lần, kết quả có thể lệch tối đa khoảng 5 giây tuỳ lúc bật lại rơi vào đầu hay cuối chu kỳ gửi.
 
