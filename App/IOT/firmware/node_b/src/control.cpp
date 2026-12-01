@@ -29,6 +29,9 @@ static const uint8_t FAN_DUTY[3] = {0, 150, 255};  // lab 10/11: 3 mức đều 
 #define RGB_COUNT 4
 #define RGB_BRIGHTNESS 80  // 0..255, lab 10/11 dùng 80 (đủ sáng, không chói)
 
+// LED trên board (README pinout) sáng theo light_on, để thấy được đèn khi không có module RGB.
+#define BOARD_LED_PIN 48
+
 static SemaphoreHandle_t s_mutex;
 static CtrlLogic s_ctrl;
 static NodeAData s_node_a;           // số liệu Node A mới nhất
@@ -60,6 +63,7 @@ static void apply_outputs_locked() {
     uint32_t c = s_ctrl.light ? s_rgb.Color(255, 255, 255) : 0;
     s_rgb.fill(c);
     s_rgb.show();
+    digitalWrite(BOARD_LED_PIN, s_ctrl.light ? HIGH : LOW);
     s_out_light = (int8_t)s_ctrl.light;
   }
 }
@@ -82,6 +86,7 @@ void control_init() {
 
   ledcSetup(FAN_LEDC_CH, FAN_PWM_FREQ, FAN_PWM_RES);
   ledcAttachPin(FAN_PIN, FAN_LEDC_CH);
+  pinMode(BOARD_LED_PIN, OUTPUT);
   s_rgb.begin();
   s_rgb.setBrightness(RGB_BRIGHTNESS);
 
