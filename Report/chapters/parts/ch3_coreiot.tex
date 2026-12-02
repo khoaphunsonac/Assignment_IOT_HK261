@@ -149,10 +149,10 @@ Kết quả test ngày 2/12/2026 với board thật, giờ tạo và xoá lấy 
 \hline Alarm & Cách gây ra & Tạo & Xoá \\ \hline
 \texttt{Room Empty} & Úp hộp che PIR (\texttt{empty\_timeout\_s} tạm đặt 30 s), Node B tự tắt đèn; nhấc hộp ra thì có người lại & 12:58:29 & 13:01:03 \\ \hline
 \texttt{Device Offline} & Tắt \texttt{bridge.py} lúc 13:19:40, chạy lại lúc 13:21:19 & 13:21:06 & 13:21:22 \\ \hline
-\texttt{High Temperature} & \todo{chưa test: cần làm nóng DHT20 tới 35 độ C} & \todo{...} & \todo{...} \\ \hline
+\texttt{High Temperature} & Làm nóng DHT20, nhiệt độ lên tới 38.5 độ C rồi ngưng cho nguội & 13:30:41 (37.7 độ C) & 13:31:39 \\ \hline
 \end{tabularx}
 \end{table}
-Cả hai alarm đã test đều có notification ở chuông lúc tạo. \texttt{Device Offline} xuất hiện sau khoảng 86 giây kể từ lúc tắt bridge (ngưỡng \texttt{inactivityTimeout} 60 giây) và tự xoá 3 giây sau khi bridge nối lại.
+Cả ba alarm đều có notification ở chuông lúc tạo (\texttt{High Temperature} lúc 13:30:42). Trong lúc làm nóng, RuleChain cũng đưa quạt lên mức 1 rồi mức 2 (\texttt{autoFan 1} lúc 13:30:37 ở 33.7 độ C, \texttt{autoFan 2} lúc 13:30:39 ở 36 độ C), và TinyML trên Node A báo alarm \texttt{Anomaly} (score 1) lúc 13:30:35. \texttt{Device Offline} xuất hiện sau khoảng 86 giây kể từ lúc tắt bridge (ngưỡng \texttt{inactivityTimeout} 60 giây) và tự xoá 3 giây sau khi bridge nối lại.
 
 Lúc test thấy \texttt{Room Empty} có lúc bị tạo 2 alarm cùng lúc và chuông hiện thêm thông báo mặc định của CoreIOT (\texttt{New alarm}, \texttt{Alarm ... cleared}) bên cạnh thông báo của nhóm. \todo{Kiểm Root Rule Chain có nối vào Room1 Alarms 2 lần không, sửa rồi ghi lại}
 % Ket qua cu voi fake_node_b (khong dung lam minh chung): 18/11 High Temperature tao/xoa dung, Device Offline
