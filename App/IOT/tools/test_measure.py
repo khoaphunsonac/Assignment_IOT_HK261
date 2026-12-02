@@ -165,6 +165,35 @@ class TestMeasureTool(unittest.TestCase):
             measure.run_recovery(1, out)
         return self._read(out)
 
+    def test_recovery_closes_connection_after_second_enter(self):
+        """Sau Enter lần 2 phải đóng kết nối HTTPS cũ (socket có thể đã chết khi mất mạng),
+        trước lần hỏi telemetry đầu tiên, để không cộng thời gian chờ timeout vào số đo."""
+        import time
+        from unittest import mock
+        import measure
+        events = []
+        fake_api = mock.Mock()
+        fake_api.close.side_effect = lambda: events.append("close")
+
+        def fake_input(prompt=""):
+            events.append("enter")
+            return ""
+
+        def fake_poll(*_):
+            events.append("poll")
+            return int(time.time() * 1000) + 1
+
+        out = Path(self.temp_dir.name) / "recovery.csv"
+        with mock.patch.object(measure, "API", fake_api), \
+             mock.patch.object(measure.mqtt, "Client"), \
+             mock.patch.object(measure, "COREIOT_NODE_B_ID", "node-b"), \
+             mock.patch.object(measure, "resolve_jwt", return_value="jwt"), \
+             mock.patch.object(measure, "poll_coreiot_telemetry_ts", side_effect=fake_poll), \
+             mock.patch("builtins.input", side_effect=fake_input), \
+             mock.patch.object(measure.time, "sleep"):
+            measure.run_recovery(1, out)
+        self.assertEqual(events[:4], ["enter", "enter", "close", "poll"])
+
     def test_recovery_ignores_old_telemetry(self):
         """Vừa bật lại, chưa có mạng (poll None): gặp bản tin cũ không được tính là phục hồi."""
         import time

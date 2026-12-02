@@ -560,6 +560,9 @@ def run_recovery(n: int = 3, output_file: Optional[Path] = None, fake_mode: bool
             input(f"\n[Lần {i}/{n}] Hãy ngắt mạng / ngắt hotspot / ngắt bridge, sau đó nhấn Enter...")
             time.sleep(2)
             input(f"[Lần {i}/{n}] Hãy bật lại mạng / hotspot / bridge, sau đó nhấn Enter để bắt đầu bấm giờ...")
+            # Kết nối HTTPS giữ từ trước sự cố có thể đã chết (Wi-Fi rớt, đổi IP): đóng để lần hỏi
+            # đầu mở kết nối mới, không chờ hết timeout trên socket cũ. Đo bridge cũng đóng cho đồng nhất.
+            API.close()
 
             start_t = time.time()
             logger.info("Đang đếm thời gian tới khi có telemetry mới phục hồi...")
