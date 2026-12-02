@@ -115,8 +115,8 @@ Kết quả test ngày 2/12/2026 với Node A, Node B thật, \texttt{bridge.py}
 Mỗi lần đổi, RuleChain thường gửi cùng một lệnh hai lần cách nhau khoảng 2 giây, vì hai bản tin Node A tới trước khi Node B kịp báo trạng thái mới. Hai lệnh cùng giá trị nên không ảnh hưởng.
 
 \begin{figure}[H]\centering
-\chenhinh{Tab Events của node RPC call request hoặc log Serial Node B nhận autoFan khi chạy board thật}
-\caption{RuleChain gửi lệnh autoFan tới Node B}
+\includegraphics[width=\linewidth]{coreiot/t12_serial_autofan.png}
+\caption{Serial Node B nhận lệnh \texttt{autoFan} từ RuleChain qua Gateway và bật quạt mức 1 khi nhiệt độ đạt 31 độ C (board thật, 2/12)}
 \end{figure}
 % Ket qua cu 18/11 chay voi fake_node_b (khong dung lam minh chung): 34 do C -> autoFan 2;
 % manual thi khong gui; doi fan_on_1 31 -> 30 thi 30.5 do C ra autoFan 1; presence=false thi khong gui.
