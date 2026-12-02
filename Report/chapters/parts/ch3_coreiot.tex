@@ -24,8 +24,8 @@ Kết quả test trên board ngày 23/11 (Node B nối hotspot, Mosquitto và \t
 \end{itemize}
 
 \begin{figure}[H]\centering
-\chenhinh{Ảnh chụp màn hình trang webserver Node B trên điện thoại (chụp ở lab, board thật)}
-\caption{Trang điều khiển webserver Node B trên điện thoại}
+\includegraphics[width=0.38\linewidth]{coreiot/web_dien_thoai.png}
+\caption{Trang điều khiển webserver Node B trên điện thoại sau khi bấm Quạt 0 (board thật, 2/12): Node B chuyển \texttt{manual}}
 \end{figure}
 
 \subsubsection{Màn hình LCD}
@@ -58,8 +58,8 @@ AI & Nhật ký sự kiện AI & \texttt{event\_type}, \texttt{event\_level}, \t
 \end{table}
 
 \begin{figure}[H]\centering
-\chenhinh{Dashboard Room 1 khi chạy board thật ở lab: ô số liệu và biểu đồ}
-\caption{Dashboard Room 1: ô số liệu và biểu đồ}
+\includegraphics[width=\linewidth]{coreiot/dashboard_board_that.png}
+\caption{Dashboard Room 1 khi chạy board thật (2/12): ô số liệu, biểu đồ nhiệt độ, độ ẩm và ô OTA sau khi cập nhật lên 1.0.1}
 \end{figure}
 % Anh cu figures/coreiot/dashboard_tong_quan.jpg chup voi fake_node_b (30/11), KHONG dung lam minh chung.
 
@@ -139,8 +139,8 @@ Notification dùng tính năng Notification center của CoreIOT: rule \texttt{R
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.55\linewidth]{coreiot/notification_room_empty_cleared.png}
-\caption{Chuông CoreIOT báo alarm Room Empty đã xoá khi có người vào lại (board thật, 2/12)}
+\includegraphics[width=0.55\linewidth]{coreiot/notification_high_temp.png}
+\caption{Chuông CoreIOT báo alarm High Temperature khi làm nóng DHT20 tới 37.7 độ C (board thật, 2/12)}
 \end{figure}
 
 Kết quả test ngày 2/12/2026 với board thật, giờ tạo và xoá lấy từ API alarm của CoreIOT:
@@ -154,7 +154,7 @@ Kết quả test ngày 2/12/2026 với board thật, giờ tạo và xoá lấy 
 \end{table}
 Cả ba alarm đều có notification ở chuông lúc tạo (\texttt{High Temperature} lúc 13:30:42). Trong lúc làm nóng, RuleChain cũng đưa quạt lên mức 1 rồi mức 2 (\texttt{autoFan 1} lúc 13:30:37 ở 33.7 độ C, \texttt{autoFan 2} lúc 13:30:39 ở 36 độ C), và TinyML trên Node A báo alarm \texttt{Anomaly} (score 1) lúc 13:30:35. \texttt{Device Offline} xuất hiện sau khoảng 86 giây kể từ lúc tắt bridge (ngưỡng \texttt{inactivityTimeout} 60 giây) và tự xoá 3 giây sau khi bridge nối lại.
 
-Lúc test thấy \texttt{Room Empty} có lúc bị tạo 2 alarm cùng lúc và chuông hiện thêm thông báo mặc định của CoreIOT (\texttt{New alarm}, \texttt{Alarm ... cleared}) bên cạnh thông báo của nhóm. \todo{Kiểm Root Rule Chain có nối vào Room1 Alarms 2 lần không, sửa rồi ghi lại}
+Lúc test thấy \texttt{Room Empty} có lúc bị tạo 2 alarm cùng lúc và chuông hiện thêm thông báo mặc định của CoreIOT (\texttt{New alarm}, \texttt{Alarm ... cleared}) bên cạnh thông báo của nhóm. Đã kiểm Root Rule Chain chỉ nối vào \texttt{Room1 Alarms} một lần, nên nguyên nhân alarm trùng chưa xác định; nhóm nghi hai bản tin Node A sát nhau được xử lý song song trước khi alarm đầu kịp lưu.
 % Ket qua cu voi fake_node_b (khong dung lam minh chung): 18/11 High Temperature tao/xoa dung, Device Offline
 % ca 3 thiet bi khi tat bridge > 1 phut; 30/11 Room Empty alarm 10:53:31, notification 10:55:51.
 
