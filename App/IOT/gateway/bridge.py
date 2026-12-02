@@ -167,6 +167,8 @@ class GatewayBridge:
         client.on_connect = self._on_cloud_connect
         client.on_disconnect = self._on_cloud_disconnect
         client.on_message = self._on_cloud_message
+        # Mặc định paho chờ tăng dần tới 120 s: mất mạng càng lâu càng chậm nối lại (#83)
+        client.reconnect_delay_set(min_delay=1, max_delay=5)
         return client
 
     # -------------------------------------------------------------

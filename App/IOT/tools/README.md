@@ -29,6 +29,8 @@ Tài khoản đăng nhập CoreIOT bằng GitHub/Google không có mật khẩu,
 
 ## 2. Các lệnh đo con
 
+Mọi lần hỏi telemetry và gửi RPC đi chung một kết nối HTTPS giữ mở (giống dashboard trên trình duyệt). Trước mỗi lệnh `latency_cmd`, nếu kết nối đang đóng thì có 1 request làm nóng, không tính giờ. Số đo trước 2/12 mở kết nối mới cho mỗi request nên không so trực tiếp được.
+
 ### 2.1. Đo độ trễ dữ liệu lên Cloud (`latency_up`)
 - **Chế độ thật (Cloud):** Đăng nhập CoreIOT lấy JWT token, poll telemetry mới nhất của `room1-node-b` qua REST API (chu kỳ 200ms). Độ trễ = thời điểm nhận bản tin - `ts` trong bản tin.
   ```bash

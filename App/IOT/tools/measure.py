@@ -12,6 +12,7 @@ Tác giả: Tuấn (TV2 - Gateway)
 import argparse
 import base64
 import csv
+import http.client
 import json
 import logging
 import os
@@ -22,7 +23,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import urllib.request
-import urllib.error
 
 import paho.mqtt.client as mqtt
 
@@ -165,32 +165,74 @@ def resolve_jwt(fake_mode: bool) -> Optional[str]:
     return None
 
 
+class CoreIotApi:
+    """Giữ một kết nối HTTPS mở cho cả lần đo, giống dashboard trên trình duyệt.
+
+    Lỗi kết nối thì đóng và báo lỗi, request sau tự mở lại. Không tự gửi lại request lỗi:
+    với RPC, gửi lại là quạt nhận lệnh hai lần.
+    """
+
+    def __init__(self):
+        self.conn: Optional[http.client.HTTPSConnection] = None
+
+    def close(self):
+        if self.conn is not None:
+            self.conn.close()
+            self.conn = None
+
+    def request(self, host: str, method: str, path: str, token: str,
+                body: Optional[bytes] = None, timeout: float = 3.0) -> Tuple[int, bytes]:
+        headers = {"X-Authorization": f"Bearer {token}", "Accept": "application/json"}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        try:
+            if self.conn is None:
+                self.conn = http.client.HTTPSConnection(host, timeout=timeout)
+            self.conn.timeout = timeout
+            if self.conn.sock is not None:
+                self.conn.sock.settimeout(timeout)
+            self.conn.request(method, path, body=body, headers=headers)
+            resp = self.conn.getresponse()
+            data = resp.read()
+            if resp.will_close:
+                self.close()
+            return resp.status, data
+        except Exception:
+            self.close()
+            raise
+
+
+API = CoreIotApi()
+
+
+def warm_up(host: str, token: str, device_id: str):
+    """Mở sẵn kết nối (nếu đang đóng) để lần đo không bị cộng thời gian bắt tay TLS."""
+    if API.conn is None:
+        poll_coreiot_telemetry_ts(host, token, device_id)
+
+
+def _stop_if_unauthorized(status: int):
+    if status == 401:
+        raise SystemExit("JWT CoreIOT hết hạn hoặc sai (401): lấy JWT mới rồi đo lại từ đầu.")
+
+
 def poll_coreiot_telemetry_ts(host: str, token: str, device_id: str) -> Optional[int]:
     """Đọc timestamp telemetry mới nhất của thiết bị qua REST API CoreIOT."""
-    url = f"https://{host}/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries?keys=fan_level"
-    req = urllib.request.Request(
-        url,
-        headers={"X-Authorization": f"Bearer {token}", "Accept": "application/json"},
-        method="GET",
-    )
+    path = f"/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries?keys=fan_level"
     try:
-        with urllib.request.urlopen(req, timeout=3) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            latest_ts = 0
-            for key_entries in data.values():
-                if isinstance(key_entries, list) and key_entries:
-                    # Key không có dữ liệu: CoreIOT vẫn trả value null với ts = giờ server
-                    if key_entries[0].get("value") is None:
-                        continue
-                    ts = key_entries[0].get("ts", 0)
-                    if ts > latest_ts:
-                        latest_ts = ts
-            return latest_ts if latest_ts > 0 else None
-    except urllib.error.HTTPError as e:
-        if e.code == 401:
-            raise SystemExit("JWT CoreIOT hết hạn hoặc sai (401): lấy JWT mới rồi đo lại từ đầu.")
-        logger.debug("Lỗi khi poll telemetry từ CoreIOT: %s", e)
-        return None
+        status, body = API.request(host, "GET", path, token)
+        _stop_if_unauthorized(status)
+        if status != 200:
+            logger.debug("Poll telemetry CoreIOT trả HTTP %s", status)
+            return None
+        latest_ts = 0
+        for key_entries in json.loads(body.decode("utf-8")).values():
+            if isinstance(key_entries, list) and key_entries:
+                # Key không có dữ liệu: CoreIOT vẫn trả value null với ts = giờ server
+                if key_entries[0].get("value") is None:
+                    continue
+                latest_ts = max(latest_ts, key_entries[0].get("ts", 0))
+        return latest_ts if latest_ts > 0 else None
     except Exception as e:
         logger.debug("Lỗi khi poll telemetry từ CoreIOT: %s", e)
         return None
@@ -203,25 +245,17 @@ def send_coreiot_rpc_twoway(
     Gửi lệnh RPC 2 chiều qua REST API CoreIOT (POST /api/plugins/rpc/twoway/{device_id})
     Trả về: (thời gian phản hồi ms, kết quả phản hồi).
     """
-    url = f"https://{host}/api/plugins/rpc/twoway/{device_id}"
+    path = f"/api/plugins/rpc/twoway/{device_id}"
     req_data = json.dumps({"method": method, "params": params, "timeout": timeout_ms}).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=req_data,
-        headers={
-            "X-Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
-        method="POST",
-    )
     t_start = time.time()
     try:
-        with urllib.request.urlopen(req, timeout=(timeout_ms / 1000.0) + 2.0) as resp:
-            t_end = time.time()
-            total_lat = (t_end - t_start) * 1000.0
-            resp_body = json.loads(resp.read().decode("utf-8"))
-            return total_lat, resp_body
+        status, body = API.request(host, "POST", path, token, req_data, (timeout_ms / 1000.0) + 2.0)
+        total_lat = (time.time() - t_start) * 1000.0
+        _stop_if_unauthorized(status)
+        if status != 200:
+            logger.warning("RPC CoreIOT REST trả HTTP %s", status)
+            return total_lat, None
+        return total_lat, json.loads(body.decode("utf-8"))
     except Exception as e:
         total_lat = (time.time() - t_start) * 1000.0
         logger.warning("Lỗi RPC CoreIOT REST: %s", e)
@@ -414,6 +448,7 @@ def run_latency_cmd(n: int = 5, output_file: Optional[Path] = None, fake_mode: b
             if jwt_token and COREIOT_NODE_B_ID and not fake_mode:
                 # Gửi RPC qua REST API CoreIOT (TASKS #67)
                 logger.info("Lần %d: Phát RPC setFan=%d qua CoreIOT REST API...", i, target_fan)
+                warm_up(COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID)
                 t_rest_send = time.time()
                 total_lat, resp = send_coreiot_rpc_twoway(
                     COREIOT_HOST, jwt_token, COREIOT_NODE_B_ID, "setFan", target_fan
@@ -525,6 +560,9 @@ def run_recovery(n: int = 3, output_file: Optional[Path] = None, fake_mode: bool
             input(f"\n[Lần {i}/{n}] Hãy ngắt mạng / ngắt hotspot / ngắt bridge, sau đó nhấn Enter...")
             time.sleep(2)
             input(f"[Lần {i}/{n}] Hãy bật lại mạng / hotspot / bridge, sau đó nhấn Enter để bắt đầu bấm giờ...")
+            # Kết nối HTTPS giữ từ trước sự cố có thể đã chết (Wi-Fi rớt, đổi IP): đóng để lần hỏi
+            # đầu mở kết nối mới, không chờ hết timeout trên socket cũ. Đo bridge cũng đóng cho đồng nhất.
+            API.close()
 
             start_t = time.time()
             logger.info("Đang đếm thời gian tới khi có telemetry mới phục hồi...")

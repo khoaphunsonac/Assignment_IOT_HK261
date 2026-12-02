@@ -165,6 +165,35 @@ class TestMeasureTool(unittest.TestCase):
             measure.run_recovery(1, out)
         return self._read(out)
 
+    def test_recovery_closes_connection_after_second_enter(self):
+        """Sau Enter lần 2 phải đóng kết nối HTTPS cũ (socket có thể đã chết khi mất mạng),
+        trước lần hỏi telemetry đầu tiên, để không cộng thời gian chờ timeout vào số đo."""
+        import time
+        from unittest import mock
+        import measure
+        events = []
+        fake_api = mock.Mock()
+        fake_api.close.side_effect = lambda: events.append("close")
+
+        def fake_input(prompt=""):
+            events.append("enter")
+            return ""
+
+        def fake_poll(*_):
+            events.append("poll")
+            return int(time.time() * 1000) + 1
+
+        out = Path(self.temp_dir.name) / "recovery.csv"
+        with mock.patch.object(measure, "API", fake_api), \
+             mock.patch.object(measure.mqtt, "Client"), \
+             mock.patch.object(measure, "COREIOT_NODE_B_ID", "node-b"), \
+             mock.patch.object(measure, "resolve_jwt", return_value="jwt"), \
+             mock.patch.object(measure, "poll_coreiot_telemetry_ts", side_effect=fake_poll), \
+             mock.patch("builtins.input", side_effect=fake_input), \
+             mock.patch.object(measure.time, "sleep"):
+            measure.run_recovery(1, out)
+        self.assertEqual(events[:4], ["enter", "enter", "close", "poll"])
+
     def test_recovery_ignores_old_telemetry(self):
         """Vừa bật lại, chưa có mạng (poll None): gặp bản tin cũ không được tính là phục hồi."""
         import time
@@ -189,6 +218,7 @@ class TestMeasureTool(unittest.TestCase):
         with mock.patch.object(measure.mqtt, "Client"), \
              mock.patch.object(measure, "COREIOT_NODE_B_ID", "node-b"), \
              mock.patch.object(measure, "resolve_jwt", return_value="jwt"), \
+             mock.patch.object(measure, "warm_up"), \
              mock.patch.object(measure, "send_coreiot_rpc_twoway", side_effect=replies), \
              mock.patch.object(measure.time, "sleep"):
             measure.run_latency_cmd(3, out)
@@ -197,14 +227,12 @@ class TestMeasureTool(unittest.TestCase):
         self.assertEqual([r["total_latency_ms"] for r in rows], ["120.0", "", ""])
 
     def _poll(self, body):
-        import io
         import json
         from unittest import mock
         import measure
-        with mock.patch.object(measure.urllib.request, "urlopen",
-                               return_value=io.BytesIO(json.dumps(body).encode())) as op:
+        with mock.patch.object(measure.API, "request", return_value=(200, json.dumps(body).encode())) as rq:
             ts = measure.poll_coreiot_telemetry_ts("h", "jwt", "node-b")
-        return ts, op.call_args[0][0].full_url
+        return ts, rq.call_args[0][2]
 
     def test_poll_ignores_null_value(self):
         """Key không có dữ liệu: CoreIOT trả value null kèm ts = giờ server, không phải bản tin mới."""
@@ -219,13 +247,86 @@ class TestMeasureTool(unittest.TestCase):
 
     def test_poll_expired_jwt_stops(self):
         """JWT hết hạn (401) phải dừng hẳn, không được thành timeout giả."""
-        import urllib.error
         from unittest import mock
         import measure
-        err = urllib.error.HTTPError("u", 401, "Unauthorized", {}, None)
-        with mock.patch.object(measure.urllib.request, "urlopen", side_effect=err):
+        with mock.patch.object(measure.API, "request", return_value=(401, b"{}")):
             with self.assertRaises(SystemExit):
                 measure.poll_coreiot_telemetry_ts("h", "jwt", "node-b")
+            with self.assertRaises(SystemExit):
+                measure.send_coreiot_rpc_twoway("h", "jwt", "node-b", "setFan", 1)
+
+    def _fake_https(self, fail_on=()):
+        """HTTPSConnection giả: đếm số lần mở kết nối, request thứ k trong fail_on thì lỗi."""
+        from unittest import mock
+        import measure
+        log = {"open": 0, "req": []}
+
+        class Conn:
+            def __init__(self, host, timeout=None):
+                log["open"] += 1
+                self.sock = mock.Mock()
+
+            def request(self, method, path, body=None, headers=None):
+                log["req"].append((method, path))
+                if len(log["req"]) in fail_on:
+                    raise ConnectionResetError("dut")
+
+            def getresponse(self):
+                return mock.Mock(status=200, read=lambda: b'{"ok": true}', will_close=False)
+
+            def close(self):
+                self.sock = None
+
+        return log, mock.patch.object(measure.http.client, "HTTPSConnection", Conn)
+
+    def test_api_keeps_one_connection(self):
+        """Nhiều request (GET và POST) chỉ mở một kết nối."""
+        import measure
+        log, patch = self._fake_https()
+        with patch:
+            api = measure.CoreIotApi()
+            for _ in range(3):
+                api.request("h", "GET", "/a", "jwt")
+            api.request("h", "POST", "/b", "jwt", b"{}")
+        self.assertEqual(log["open"], 1)
+        self.assertEqual(len(log["req"]), 4)
+
+    def test_api_reopens_after_error(self):
+        """Lỗi kết nối: lần đó báo lỗi, lần sau mở kết nối mới."""
+        import measure
+        log, patch = self._fake_https(fail_on=(2,))
+        with patch:
+            api = measure.CoreIotApi()
+            api.request("h", "GET", "/a", "jwt")
+            with self.assertRaises(OSError):
+                api.request("h", "GET", "/a", "jwt")
+            self.assertEqual(api.request("h", "GET", "/a", "jwt")[0], 200)
+        self.assertEqual(log["open"], 2)
+
+    def test_rpc_not_resent_on_error(self):
+        """RPC lỗi không được tự gửi lại: quạt sẽ nhận lệnh hai lần."""
+        from unittest import mock
+        import measure
+        log, patch = self._fake_https(fail_on=(1,))
+        with patch, mock.patch.object(measure, "API", measure.CoreIotApi()):
+            _, resp = measure.send_coreiot_rpc_twoway("h", "jwt", "node-b", "setFan", 1)
+        self.assertIsNone(resp)
+        self.assertEqual(len(log["req"]), 1)
+
+    def test_latency_cmd_warms_up_before_timing(self):
+        """Có 1 request làm nóng trước lệnh đầu tiên."""
+        from unittest import mock
+        import measure
+        log, patch = self._fake_https()
+        out = Path(self.temp_dir.name) / "cmd.csv"
+        with patch, mock.patch.object(measure, "API", measure.CoreIotApi()), \
+             mock.patch.object(measure.mqtt, "Client"), \
+             mock.patch.object(measure, "COREIOT_NODE_B_ID", "node-b"), \
+             mock.patch.object(measure, "resolve_jwt", return_value="jwt"), \
+             mock.patch.object(measure.time, "sleep"):
+            measure.run_latency_cmd(2, out)
+        self.assertEqual([m for m, _ in log["req"]], ["GET", "POST", "POST"])
+        self.assertEqual(log["open"], 1)
 
     def test_summary_shows_failed_runs(self):
         """Bảng tổng hợp ghi 1/2 khi có lần đo không đạt, không lặng lẽ bỏ."""
