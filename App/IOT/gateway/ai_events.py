@@ -39,7 +39,7 @@ class RuleEngine:
     def __init__(
         self,
         waste_timeout_s: float = 120.0,
-        stuck_count: int = 30,
+        stuck_count: int = 60,
         offline_timeout_s: float = 30.0,
         start_s: Optional[float] = None,
     ):
@@ -51,10 +51,9 @@ class RuleEngine:
         self._waste_start_s: Optional[float] = None
         self._waste_reported: bool = False
 
-        # 2. sensor_stuck (theo từng cảm biến)
+        # 2. sensor_stuck: DHT20 (temperature + humidity gộp chung), light riêng
         self._stuck_state: Dict[str, Dict[str, Any]] = {
-            "temperature": {"val": None, "count": 0, "reported": False},
-            "humidity": {"val": None, "count": 0, "reported": False},
+            "dht20": {"val": None, "count": 0, "reported": False},
             "light": {"val": None, "count": 0, "reported": False},
         }
         self._last_seq: Optional[int] = None
@@ -132,15 +131,21 @@ class RuleEngine:
             self._last_seq = seq
 
         if not is_dup_seq:
-            for key in ("temperature", "humidity", "light"):
-                val = sample.get(key)
-                if val is None or isinstance(val, bool):
-                    continue
-                st = self._stuck_state[key]
-                if val == st["val"]:
+            # 2a. DHT20: temperature và humidity phải cùng đứng yên K mẫu liên tiếp
+            temp = sample.get("temperature")
+            hum = sample.get("humidity")
+            if (
+                temp is not None
+                and not isinstance(temp, bool)
+                and hum is not None
+                and not isinstance(hum, bool)
+            ):
+                dht_val = (temp, hum)
+                st = self._stuck_state["dht20"]
+                if dht_val == st["val"]:
                     st["count"] += 1
                 else:
-                    st["val"] = val
+                    st["val"] = dht_val
                     st["count"] = 1
                     st["reported"] = False
 
@@ -152,7 +157,32 @@ class RuleEngine:
                             "type": "sensor_stuck",
                             "level": "warning",
                             "msg": (
-                                f"Cảm biến {key} đứng yên ở giá trị {val} "
+                                f"Cảm biến DHT20 (temperature={temp}, humidity={hum}) "
+                                f"cùng đứng yên trong {st['count']} mẫu liên tiếp"
+                            ),
+                        }
+                    )
+
+            # 2b. Light: kiểm tra riêng
+            light = sample.get("light")
+            if light is not None and not isinstance(light, bool):
+                st = self._stuck_state["light"]
+                if light == st["val"]:
+                    st["count"] += 1
+                else:
+                    st["val"] = light
+                    st["count"] = 1
+                    st["reported"] = False
+
+                if st["count"] >= self.stuck_count and not st["reported"]:
+                    st["reported"] = True
+                    events.append(
+                        {
+                            "ts": ts_ms,
+                            "type": "sensor_stuck",
+                            "level": "warning",
+                            "msg": (
+                                f"Cảm biến light đứng yên ở giá trị {light} "
                                 f"trong {st['count']} mẫu liên tiếp"
                             ),
                         }
@@ -248,7 +278,7 @@ def run_service(waste_s: float, stuck_k: int, offline_s: float):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Gateway AI Rule Engine (#62)")
     parser.add_argument("--waste-s", type=float, default=120.0, help="Ngưỡng waste_energy (giây)")
-    parser.add_argument("--stuck-k", type=int, default=30, help="Số mẫu trùng liên tiếp cho sensor_stuck")
+    parser.add_argument("--stuck-k", type=int, default=60, help="Số mẫu trùng liên tiếp cho sensor_stuck")
     parser.add_argument("--offline-s", type=float, default=30.0, help="Ngưỡng mất telemetry (giây)")
     args = parser.parse_args()
     run_service(args.waste_s, args.stuck_k, args.offline_s)

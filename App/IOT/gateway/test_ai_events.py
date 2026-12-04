@@ -67,15 +67,15 @@ class TestRuleEngine(unittest.TestCase):
         # Mẫu trùng seq=2 -> bỏ qua, chưa đủ 3
         self.assertEqual(eng.process_telemetry({**s, "seq": 2}, now_s=5.0), [])
 
-        # Mẫu 3 (seq=3) -> cả 3 cảm biến đều đủ 3 lần trùng
+        # Mẫu 3 (seq=3) -> cả DHT20 (temp+hum) và light đều đủ 3 lần trùng -> 2 sự kiện
         evs = eng.process_telemetry({**s, "seq": 3}, now_s=6.0)
-        self.assertEqual(len(evs), 3)
+        self.assertEqual(len(evs), 2)
         self.assertTrue(all(e["type"] == "sensor_stuck" for e in evs))
 
         # Mẫu 4 vẫn giống -> không báo lặp
         self.assertEqual(eng.process_telemetry({**s, "seq": 4}, now_s=8.0), [])
 
-        # Nhiệt độ đổi -> reset riêng nhiệt độ, kẹt lại 3 lần mới báo lại
+        # Nhiệt độ đổi -> reset riêng DHT20, kẹt lại 3 lần mới báo lại
         self.assertEqual(
             eng.process_telemetry({**s, "temperature": 30.5, "seq": 5}, now_s=10.0), []
         )
@@ -84,7 +84,19 @@ class TestRuleEngine(unittest.TestCase):
         )
         evs2 = eng.process_telemetry({**s, "temperature": 30.5, "seq": 7}, now_s=14.0)
         self.assertEqual(len(evs2), 1)
-        self.assertIn("temperature", evs2[0]["msg"])
+        self.assertIn("DHT20", evs2[0]["msg"])
+
+    def test_sensor_stuck_temp_same_humidity_changes(self):
+        """Nhiệt độ đứng yên nhưng độ ẩm đổi -> không báo sensor_stuck."""
+        eng = RuleEngine(stuck_count=3, start_s=0.0)
+        for i in range(10):
+            s = {
+                "seq": i,
+                "temperature": 29.5,
+                "humidity": 60.0 + i * 0.2,
+                "light": 1000 + i * 5,
+            }
+            self.assertEqual(eng.process_telemetry(s, now_s=float(i * 2)), [])
 
     def test_sensor_stuck_not_triggered_when_changing(self):
         eng = RuleEngine(stuck_count=3, start_s=0.0)
