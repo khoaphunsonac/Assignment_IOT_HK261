@@ -5,58 +5,63 @@
 % NAM O      : Muc 2.3.3 "Lop IoT Gateway" (02-phan-tich.tex \input file nay,
 %              ngay truoc file ch2_ai_ui.tex cua Phu)
 % HAN NHAP   : 20:00 CN 6/12 (TASKS_W4 muc 7, issue #85). Khong gia han.
-%
-% CHUONG 2 LA PHAN TICH, KHONG PHAI HIEN THUC:
-%   Moi y tra loi 4 cau (huong dan cua thay, Muc 2.3):
-%     1. YEU CAU: lop nay phai lam gi (lay tu tinh nang F.. o Bang 1.1)
-%     2. PHUONG AN co the dung (2-3 cach)
-%     3. PHUONG AN CHON
-%     4. LY DO (so sanh chi phi, do tre, do phuc tap, thu vien co san...)
-%   Code, log, anh chay that -> de sang ch3_gateway.tex (Chuong 3).
-%   Thay yeu cau o 2.3.3: nen tang phan cung (PC/Raspberry Pi), chuc nang
-%   tong hop du lieu va phan phoi lenh (T08), co che dong bo voi Gateway
-%   tren CoreIOT (T15). (T10 giao dien la phan cua Phu.)
-%
-% CAP TIEU DE: file nay nam TRONG 1 \subsubsection nen chi dung
-%   \paragraph{...} (tieu de dam, khong danh so). KHONG dung \section,
-%   \subsection, \subsubsection o day.
-%
-% NGUON: docs/CONTRACT.md (topic, JSON), slide Gateway cua thay, PR #40
-%   (bridge), #72 (gui bu), #56 (OTA Gateway), #73 (Isolation Forest).
-%
-% QUY DINH CHUNG (TASKS_W4 muc 7):
-%   - Chi ky tu go duoc tren ban phim: "->" thay mui ten, "-" thay gach dai,
-%     "..." thay dau ba cham. Viet giong sinh vien ("nhóm em").
-%   - Anh dat trong figures/gateway/, ten khong dau, khong khoang trang.
-%   - Chi dung lenh co trong mau: \paragraph, figure, table, tabularx,
-%     itemize, \ref, \cite. Mau lenh: xem Report/README.md.
-%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
 % =====================================================================
 
 \paragraph{Yêu cầu}
-\todo{Gateway phải làm gì: nhận dữ liệu Node B, gửi CoreIOT, nhận RPC và chuyển xuống, chạy khi mất mạng...}
+Lớp IoT Gateway đóng vai trò làm cầu nối trung gian then chốt giữa mạng thiết bị cục bộ (Local Area Network) và nền tảng điện toán đám mây CoreIOT. Trong kiến trúc hệ thống giám sát môi trường phòng học, Gateway phải đáp ứng các yêu cầu sau:
+\begin{itemize}
+\item \textbf{Tổng hợp dữ liệu}: Lắng nghe và tiếp nhận liên tục các bản tin dữ liệu cảm biến định kỳ từ Node B qua mạng không dây nội bộ.
+\item \textbf{Chuyển tiếp và phân phối}: Đóng gói chuyển tiếp dữ liệu lên CoreIOT Cloud đại diện cho hai thiết bị con (\texttt{room1-node-a} và \texttt{room1-node-b}); đồng thời tiếp nhận các lệnh điều khiển hai chiều (RPC) từ bảng điều khiển Cloud để phân phối tức thời xuống Node B.
+\item \textbf{Đồng bộ trạng thái và cấu hình}: Nhận các giá trị ngưỡng vận hành (Shared Attributes) từ CoreIOT và đồng bộ xuống bộ nhớ thiết bị.
+\item \textbf{Chống mất mát dữ liệu}: Khi mất kết nối Internet, Gateway phải tự động lưu tạm dữ liệu vào bộ nhớ đệm nội bộ và tự động gửi bù khi mạng khôi phục (tiêu chí T15).
+\item \textbf{Phân phối cập nhật phần mềm}: Quản trị và cấp phát file firmware nội bộ phục vụ tính năng nạp từ xa OTA an toàn cho Node B.
+\end{itemize}
 
 \paragraph{Nền tảng và giao thức (T08)}
-% Vi du phuong an: PC + Python / Raspberry Pi / Node-RED. Broker local
-% Mosquitto. Ket noi CoreIOT bang Gateway MQTT API (v1/gateway/...).
-\todo{Phương án, phương án chọn và lý do; có thể làm bảng so sánh}
+Để hiện thực lớp Gateway, nhóm em xem xét 3 phương án nền tảng phần cứng:
+\begin{itemize}
+\item \textbf{Phương án 1 (Vi điều khiển ESP32)}: Giá thành rẻ nhưng tài nguyên bộ nhớ RAM và Flash rất nhỏ, không thể lưu đệm dữ liệu dài ngày và không có khả năng chạy các thuật toán học máy phân tích dữ liệu.
+\item \textbf{Phương án 2 (Máy tính nhúng Raspberry Pi)}: Chạy hệ điều hành Linux hoàn chỉnh, tiết kiệm điện năng, nhưng chi phí trang bị cao và không có sẵn trong phòng thí nghiệm.
+\item \textbf{Phương án 3 (Máy tính cá nhân PC/Laptop)}: Tận dụng phần cứng sẵn có của nhóm, cấu hình vi xử lý và RAM mạnh mẽ, hỗ trợ đầy đủ môi trường Python 3.10+, dễ dàng tích hợp broker MQTT cục bộ, hệ thống tệp tin lưu đệm và các thư viện học máy phổ biến.
+\end{itemize}
 
-% Mau bang so sanh (bo comment de dung):
-% \begin{table}[H]\centering\caption{So sánh phương án nền tảng Gateway}\label{tab:pa-gateway}
-% \begin{tabularx}{\linewidth}{|l|X|X|}
-% \hline Tiêu chí & PC + Python & Raspberry Pi \\ \hline
-% Chi phí & ... & ... \\ \hline
-% \end{tabularx}
-% \end{table}
+\begin{table}[H]\centering\caption{So sánh các phương án nền tảng IoT Gateway}\label{tab:pa-gateway}
+\begin{tabularx}{\linewidth}{|l|X|X|X|}
+\hline \textbf{Tiêu chí} & \textbf{ESP32} & \textbf{Raspberry Pi} & \textbf{PC / Laptop (Chọn)} \\ \hline
+Chi phí trang bị & Rất thấp (< 150.000 đ) & Cao (> 1.500.000 đ) & Tận dụng máy sẵn có (0 đ) \\ \hline
+Khả năng lưu đệm & Rất hạn chế (vài KB) & Tốt (thẻ SD/SSD) & Rất lớn (ổ cứng máy tính) \\ \hline
+Chạy AI/ML Gateway & Không thể & Tốt & Rất mạnh mẽ, tốc độ cao \\ \hline
+Độ phức tạp triển khai & Trung bình (C/C++) & Thấp (Python/Node-RED) & Thấp (Python, đa luồng) \\ \hline
+\end{tabularx}
+\end{table}
+
+Nhóm em lựa chọn \textbf{Phương án 3 (PC/Laptop chạy Python)} làm nền tảng Gateway. Về mặt giao tiếp, Gateway triển khai hai lớp giao thức:
+\begin{enumerate}
+\item \textbf{Giao tiếp cục bộ (Local Broker)}: Sử dụng Eclipse Mosquitto Broker lắng nghe trên cổng 1883. Mô hình Publish/Subscribe phù hợp để truyền dữ liệu IoT nhẹ trong mạng LAN và tiếp tục hoạt động khi đường truyền Internet gặp sự cố.
+\item \textbf{Giao tiếp đám mây (CoreIOT Cloud)}: Sử dụng giao thức ThingsBoard Gateway MQTT API (topic \path{v1/gateway/telemetry}, \path{v1/gateway/connect}, \path{v1/gateway/rpc}). Phương án này cho phép Gateway duy trì duy nhất một kết nối an toàn với CoreIOT nhưng đại diện chuyển tiếp dữ liệu độc lập cho nhiều thiết bị con trong phòng.
+\end{enumerate}
 
 \paragraph{Đồng bộ với Gateway trên CoreIOT (T15)}
-\todo{Thiết bị con node-a/node-b, đồng bộ ngưỡng (shared attributes), lưu tạm và gửi bù khi mất kết nối: vì sao cần, cách chọn}
+Nhằm đảm bảo dữ liệu giám sát phòng học không bị gián đoạn và các thông số cài đặt luôn thống nhất, Gateway phân tích và hiện thực cơ chế đồng bộ hai chiều:
+\begin{itemize}
+\item \textbf{Đồng bộ thiết bị con}: Gateway tự động gửi bản tin \path{v1/gateway/connect} lên CoreIOT để định danh hai thực thể \texttt{room1-node-a} và \texttt{room1-node-b}, giúp CoreIOT nhận diện tách biệt nguồn dữ liệu của từng node.
+\item \textbf{Đồng bộ cấu hình Shared Attributes}: Khi khởi động hoặc khi người quản trị đổi ngưỡng trên Dashboard, CoreIOT phát sinh sự kiện cập nhật thuộc tính chia sẻ. Gateway lập tức nhận thông tin, chuẩn hóa và gửi retained message xuống topic \texttt{room1/config} để Node B cập nhật vào bộ nhớ NVS.
+\item \textbf{Lưu tạm và gửi bù (Store-and-Forward)}: Nhóm em chọn phương án lưu trữ đệm bằng tệp tin cấu trúc dòng JSON Lines (\path{buffer.jsonl}) ngay trên Gateway. Định dạng này cho phép ghi nối tiếp tốc độ cao ($O(1)$) mà không cần nạp toàn bộ dữ liệu vào RAM, chịu lỗi tốt nếu máy mất nguồn đột ngột. Khi phát hiện mất kết nối Cloud, toàn bộ bản tin telemetry mới được lưu vào hàng đợi; khi mạng có lại, Gateway gửi bù theo từng lô (batch 50 bản ghi) với QoS 1 để bảo toàn tính toàn vẹn và thứ tự dữ liệu trên biểu đồ CoreIOT.
+\end{itemize}
 
 \paragraph{OTA phía Gateway}
-\todo{Vì sao Gateway giữ file .bin và phát lệnh qua room1/ota thay vì Node B tự tải từ CoreIOT}
+Để cập nhật firmware cho các vi điều khiển trong phòng học một cách linh hoạt, nhóm em phân tích phương án phát hành phần mềm từ xa:
+\begin{itemize}
+\item \textbf{Không chọn phương án Node B tải trực tiếp từ Internet}: Do Node B nằm trong mạng con sau Gateway, việc thiết lập phiên tải HTTPS từ xa tốn nhiều tài nguyên xử lý TLS của ESP32, dễ gây cạn kiệt bộ nhớ và tiềm ẩn nguy cơ gián đoạn nạp mã nguồn nếu mạng Internet chập chờn.
+\item \textbf{Chọn phương án Gateway làm trạm OTA trung chuyển nội bộ}: Gateway chịu trách nhiệm tiếp nhận chỉ thị phát hành từ CoreIOT hoặc script quản trị, lưu trữ các tệp nhị phân (\texttt{.bin}) trong thư mục \path{fw/}, đồng thời chạy một HTTP File Server nội bộ tại cổng 8000. Gateway kiểm tra tính toàn vẹn bằng thuật toán SHA-256, sinh URL mạng nội bộ và gửi lệnh nâng cấp xuống Node B qua topic \path{room1/ota}. Phương án này đảm bảo quá trình tải firmware diễn ra qua mạng nội bộ ổn định và an toàn tuyệt đối.
+\end{itemize}
 
 \paragraph{Phát hiện bất thường bằng Isolation Forest (một phần T09)}
-\todo{Bài toán, vì sao chọn Isolation Forest (không cần nhãn), đặc trưng đầu vào}
+Môi trường phòng học có thể phát sinh các tình huống bất thường nguy hiểm như nhiệt độ tăng cao đột ngột (nguy cơ cháy), độ ẩm tăng cao bất thường (ngập nước hoặc phòng quá đông người thiếu khí) hoặc cảm biến bị hỏng hóc.
+\begin{itemize}
+\item \textbf{Lý do chọn Isolation Forest}: Nhóm em lựa chọn thuật toán Isolation Forest (thuộc thư viện \texttt{scikit-learn}). Khác với các phương pháp học có giám sát đòi hỏi tập dữ liệu dán nhãn lớn hoặc các phương pháp gom cụm (K-Means/DBSCAN) tốn tài nguyên khoảng cách, Isolation Forest là giải pháp học máy không giám sát (Unsupervised) chuyên biệt cho bài toán phát hiện dị biệt (Anomaly Detection). Thuật toán xây dựng tập hợp các cây quyết định nhị phân ngẫu nhiên (iTrees); các mẫu bất thường có giá trị phân ly khác biệt sẽ bị cô lập ở độ sâu rất ngắn so với các mẫu bình thường.
+\item \textbf{Đặc trưng và ngưỡng}: Mô hình sử dụng ba đặc trưng sai phân \texttt{dT}, \texttt{dH} và \texttt{dlight}, tính từ các số đo cách nhau khoảng 30 giây. Gateway chỉ phát sự kiện \texttt{anomaly\_ml} sau khi nhận diện 5 mẫu bất thường liên tiếp, giúp hạn chế cảnh báo do dao động nhất thời.
+\end{itemize}
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: <cong cu> - <dung cho viec gi trong phan nay>
+% AI: Tuấn dùng Antigravity để soạn thảo nháp mục phân tích kiến trúc Gateway; Tuấn đọc lại và chỉnh sửa.

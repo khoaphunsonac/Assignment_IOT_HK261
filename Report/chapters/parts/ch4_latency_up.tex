@@ -31,24 +31,50 @@
 \label{sec:do-latency-up}
 
 \paragraph{Cách đo}
-\todo{Bố trí thiết bị, công cụ, số lần đo, điều kiện}
+Phép đo ước lượng thời gian từ mốc \texttt{ts} do Node B gắn vào telemetry tới lúc bản tin mới xuất hiện trên CoreIOT. Đây là đường đi của dữ liệu giám sát định kỳ: cảm biến -> Node B gắn nhãn thời gian \texttt{ts} (epoch ms, đồng bộ NTP) -> Wi-Fi Hotspot -> Mosquitto Broker trên Gateway -> \texttt{bridge.py} chuyển tiếp qua MQTT -> CoreIOT. Script đọc timestamp qua REST API; phép đo này không đo thời gian trình duyệt vẽ xong widget Dashboard.
+
+Bố trí thiết bị:
+\begin{itemize}
+\item Node B (YoloUNO) chạy firmware đã merge, nối hotspot Wi-Fi điện thoại, gửi telemetry định kỳ.
+\item Laptop nối cùng hotspot, chạy Mosquitto Broker, \texttt{bridge.py} (chỉ 1 bridge kết nối tới CoreIOT bằng token gateway) và công cụ đo \path{App/IOT/tools/measure.py}. Laptop được đồng bộ thời gian Internet trước khi đo.
+\item Lệnh chạy: \texttt{python App/IOT/tools/measure.py latency\_up --n 5}, số liệu thô lưu ở \path{Report/data/latency_up.csv}.
+\end{itemize}
+
+Mỗi lần đo, script thực hiện các bước sau:
+\begin{enumerate}
+\item Đọc cấu hình từ file \path{.env} (gồm \texttt{COREIOT\_HOST}, \texttt{COREIOT\_NODE\_B\_ID} và token xác thực \texttt{COREIOT\_JWT}).
+\item Lấy mốc thời gian telemetry mới nhất hiện có trên CoreIOT trước khi bắt đầu (\texttt{last\_seen\_ts}).
+\item Poll liên tục REST API telemetry của CoreIOT (\path{/api/plugins/telemetry/DEVICE/<id>/values/timeseries?keys=temperature,humidity,fan_level}) với chu kỳ 200 ms.
+\item Khi phát hiện telemetry có \texttt{current\_ts} mới hơn \texttt{last\_seen\_ts}, script ghi lại thời điểm nhận trên Cloud (\texttt{ts\_seen}) và tính độ trễ:
+\begin{equation}
+\text{latency\_ms} = \max(0, \text{ts\_seen} - \text{current\_ts})
+\end{equation}
+\item Cập nhật lại mốc \texttt{last\_seen\_ts = current\_ts}, lưu kết quả vào bảng và nghỉ 1 giây trước khi chuyển sang vòng đo tiếp theo.
+\end{enumerate}
+
+Đo 5 lần liên tiếp. Đăng nhập CoreIOT bằng JWT lấy từ trình duyệt (biến \texttt{COREIOT\_JWT} trong \path{.env}, theo \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/89}{PR \#89}) do tài khoản nhóm đăng nhập qua GitHub không dùng mật khẩu.
 
 \paragraph{Kết quả}
-\begin{table}[H]\centering\caption{\todo{Kết quả đo độ trễ Node B -> dashboard}}\label{tab:latency_up}
-\begin{tabular}{|c|c|c|c|}
-\hline Lần & Thời điểm gửi & Thời điểm lên dashboard & Độ trễ (ms) \\ \hline
-\todo{...} & \todo{...} & \todo{...} & \todo{...} \\ \hline
+\begin{table}[H]\centering\caption{Kết quả đo độ trễ Node B -> CoreIOT}\label{tab:latency_up}
+\begin{tabular}{|c|c|}
+\hline Lần đo & Độ trễ Cloud (ms) \\ \hline
+1 & 90 \\ \hline
+2 & 104 \\ \hline
+3 & 91 \\ \hline
+4 & 93 \\ \hline
+5 & 103 \\ \hline
 \end{tabular}
 \end{table}
 
-% Bieu do (neu co), bo comment khi da co anh:
-% \begin{figure}[H]\centering
-% \includegraphics[width=0.8\linewidth]{do_dac/latency_up}
-% \caption{...}\label{fig:latency_up}
-% \end{figure}
+Năm lần đo mới nhất có độ trễ trung bình 96,2 ms, nhỏ nhất 90 ms và lớn nhất 104 ms.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.82\linewidth]{do_dac/latency_up.png}
+\caption{Độ trễ telemetry từ Node B tới CoreIOT qua năm lần đo}\label{fig:latency-up}
+\end{figure}
 
 \paragraph{Nhận xét}
-\todo{1-3 câu: đạt hay chưa đạt mục tiêu, vì sao}
+Độ trễ trung bình là 96,2 ms, thấp hơn mục tiêu dưới 2.000 ms tại Mục \ref{sec:muc-tieu}; cả năm lần đo đều nằm trong khoảng 90-104 ms. Kết quả phản ánh thời gian từ timestamp của Node B tới khi telemetry được CoreIOT ghi nhận, bao gồm truyền qua mạng và xử lý Gateway; thời gian hiển thị thực tế trên trình duyệt chưa được đo riêng.
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: <cong cu> - <dung cho viec gi trong phan nay>
+% AI: Tuấn dùng Antigravity để soạn thảo nháp mục Cách đo từ code measure.py; Tuấn đọc lại và sửa.
