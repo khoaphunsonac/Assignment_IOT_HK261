@@ -1,0 +1,896 @@
+09:47:59.589 > ===== NODE B fw 1.0.0 =====
+09:47:59.589 > [WDT] reset_reason=POWERON (cam dien)
+09:47:59.589 > [  2215][E][Preferences.cpp:50] begin(): nvs_open failed: NOT_FOUND
+09:47:59.594 > [CFG] Mac dinh: fan_on_1=31.0 fan_off_1=29.0 fan_on_2=33.0 fan_off_2=31.0 light_dark=1500 light_bright=2500 empty=600s manual=1800s
+09:47:59.649 > [WIFI] Dang ket noi 'Fluoxetine'...
+09:48:01.150 > [WIFI] OK IP=172.27.153.208 ch=1 MAC=94:A9:90:F9:0E:FC
+09:48:01.150 > [  3777][E][Preferences.cpp:50] begin(): nvs_open failed: NOT_FOUND
+09:48:01.150 > [LCD] khong thay LCD o 0x21 (kiem day cong I2C do), van chay tiep
+09:48:01.150 > [WEB] mo http://172.27.153.208/ tren dien thoai cung hotspot
+09:48:01.160 > [OTA] Khoi dong: fw=1.0.0 phan_vung=app0 pending='' cho_xac_nhan=0
+09:48:02.227 > [LCD] Node A mat ket noi
+09:48:02.380 > [MQTT] Ket noi 172.27.153.112:1883 ... OK
+09:48:12.142 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:48:22.152 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:48:29.754 > [OFFLINE] Mat broker/Gateway >= 30 s -> Node B tu dieu khien
+09:48:29.754 > [CTRL] fan=0 light=0 mode=offline node_a_online=0
+09:48:32.141 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:48:42.146 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:48:52.151 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:49:02.151 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:49:12.148 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:49:22.151 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:49:32.153 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:49:42.153 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:49:52.149 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:50:02.150 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:50:12.150 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:50:22.139 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:50:32.148 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:50:42.144 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:50:52.151 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:51:02.150 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:51:12.152 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:51:22.142 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:51:32.143 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:51:42.144 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:51:52.151 > [B] === ESPNOW nhan=0 mat=0 trung=0 loss=0.00% | ghep_cap=0 A_reset=0 bad=0 qfull=0 cfg_sent=0 | WiFi ch=1
+09:52:00.906 > [B] Node A A4:CB:8F:F1:EB:E8 xin ghep cap -> tra loi ch=1 (lan 1)
+09:52:00.906 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 1)
+09:52:00.953 > [B] seq=0 T=28.1(avg 28.1) H=49.1 light=3937 presence=1 anomaly=0 score=0.022 dht_fail=0
+09:52:02.955 > [LCD] Node A co lai
+09:52:02.955 > [B] === ESPNOW nhan=1 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=1 | WiFi ch=1
+09:52:03.005 > [B] seq=1 T=28.1(avg 28.1) H=48.7 light=604 presence=1 anomaly=0 score=0.018 dht_fail=0
+09:52:03.156 > [CTRL] fan=0 light=1 mode=offline node_a_online=1
+09:52:05.054 > [B] seq=2 T=28.1(avg 28.1) H=48.2 light=307 presence=1 anomaly=0 score=0.014 dht_fail=0
+09:52:07.091 > [B] seq=3 T=28.1(avg 28.1) H=47.9 light=137 presence=1 anomaly=0 score=0.012 dht_fail=0
+09:52:11.187 > [B] seq=4 T=28.1(avg 28.1) H=47.6 light=0 presence=1 anomaly=0 score=0.011 dht_fail=0
+09:52:11.187 > [B] seq=5 T=28.1(avg 28.1) H=47.5 light=164 presence=1 anomaly=0 score=0.010 dht_fail=0
+09:52:13.187 > [B] === ESPNOW nhan=6 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=1 | WiFi ch=1
+09:52:13.239 > [B] seq=6 T=28.1(avg 28.1) H=47.3 light=429 presence=1 anomaly=0 score=0.010 dht_fail=0
+09:52:15.290 > [B] seq=7 T=28.1(avg 28.1) H=47.2 light=541 presence=1 anomaly=0 score=0.009 dht_fail=0
+09:52:17.346 > [B] seq=8 T=28.1(avg 28.1) H=47.1 light=256 presence=1 anomaly=0 score=0.008 dht_fail=0
+09:52:19.379 > [B] seq=9 T=28.1(avg 28.1) H=46.9 light=116 presence=1 anomaly=0 score=0.008 dht_fail=0
+09:52:21.431 > [B] seq=10 T=28.1(avg 28.1) H=46.9 light=0 presence=1 anomaly=0 score=0.008 dht_fail=0
+09:52:23.437 > [B] === ESPNOW nhan=11 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=1 | WiFi ch=1
+09:52:23.483 > [B] seq=11 T=28.1(avg 28.1) H=46.8 light=121 presence=1 anomaly=0 score=0.008 dht_fail=0
+09:52:25.525 > [B] seq=12 T=28.1(avg 28.1) H=46.7 light=345 presence=1 anomaly=0 score=0.007 dht_fail=0
+09:52:27.565 > [B] seq=13 T=28.1(avg 28.1) H=46.6 light=550 presence=1 anomaly=0 score=0.007 dht_fail=0
+09:52:29.598 > [B] seq=14 T=28.1(avg 28.1) H=46.5 light=316 presence=1 anomaly=0 score=0.007 dht_fail=0
+09:52:31.610 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 2)
+09:52:33.666 > [B] seq=15 T=28.1(avg 28.1) H=46.5 light=237 presence=1 anomaly=0 score=0.007 dht_fail=0
+09:52:33.666 > [B] === ESPNOW nhan=16 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=2 | WiFi ch=1
+09:52:33.716 > [B] seq=16 T=28.1(avg 28.1) H=46.4 light=55 presence=1 anomaly=0 score=0.007 dht_fail=0
+09:52:35.774 > [B] seq=17 T=28.1(avg 28.1) H=46.3 light=0 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:37.819 > [B] seq=18 T=28.1(avg 28.1) H=46.4 light=157 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:39.864 > [B] seq=19 T=28.1(avg 28.1) H=46.3 light=363 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:41.917 > [B] seq=20 T=28.1(avg 28.1) H=46.3 light=503 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:43.910 > [B] === ESPNOW nhan=21 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=2 | WiFi ch=1
+09:52:43.967 > [B] seq=21 T=28.1(avg 28.1) H=46.2 light=299 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:46.008 > [B] seq=22 T=28.1(avg 28.1) H=46.2 light=133 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:48.066 > [B] seq=23 T=28.1(avg 28.1) H=46.2 light=1 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:50.108 > [B] seq=24 T=28.1(avg 28.1) H=46.2 light=83 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:52.151 > [B] seq=25 T=28.1(avg 28.1) H=46.2 light=309 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:54.150 > [B] === ESPNOW nhan=26 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=2 | WiFi ch=1
+09:52:54.208 > [B] seq=26 T=28.1(avg 28.1) H=46.2 light=489 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:56.254 > [B] seq=27 T=28.1(avg 28.1) H=46.1 light=253 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:52:58.299 > [B] seq=28 T=28.1(avg 28.1) H=46.2 light=175 presence=1 anomaly=0 score=0.006 dht_fail=0
+09:53:00.335 > [B] seq=29 T=28.1(avg 28.1) H=46.2 light=0 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:02.348 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 3)
+09:53:02.365 > [B] seq=30 T=28.1(avg 28.1) H=46.2 light=239 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:04.362 > [B] === ESPNOW nhan=31 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=3 | WiFi ch=1
+09:53:04.403 > [B] seq=31 T=28.0(avg 28.0) H=46.2 light=476 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:06.450 > [B] seq=32 T=28.0(avg 28.0) H=46.1 light=255 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:08.494 > [B] seq=33 T=28.0(avg 28.0) H=46.1 light=119 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:10.553 > [B] seq=34 T=28.0(avg 28.0) H=46.2 light=43 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:12.587 > [B] seq=35 T=28.0(avg 28.0) H=46.2 light=326 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:14.586 > [B] === ESPNOW nhan=36 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=3 | WiFi ch=1
+09:53:14.635 > [B] seq=36 T=28.0(avg 28.0) H=46.1 light=351 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:16.685 > [B] seq=37 T=28.0(avg 28.0) H=46.2 light=203 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:18.741 > [B] seq=38 T=28.0(avg 28.0) H=46.1 light=0 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:20.790 > [B] seq=39 T=28.0(avg 28.0) H=46.2 light=213 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:22.824 > [B] seq=40 T=28.0(avg 28.0) H=46.2 light=426 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:24.883 > [B] === ESPNOW nhan=41 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=3 | WiFi ch=1
+09:53:24.884 > [B] seq=41 T=28.0(avg 28.0) H=46.2 light=135 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:26.928 > [B] seq=42 T=28.0(avg 28.0) H=46.1 light=100 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:28.972 > [B] seq=43 T=28.0(avg 28.0) H=46.1 light=157 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:31.029 > [B] seq=44 T=28.0(avg 28.0) H=46.1 light=439 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:33.020 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 4)
+09:53:33.075 > [B] seq=45 T=28.0(avg 28.0) H=46.1 light=188 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:35.075 > [B] === ESPNOW nhan=46 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=4 | WiFi ch=1
+09:53:35.113 > [B] seq=46 T=28.0(avg 28.0) H=46.2 light=0 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:37.158 > [B] seq=47 T=28.0(avg 28.0) H=46.1 light=165 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:39.208 > [B] seq=48 T=28.0(avg 28.0) H=46.2 light=383 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:41.259 > [B] seq=49 T=28.0(avg 28.0) H=46.2 light=124 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:43.313 > [B] seq=50 T=28.0(avg 28.0) H=46.2 light=93 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:45.309 > [B] === ESPNOW nhan=51 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=4 | WiFi ch=1
+09:53:45.357 > [B] seq=51 T=28.0(avg 28.0) H=46.2 light=356 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:47.411 > [B] seq=52 T=28.0(avg 28.0) H=46.2 light=212 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:49.450 > [B] seq=53 T=28.0(avg 28.0) H=46.2 light=137 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:51.489 > [B] seq=54 T=27.9(avg 28.0) H=46.1 light=75 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:53:53.556 > [B] seq=55 T=28.0(avg 28.0) H=46.2 light=421 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:55.557 > [B] === ESPNOW nhan=56 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=4 | WiFi ch=1
+09:53:55.595 > [B] seq=56 T=28.0(avg 28.0) H=46.2 light=217 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:57.650 > [B] seq=57 T=27.9(avg 28.0) H=46.2 light=37 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:53:59.700 > [B] seq=58 T=28.0(avg 27.9) H=46.2 light=51 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:54:01.739 > [B] seq=59 T=27.9(avg 28.0) H=46.2 light=364 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:54:03.746 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 5)
+09:54:03.785 > [B] seq=60 T=27.9(avg 27.9) H=46.2 light=229 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:54:05.779 > [B] === ESPNOW nhan=61 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=5 | WiFi ch=1
+09:54:05.836 > [B] seq=61 T=27.9(avg 27.9) H=46.4 light=88 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:54:07.885 > [B] seq=62 T=27.9(avg 27.9) H=46.6 light=7 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:54:09.942 > [B] seq=63 T=28.0(avg 27.9) H=46.7 light=189 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:54:14.027 > [B] seq=64 T=27.9(avg 27.9) H=46.7 light=393 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:54:14.027 > [B] seq=65 T=27.9(avg 27.9) H=46.5 light=146 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:54:16.034 > [B] === ESPNOW nhan=66 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=5 | WiFi ch=1
+09:54:16.075 > [B] seq=66 T=27.9(avg 27.9) H=46.4 light=11 presence=1 anomaly=0 score=0.005 dht_fail=0
+09:54:18.120 > [B] seq=67 T=27.9(avg 27.9) H=46.4 light=45 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:20.180 > [B] seq=68 T=27.9(avg 27.9) H=46.4 light=339 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:22.221 > [B] seq=69 T=27.9(avg 27.9) H=46.3 light=211 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:24.270 > [B] seq=70 T=27.9(avg 27.9) H=46.3 light=96 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:26.272 > [B] === ESPNOW nhan=71 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=5 | WiFi ch=1
+09:54:26.313 > [B] seq=71 T=27.9(avg 27.9) H=46.3 light=0 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:28.362 > [B] seq=72 T=27.9(avg 27.9) H=46.3 light=153 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:30.404 > [B] seq=73 T=27.9(avg 27.9) H=46.3 light=423 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:32.458 > [B] seq=74 T=27.9(avg 27.9) H=46.3 light=185 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:34.463 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 6)
+09:54:34.516 > [B] seq=75 T=27.9(avg 27.9) H=46.3 light=155 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:36.516 > [B] === ESPNOW nhan=76 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=6 | WiFi ch=1
+09:54:36.550 > [B] seq=76 T=27.9(avg 27.9) H=46.3 light=30 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:38.604 > [B] seq=77 T=27.9(avg 27.9) H=46.3 light=217 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:40.653 > [B] seq=78 T=27.9(avg 27.9) H=46.4 light=315 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:42.701 > [B] seq=79 T=27.9(avg 27.9) H=46.4 light=155 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:44.751 > [B] seq=80 T=27.9(avg 27.9) H=46.4 light=1 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:46.741 > [B] === ESPNOW nhan=81 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=6 | WiFi ch=1
+09:54:46.757 > [B] seq=81 T=27.9(avg 27.9) H=46.4 light=83 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:48.798 > [B] seq=82 T=27.8(avg 27.9) H=46.4 light=394 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:50.856 > [B] seq=83 T=27.8(avg 27.8) H=46.4 light=153 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:52.891 > [B] seq=84 T=27.8(avg 27.8) H=46.4 light=18 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:54.939 > [B] seq=85 T=27.8(avg 27.8) H=46.4 light=61 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:56.936 > [B] === ESPNOW nhan=86 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=6 | WiFi ch=1
+09:54:56.986 > [B] seq=86 T=27.8(avg 27.8) H=46.4 light=364 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:54:59.042 > [B] seq=87 T=27.8(avg 27.8) H=46.5 light=175 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:03.129 > [B] seq=88 T=27.8(avg 27.8) H=46.5 light=53 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:03.129 > [B] seq=89 T=27.8(avg 27.8) H=46.5 light=28 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:05.127 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 7)
+09:55:05.183 > [B] seq=90 T=27.8(avg 27.8) H=46.6 light=199 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:07.173 > [B] === ESPNOW nhan=91 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=7 | WiFi ch=1
+09:55:07.230 > [B] seq=91 T=27.8(avg 27.8) H=46.6 light=341 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:09.275 > [B] seq=92 T=27.8(avg 27.8) H=46.6 light=127 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:11.321 > [B] seq=93 T=27.8(avg 27.8) H=46.6 light=5 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:13.370 > [B] seq=94 T=27.8(avg 27.8) H=46.6 light=111 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:15.407 > [B] seq=95 T=27.8(avg 27.8) H=46.6 light=367 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:17.408 > [B] === ESPNOW nhan=96 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=7 | WiFi ch=1
+09:55:17.465 > [B] seq=96 T=27.8(avg 27.8) H=46.6 light=202 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:19.508 > [B] seq=97 T=27.8(avg 27.8) H=46.6 light=53 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:21.566 > [B] seq=98 T=27.8(avg 27.8) H=46.7 light=35 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:23.604 > [B] seq=99 T=27.8(avg 27.8) H=46.7 light=240 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:27.658 > [B] seq=100 T=27.8(avg 27.8) H=46.7 light=221 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:27.658 > [B] === ESPNOW nhan=101 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=7 | WiFi ch=1
+09:55:27.700 > [B] seq=101 T=27.8(avg 27.8) H=46.6 light=175 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:29.742 > [B] seq=102 T=27.8(avg 27.8) H=46.7 light=0 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:31.797 > [B] seq=103 T=27.8(avg 27.8) H=46.7 light=152 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:33.846 > [B] seq=104 T=27.8(avg 27.8) H=46.7 light=365 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:35.842 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 8)
+09:55:35.898 > [B] seq=105 T=27.8(avg 27.8) H=46.7 light=124 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:37.886 > [B] === ESPNOW nhan=106 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=8 | WiFi ch=1
+09:55:37.942 > [B] seq=106 T=27.8(avg 27.8) H=46.7 light=29 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:39.992 > [B] seq=107 T=27.8(avg 27.8) H=46.7 light=123 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:42.040 > [B] seq=108 T=27.8(avg 27.8) H=46.8 light=341 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:44.084 > [B] seq=109 T=27.8(avg 27.8) H=46.7 light=91 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:46.127 > [B] seq=110 T=27.8(avg 27.8) H=46.7 light=40 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:48.187 > [B] === ESPNOW nhan=111 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=8 | WiFi ch=1
+09:55:48.187 > [B] seq=111 T=27.8(avg 27.8) H=46.8 light=253 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:50.222 > [B] seq=112 T=27.8(avg 27.8) H=46.7 light=191 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:52.284 > [B] seq=113 T=27.8(avg 27.8) H=46.7 light=53 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:54.323 > [B] seq=114 T=27.8(avg 27.8) H=46.7 light=79 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:56.369 > [B] seq=115 T=27.8(avg 27.8) H=46.7 light=235 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:55:58.369 > [B] === ESPNOW nhan=116 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=8 | WiFi ch=1
+09:55:58.426 > [B] seq=116 T=27.8(avg 27.8) H=46.7 light=230 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:00.463 > [B] seq=117 T=27.8(avg 27.8) H=46.6 light=91 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:02.511 > [B] seq=118 T=27.8(avg 27.8) H=46.6 light=0 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:04.569 > [B] seq=119 T=27.8(avg 27.8) H=46.7 light=91 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:06.569 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 9)
+09:56:06.612 > [B] seq=120 T=27.8(avg 27.8) H=46.6 light=377 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:08.614 > [B] === ESPNOW nhan=121 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=9 | WiFi ch=1
+09:56:08.676 > [B] seq=121 T=27.8(avg 27.8) H=46.6 light=156 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:10.704 > [B] seq=122 T=27.8(avg 27.8) H=46.6 light=106 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:12.760 > [B] seq=123 T=27.8(avg 27.8) H=46.6 light=18 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:14.807 > [B] seq=124 T=27.8(avg 27.8) H=46.6 light=87 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:16.858 > [B] seq=125 T=27.8(avg 27.8) H=46.6 light=287 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:18.854 > [B] === ESPNOW nhan=126 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=9 | WiFi ch=1
+09:56:18.907 > [B] seq=126 T=27.8(avg 27.8) H=46.6 light=265 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:20.953 > [B] seq=127 T=27.8(avg 27.8) H=46.6 light=141 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:23.004 > [B] seq=128 T=27.8(avg 27.8) H=46.6 light=45 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:25.047 > [B] seq=129 T=27.8(avg 27.8) H=46.6 light=22 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:27.094 > [B] seq=130 T=27.8(avg 27.8) H=46.6 light=71 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:29.096 > [B] === ESPNOW nhan=131 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=9 | WiFi ch=1
+09:56:29.112 > [B] seq=131 T=27.7(avg 27.8) H=46.6 light=343 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:31.153 > [B] seq=132 T=27.8(avg 27.8) H=46.6 light=184 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:33.197 > [B] seq=133 T=27.8(avg 27.8) H=46.6 light=163 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:35.244 > [B] seq=134 T=27.7(avg 27.8) H=46.6 light=8 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:37.254 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 10)
+09:56:37.293 > [B] seq=135 T=27.7(avg 27.7) H=46.6 light=39 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:39.286 > [B] === ESPNOW nhan=136 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=10 | WiFi ch=1
+09:56:39.341 > [B] seq=136 T=27.8(avg 27.8) H=46.6 light=235 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:41.391 > [B] seq=137 T=27.8(avg 27.8) H=46.6 light=331 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:43.432 > [B] seq=138 T=27.7(avg 27.7) H=46.6 light=156 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:45.487 > [B] seq=139 T=27.8(avg 27.7) H=46.6 light=47 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:47.535 > [B] seq=140 T=27.7(avg 27.7) H=46.6 light=0 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:49.529 > [B] === ESPNOW nhan=141 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=10 | WiFi ch=1
+09:56:49.570 > [B] seq=141 T=27.7(avg 27.7) H=46.6 light=55 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:51.631 > [B] seq=142 T=27.8(avg 27.7) H=46.6 light=221 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:53.666 > [B] seq=143 T=27.7(avg 27.8) H=46.7 light=360 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:55.709 > [B] seq=144 T=27.7(avg 27.7) H=46.6 light=188 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:57.761 > [B] seq=145 T=27.7(avg 27.7) H=46.6 light=155 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:56:59.763 > [B] === ESPNOW nhan=146 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=10 | WiFi ch=1
+09:56:59.821 > [B] seq=146 T=27.7(avg 27.7) H=46.7 light=169 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:01.854 > [B] seq=147 T=27.7(avg 27.7) H=46.7 light=60 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:03.907 > [B] seq=148 T=27.7(avg 27.7) H=46.7 light=9 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:05.959 > [B] seq=149 T=27.7(avg 27.7) H=46.7 light=70 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:07.963 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 11)
+09:57:08.004 > [B] seq=150 T=27.7(avg 27.7) H=46.7 light=101 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:10.013 > [B] === ESPNOW nhan=151 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=11 | WiFi ch=1
+09:57:10.054 > [B] seq=151 T=27.7(avg 27.7) H=46.7 light=123 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:12.109 > [B] seq=152 T=27.7(avg 27.7) H=46.8 light=331 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:14.157 > [B] seq=153 T=27.7(avg 27.7) H=46.8 light=275 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:16.206 > [B] seq=154 T=27.7(avg 27.7) H=46.8 light=189 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:18.253 > [B] seq=155 T=27.7(avg 27.7) H=46.8 light=141 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:20.253 > [B] === ESPNOW nhan=156 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=11 | WiFi ch=1
+09:57:20.301 > [B] seq=156 T=27.7(avg 27.7) H=46.8 light=6 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:22.338 > [B] seq=157 T=27.7(avg 27.7) H=46.8 light=25 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:24.393 > [B] seq=158 T=27.7(avg 27.7) H=46.8 light=83 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:26.442 > [B] seq=159 T=27.7(avg 27.7) H=46.8 light=338 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:28.491 > [B] seq=160 T=27.7(avg 27.7) H=46.8 light=202 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:30.484 > [B] === ESPNOW nhan=161 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=11 | WiFi ch=1
+09:57:30.540 > [B] seq=161 T=27.7(avg 27.7) H=46.8 light=181 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:32.592 > [B] seq=162 T=27.7(avg 27.7) H=46.8 light=9 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:34.637 > [B] seq=163 T=27.7(avg 27.7) H=46.7 light=46 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:36.684 > [B] seq=164 T=27.7(avg 27.7) H=46.8 light=184 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:38.684 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 12)
+09:57:38.731 > [B] seq=165 T=27.7(avg 27.7) H=46.7 light=333 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:40.722 > [B] === ESPNOW nhan=166 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=12 | WiFi ch=1
+09:57:40.779 > [B] seq=166 T=27.7(avg 27.7) H=46.8 light=141 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:42.827 > [B] seq=167 T=27.7(avg 27.7) H=46.7 light=31 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:57:44.871 > [B] seq=168 T=27.7(avg 27.7) H=46.8 light=28 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:46.920 > [B] seq=169 T=27.7(avg 27.7) H=46.8 light=159 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:48.957 > [B] seq=170 T=27.7(avg 27.7) H=46.8 light=315 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:50.963 > [B] === ESPNOW nhan=171 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=12 | WiFi ch=1
+09:57:51.021 > [B] seq=171 T=27.7(avg 27.7) H=46.7 light=106 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:57:53.069 > [B] seq=172 T=27.7(avg 27.7) H=46.8 light=5 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:57:55.109 > [B] seq=173 T=27.7(avg 27.7) H=46.8 light=37 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:57:57.157 > [B] seq=174 T=27.7(avg 27.7) H=46.8 light=300 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:57:59.204 > [B] seq=175 T=27.7(avg 27.7) H=46.8 light=170 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:01.206 > [B] === ESPNOW nhan=176 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=12 | WiFi ch=1
+09:58:01.262 > [B] seq=176 T=27.6(avg 27.7) H=46.8 light=90 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:03.297 > [B] seq=177 T=27.7(avg 27.7) H=46.8 light=1 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:05.346 > [B] seq=178 T=27.7(avg 27.7) H=46.8 light=71 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:09.406 > [B] seq=179 T=27.7(avg 27.7) H=46.8 light=293 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:09.406 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 13)
+09:58:09.447 > [B] seq=180 T=27.7(avg 27.7) H=46.8 light=155 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:11.444 > [B] === ESPNOW nhan=181 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=13 | WiFi ch=1
+09:58:11.500 > [B] seq=181 T=27.7(avg 27.7) H=46.8 light=155 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:13.500 > [B] seq=182 T=27.7(avg 27.7) H=46.8 light=1 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:15.557 > [B] seq=183 T=27.6(avg 27.7) H=46.8 light=53 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:17.635 > [B] seq=184 T=27.7(avg 27.7) H=46.9 light=340 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:19.651 > [B] seq=185 T=27.7(avg 27.7) H=46.9 light=143 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:21.642 > [B] === ESPNOW nhan=186 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=13 | WiFi ch=1
+09:58:21.684 > [B] seq=186 T=27.7(avg 27.7) H=46.9 light=46 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:23.735 > [B] seq=187 T=27.6(avg 27.7) H=46.9 light=29 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:25.792 > [B] seq=188 T=27.7(avg 27.7) H=46.9 light=239 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:27.839 > [B] seq=189 T=27.7(avg 27.7) H=46.9 light=165 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:29.889 > [B] seq=190 T=27.6(avg 27.7) H=46.9 light=51 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:31.889 > [B] === ESPNOW nhan=191 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=13 | WiFi ch=1
+09:58:31.932 > [B] seq=191 T=27.7(avg 27.7) H=46.9 light=26 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:33.980 > [B] seq=192 T=27.7(avg 27.7) H=47.0 light=295 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:36.017 > [B] seq=193 T=27.7(avg 27.7) H=46.9 light=139 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:38.073 > [B] seq=194 T=27.7(avg 27.7) H=46.9 light=121 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:40.074 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 14)
+09:58:40.116 > [B] seq=195 T=27.6(avg 27.6) H=46.9 light=29 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:42.121 > [B] === ESPNOW nhan=196 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=14 | WiFi ch=1
+09:58:42.163 > [B] seq=196 T=27.6(avg 27.6) H=46.9 light=204 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:44.201 > [B] seq=197 T=27.6(avg 27.6) H=46.9 light=181 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:46.257 > [B] seq=198 T=27.7(avg 27.6) H=46.9 light=88 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:48.297 > [B] seq=199 T=27.6(avg 27.6) H=46.9 light=164 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:50.355 > [B] seq=200 T=27.6(avg 27.6) H=46.9 light=188 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:58:52.352 > [B] === ESPNOW nhan=201 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=14 | WiFi ch=1
+09:58:52.393 > [B] seq=201 T=27.7(avg 27.6) H=46.9 light=183 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:54.446 > [B] seq=202 T=27.7(avg 27.7) H=46.9 light=51 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:56.491 > [B] seq=203 T=27.7(avg 27.7) H=46.9 light=37 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:58:58.547 > [B] seq=204 T=27.6(avg 27.7) H=46.9 light=327 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:00.589 > [B] seq=205 T=27.7(avg 27.7) H=46.9 light=62 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:02.586 > [B] === ESPNOW nhan=206 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=14 | WiFi ch=1
+09:59:02.641 > [B] seq=206 T=27.6(avg 27.7) H=46.9 light=98 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:04.679 > [B] seq=207 T=27.6(avg 27.6) H=46.9 light=267 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:06.732 > [B] seq=208 T=27.6(avg 27.6) H=46.9 light=41 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:08.779 > [B] seq=209 T=27.6(avg 27.6) H=46.8 light=71 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:10.825 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 15)
+09:59:10.825 > [B] seq=210 T=27.7(avg 27.6) H=46.8 light=163 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:12.834 > [B] === ESPNOW nhan=211 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=15 | WiFi ch=1
+09:59:12.873 > [B] seq=211 T=27.6(avg 27.7) H=46.9 light=31 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:14.920 > [B] seq=212 T=27.6(avg 27.6) H=46.9 light=205 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:16.975 > [B] seq=213 T=27.6(avg 27.6) H=46.9 light=111 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:19.022 > [B] seq=214 T=27.6(avg 27.6) H=46.9 light=40 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:21.069 > [B] seq=215 T=27.6(avg 27.6) H=46.9 light=315 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:23.068 > [B] === ESPNOW nhan=216 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=15 | WiFi ch=1
+09:59:23.125 > [B] seq=216 T=27.6(avg 27.6) H=46.9 light=68 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:25.161 > [B] seq=217 T=27.6(avg 27.6) H=46.9 light=93 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:27.213 > [B] seq=218 T=27.7(avg 27.7) H=46.8 light=182 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:29.261 > [B] seq=219 T=27.7(avg 27.7) H=46.9 light=26 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:31.313 > [B] seq=220 T=27.7(avg 27.7) H=46.8 light=269 presence=1 anomaly=0 score=0.003 dht_fail=0
+09:59:33.313 > [B] === ESPNOW nhan=221 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=15 | WiFi ch=1
+09:59:33.352 > [B] seq=221 T=27.7(avg 27.7) H=46.9 light=56 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:35.410 > [B] seq=222 T=27.7(avg 27.7) H=46.8 light=310 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:37.452 > [B] seq=223 T=27.7(avg 27.7) H=46.8 light=37 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:39.500 > [B] seq=224 T=27.7(avg 27.7) H=46.8 light=263 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:41.492 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 16)
+09:59:41.554 > [B] seq=225 T=27.7(avg 27.7) H=46.9 light=45 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:43.594 > [B] === ESPNOW nhan=226 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=16 | WiFi ch=1
+09:59:43.594 > [B] seq=226 T=27.7(avg 27.7) H=46.8 light=247 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:45.652 > [B] seq=227 T=27.7(avg 27.7) H=46.9 light=43 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:47.688 > [B] seq=228 T=27.7(avg 27.7) H=46.8 light=275 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:49.735 > [B] seq=229 T=27.7(avg 27.7) H=46.8 light=45 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:51.781 > [B] seq=230 T=27.7(avg 27.7) H=46.9 light=315 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:53.782 > [B] === ESPNOW nhan=231 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=16 | WiFi ch=1
+09:59:53.840 > [B] seq=231 T=27.7(avg 27.7) H=46.8 light=3 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:55.892 > [B] seq=232 T=27.7(avg 27.7) H=46.9 light=281 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:57.901 > [B] seq=233 T=27.7(avg 27.7) H=46.8 light=7 presence=1 anomaly=0 score=0.004 dht_fail=0
+09:59:59.985 > [B] seq=234 T=27.7(avg 27.7) H=46.9 light=175 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:01.988 > [B] seq=235 T=27.7(avg 27.7) H=46.8 light=27 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:04.001 > [B] === ESPNOW nhan=236 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=16 | WiFi ch=1
+10:00:04.049 > [B] seq=236 T=27.7(avg 27.7) H=46.8 light=189 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:06.094 > [B] seq=237 T=27.7(avg 27.7) H=46.8 light=30 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:08.135 > [B] seq=238 T=27.7(avg 27.7) H=46.8 light=169 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:10.180 > [B] seq=239 T=27.7(avg 27.7) H=46.9 light=35 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:12.186 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 17)
+10:00:12.236 > [B] seq=240 T=27.7(avg 27.7) H=46.8 light=108 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:14.228 > [B] === ESPNOW nhan=241 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=17 | WiFi ch=1
+10:00:14.283 > [B] seq=241 T=27.7(avg 27.7) H=46.8 light=45 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:00:16.322 > [B] seq=242 T=27.7(avg 27.7) H=46.8 light=111 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:18.369 > [B] seq=243 T=27.7(avg 27.7) H=46.8 light=70 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:20.421 > [B] seq=244 T=27.7(avg 27.7) H=46.8 light=84 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:22.464 > [B] seq=245 T=27.7(avg 27.7) H=46.8 light=212 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:24.463 > [B] === ESPNOW nhan=246 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=17 | WiFi ch=1
+10:00:24.522 > [B] seq=246 T=27.7(avg 27.7) H=46.8 light=85 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:26.566 > [B] seq=247 T=27.7(avg 27.7) H=46.8 light=247 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:28.604 > [B] seq=248 T=27.7(avg 27.7) H=46.7 light=46 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:30.663 > [B] seq=249 T=27.7(avg 27.7) H=46.7 light=223 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:32.700 > [B] seq=250 T=27.7(avg 27.7) H=46.8 light=53 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:34.697 > [B] === ESPNOW nhan=251 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=17 | WiFi ch=1
+10:00:34.761 > [B] seq=251 T=27.7(avg 27.7) H=46.8 light=183 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:36.805 > [B] seq=252 T=27.7(avg 27.7) H=46.8 light=75 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:38.854 > [B] seq=253 T=27.7(avg 27.7) H=46.7 light=109 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:00:40.891 > [B] seq=254 T=27.7(avg 27.7) H=46.7 light=92 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:42.895 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 18)
+10:00:42.952 > [B] seq=255 T=27.7(avg 27.7) H=46.7 light=61 presence=1 anomaly=0 score=0.004 dht_fail=0
+10:00:44.948 > [B] === ESPNOW nhan=256 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=18 | WiFi ch=1
+10:00:47.039 > [B] seq=256 T=27.7(avg 27.7) H=46.6 light=139 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:00:47.039 > [B] seq=257 T=27.7(avg 27.7) H=46.6 light=37 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:00:49.089 > [B] seq=258 T=27.7(avg 27.7) H=46.6 light=191 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:00:51.142 > [B] seq=259 T=27.7(avg 27.7) H=46.6 light=0 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:00:53.187 > [B] seq=260 T=27.7(avg 27.7) H=46.6 light=327 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:00:55.178 > [B] === ESPNOW nhan=261 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=18 | WiFi ch=1
+10:00:55.237 > [B] seq=261 T=27.7(avg 27.7) H=46.6 light=140 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:00:57.287 > [B] seq=262 T=27.7(avg 27.7) H=46.6 light=79 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:00:59.323 > [B] seq=263 T=27.7(avg 27.7) H=46.5 light=153 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:01.373 > [B] seq=264 T=27.7(avg 27.7) H=46.5 light=0 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:03.416 > [B] seq=265 T=27.7(avg 27.7) H=46.5 light=287 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:05.425 > [B] === ESPNOW nhan=266 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=18 | WiFi ch=1
+10:01:05.477 > [B] seq=266 T=27.7(avg 27.7) H=46.5 light=89 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:07.519 > [B] seq=267 T=27.7(avg 27.7) H=46.5 light=27 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:09.573 > [B] seq=268 T=27.7(avg 27.7) H=46.5 light=313 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:11.616 > [B] seq=269 T=27.7(avg 27.7) H=46.5 light=94 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:13.619 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 19)
+10:01:13.672 > [B] seq=270 T=27.7(avg 27.7) H=46.5 light=3 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:15.667 > [B] === ESPNOW nhan=271 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=19 | WiFi ch=1
+10:01:15.720 > [B] seq=271 T=27.7(avg 27.7) H=46.5 light=41 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:17.760 > [B] seq=272 T=27.7(avg 27.7) H=46.5 light=302 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:19.807 > [B] seq=273 T=27.7(avg 27.7) H=46.6 light=149 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:21.863 > [B] seq=274 T=27.6(avg 27.7) H=46.5 light=169 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:23.901 > [B] seq=275 T=27.7(avg 27.7) H=46.5 light=7 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:25.899 > [B] === ESPNOW nhan=276 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=19 | WiFi ch=1
+10:01:25.962 > [B] seq=276 T=27.6(avg 27.7) H=46.5 light=43 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:27.995 > [B] seq=277 T=27.7(avg 27.7) H=46.5 light=197 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:30.041 > [B] seq=278 T=27.6(avg 27.6) H=46.5 light=230 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:32.094 > [B] seq=279 T=27.6(avg 27.6) H=46.5 light=155 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:34.135 > [B] seq=280 T=27.7(avg 27.7) H=46.5 light=0 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:36.145 > [B] === ESPNOW nhan=281 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=19 | WiFi ch=1
+10:01:36.199 > [B] seq=281 T=27.7(avg 27.7) H=46.5 light=119 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:38.245 > [B] seq=282 T=27.6(avg 27.7) H=46.5 light=325 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:40.285 > [B] seq=283 T=27.6(avg 27.6) H=46.5 light=103 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:42.336 > [B] seq=284 T=27.6(avg 27.6) H=46.5 light=8 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:44.338 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 20)
+10:01:44.390 > [B] seq=285 T=27.6(avg 27.6) H=46.5 light=37 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:46.383 > [B] === ESPNOW nhan=286 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=20 | WiFi ch=1
+10:01:46.442 > [B] seq=286 T=27.6(avg 27.6) H=46.5 light=312 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:48.448 > [B] seq=287 T=27.7(avg 27.6) H=46.5 light=165 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:50.486 > [B] seq=288 T=27.6(avg 27.6) H=46.5 light=59 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:52.534 > [B] seq=289 T=27.6(avg 27.6) H=46.4 light=0 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:54.573 > [B] seq=290 T=27.6(avg 27.6) H=46.5 light=56 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:56.587 > [B] === ESPNOW nhan=291 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=20 | WiFi ch=1
+10:01:56.634 > [B] seq=291 T=27.6(avg 27.6) H=46.5 light=311 presence=1 anomaly=0 score=0.003 dht_fail=0
+10:01:58.682 > [B] seq=292 T=27.6(avg 27.6) H=46.5 light=133 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:01:58.759 > [CTRL] fan=0 light=0 mode=offline node_a_online=1
+10:02:00.714 > [B] seq=293 T=27.6(avg 27.6) H=46.5 light=43 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:02.774 > [B] seq=294 T=27.6(avg 27.6) H=46.5 light=69 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:04.822 > [B] seq=295 T=27.6(avg 27.6) H=46.5 light=120 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:06.815 > [B] === ESPNOW nhan=296 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=20 | WiFi ch=1
+10:02:06.869 > [B] seq=296 T=27.6(avg 27.6) H=46.5 light=238 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:08.916 > [B] seq=297 T=27.6(avg 27.6) H=46.5 light=201 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:10.961 > [B] seq=298 T=27.6(avg 27.6) H=46.4 light=5 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:15.010 > [B] seq=299 T=27.6(avg 27.6) H=46.5 light=40 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:15.010 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 21)
+10:02:15.057 > [B] seq=300 T=27.6(avg 27.6) H=46.5 light=267 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:17.104 > [B] === ESPNOW nhan=301 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=21 | WiFi ch=1
+10:02:17.104 > [B] seq=301 T=27.6(avg 27.6) H=46.4 light=141 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:19.151 > [B] seq=302 T=27.6(avg 27.6) H=46.4 light=75 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:21.186 > [B] seq=303 T=27.6(avg 27.6) H=46.4 light=119 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:23.245 > [B] seq=304 T=27.6(avg 27.6) H=46.4 light=157 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:25.287 > [B] seq=305 T=27.6(avg 27.6) H=46.4 light=286 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:27.291 > [B] === ESPNOW nhan=306 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=21 | WiFi ch=1
+10:02:27.329 > [B] seq=306 T=27.6(avg 27.6) H=46.4 light=90 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:29.389 > [B] seq=307 T=27.6(avg 27.6) H=46.4 light=3 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:31.427 > [B] seq=308 T=27.6(avg 27.6) H=46.4 light=51 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:33.490 > [B] seq=309 T=27.6(avg 27.6) H=46.3 light=276 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:35.529 > [B] seq=310 T=27.6(avg 27.6) H=46.3 light=104 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:37.528 > [B] === ESPNOW nhan=311 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=21 | WiFi ch=1
+10:02:37.579 > [B] seq=311 T=27.6(avg 27.6) H=46.3 light=1 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:39.630 > [B] seq=312 T=27.6(avg 27.6) H=46.4 light=126 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:41.676 > [B] seq=313 T=27.6(avg 27.6) H=46.4 light=264 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:43.718 > [B] seq=314 T=27.6(avg 27.6) H=46.4 light=78 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:45.716 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 22)
+10:02:45.773 > [B] seq=315 T=27.6(avg 27.6) H=46.3 light=25 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:47.761 > [B] === ESPNOW nhan=316 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=22 | WiFi ch=1
+10:02:47.816 > [B] seq=316 T=27.6(avg 27.6) H=46.3 light=245 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:49.865 > [B] seq=317 T=27.6(avg 27.6) H=46.3 light=155 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:51.917 > [B] seq=318 T=27.6(avg 27.6) H=46.3 light=3 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:53.974 > [B] seq=319 T=27.6(avg 27.6) H=46.3 light=159 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:56.011 > [B] seq=320 T=27.6(avg 27.6) H=46.3 light=138 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:02:58.011 > [B] === ESPNOW nhan=321 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=22 | WiFi ch=1
+10:02:58.051 > [B] seq=321 T=27.6(avg 27.6) H=46.3 light=5 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:03:00.108 > [B] seq=322 T=27.6(avg 27.6) H=46.3 light=107 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:03:02.148 > [B] seq=323 T=27.6(avg 27.6) H=46.3 light=155 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:03:04.197 > [B] seq=324 T=27.6(avg 27.6) H=46.2 light=5 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:03:06.243 > [B] seq=325 T=27.5(avg 27.6) H=46.2 light=98 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:03:08.244 > [B] === ESPNOW nhan=326 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=22 | WiFi ch=1
+10:03:08.302 > [B] seq=326 T=27.5(avg 27.5) H=46.2 light=169 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:03:10.337 > [B] seq=327 T=27.5(avg 27.5) H=46.2 light=21 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:03:12.399 > [B] seq=328 T=27.6(avg 27.5) H=46.3 light=137 presence=0 anomaly=0 score=0.003 dht_fail=0
+10:03:16.393 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 23)
+10:03:18.385 > [B] === ESPNOW nhan=329 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=23 | WiFi ch=1
+10:03:22.559 > [B] node_a_online = false
+10:03:22.559 > [CTRL] fan=0 light=0 mode=offline node_a_online=0
+10:03:22.843 > [LCD] Node A mat ket noi
+10:03:28.385 > [B] === ESPNOW nhan=329 mat=0 trung=0 loss=0.00% | ghep_cap=1 A_reset=0 bad=0 qfull=0 cfg_sent=23 | WiFi ch=1
+10:03:37.686 > [B] Node A A4:CB:8F:F1:EB:E8 xin ghep cap -> tra loi ch=1 (lan 2)
+10:03:37.686 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 24)
+10:03:37.702 > [B] Node A vua khoi dong lai, dem lai
+10:03:37.702 > [B] seq=0 T=27.0(avg 27.0) H=48.3 light=3925 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:03:37.727 > [LCD] Node A co lai
+10:03:38.700 > [B] === ESPNOW nhan=1 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=24 | WiFi ch=1
+10:03:39.748 > [B] seq=1 T=27.0(avg 27.0) H=48.2 light=63 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:03:39.748 > [CTRL] fan=0 light=1 mode=offline node_a_online=1
+10:03:41.797 > [B] seq=2 T=26.9(avg 27.0) H=48.0 light=331 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:03:43.843 > [B] seq=3 T=26.9(avg 26.9) H=48.0 light=37 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:03:45.890 > [B] seq=4 T=26.9(avg 26.9) H=47.9 light=213 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:03:47.932 > [B] seq=5 T=26.9(avg 26.9) H=47.8 light=97 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:03:48.936 > [B] === ESPNOW nhan=6 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=24 | WiFi ch=1
+10:03:49.982 > [B] seq=6 T=26.9(avg 26.9) H=47.7 light=84 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:03:52.031 > [B] seq=7 T=26.9(avg 26.9) H=47.6 light=143 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:03:54.076 > [B] seq=8 T=26.9(avg 26.9) H=47.5 light=53 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:03:56.124 > [B] seq=9 T=26.9(avg 26.9) H=47.6 light=183 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:03:58.170 > [B] seq=10 T=26.9(avg 26.9) H=47.5 light=37 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:03:59.165 > [B] === ESPNOW nhan=11 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=24 | WiFi ch=1
+10:04:00.234 > [B] seq=11 T=26.9(avg 26.9) H=47.5 light=223 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:02.267 > [B] seq=12 T=26.9(avg 26.9) H=47.4 light=0 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:04.317 > [B] seq=13 T=27.0(avg 26.9) H=47.4 light=307 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:06.368 > [B] seq=14 T=26.9(avg 26.9) H=47.3 light=1 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:08.367 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 25)
+10:04:08.409 > [B] seq=15 T=27.0(avg 27.0) H=47.3 light=318 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:09.398 > [B] === ESPNOW nhan=16 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=25 | WiFi ch=1
+10:04:10.456 > [B] seq=16 T=27.0(avg 27.0) H=47.2 light=14 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:12.507 > [B] seq=17 T=27.0(avg 27.0) H=47.2 light=344 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:14.546 > [B] seq=18 T=27.0(avg 27.0) H=47.1 light=7 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:16.602 > [B] seq=19 T=27.0(avg 27.0) H=47.2 light=357 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:18.645 > [B] seq=20 T=27.0(avg 27.0) H=47.2 light=78 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:19.642 > [B] === ESPNOW nhan=21 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=25 | WiFi ch=1
+10:04:20.700 > [B] seq=21 T=27.0(avg 27.0) H=47.1 light=311 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:22.746 > [B] seq=22 T=27.0(avg 27.0) H=47.1 light=40 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:24.790 > [B] seq=23 T=27.0(avg 27.0) H=47.0 light=263 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:26.851 > [B] seq=24 T=27.0(avg 27.0) H=47.0 light=57 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:28.874 > [B] seq=25 T=27.0(avg 27.0) H=47.0 light=217 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:29.875 > [B] === ESPNOW nhan=26 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=25 | WiFi ch=1
+10:04:30.940 > [B] seq=26 T=27.1(avg 27.0) H=47.0 light=69 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:32.986 > [B] seq=27 T=27.1(avg 27.1) H=47.0 light=178 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:35.029 > [B] seq=28 T=27.0(avg 27.0) H=47.0 light=71 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:37.075 > [B] seq=29 T=27.1(avg 27.1) H=47.0 light=201 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:39.074 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 26)
+10:04:39.131 > [B] seq=30 T=27.1(avg 27.1) H=46.9 light=112 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:40.131 > [B] === ESPNOW nhan=31 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=26 | WiFi ch=1
+10:04:41.166 > [B] seq=31 T=27.1(avg 27.1) H=47.0 light=222 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:04:43.213 > [B] seq=32 T=27.1(avg 27.1) H=46.9 light=60 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:45.274 > [B] seq=33 T=27.1(avg 27.1) H=46.9 light=214 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:47.324 > [B] seq=34 T=27.1(avg 27.1) H=46.9 light=46 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:49.367 > [B] seq=35 T=27.1(avg 27.1) H=46.9 light=275 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:50.361 > [B] === ESPNOW nhan=36 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=26 | WiFi ch=1
+10:04:51.419 > [B] seq=36 T=27.1(avg 27.1) H=46.9 light=21 presence=1 anomaly=0 score=0.001 dht_fail=0
+10:04:53.471 > [B] seq=37 T=27.1(avg 27.1) H=46.9 light=330 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:04:57.566 > [B] seq=38 T=27.1(avg 27.1) H=46.9 light=31 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:04:57.566 > [B] seq=39 T=27.1(avg 27.1) H=46.9 light=157 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:04:59.610 > [B] seq=40 T=27.1(avg 27.1) H=46.9 light=170 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:00.610 > [B] === ESPNOW nhan=41 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=26 | WiFi ch=1
+10:05:01.655 > [B] seq=41 T=27.1(avg 27.1) H=46.9 light=6 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:03.708 > [B] seq=42 T=27.1(avg 27.1) H=46.9 light=119 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:05.756 > [B] seq=43 T=27.2(avg 27.2) H=46.9 light=171 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:07.760 > [B] seq=44 T=27.1(avg 27.2) H=46.8 light=5 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:09.768 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 27)
+10:05:09.850 > [B] seq=45 T=27.2(avg 27.2) H=46.8 light=114 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:10.849 > [B] === ESPNOW nhan=46 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=27 | WiFi ch=1
+10:05:11.863 > [B] seq=46 T=27.1(avg 27.1) H=46.8 light=267 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:13.907 > [B] seq=47 T=27.2(avg 27.1) H=46.8 light=44 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:15.958 > [B] seq=48 T=27.2(avg 27.2) H=46.8 light=68 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:18.002 > [B] seq=49 T=27.2(avg 27.2) H=46.8 light=207 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:20.041 > [B] seq=50 T=27.2(avg 27.2) H=46.8 light=126 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:21.045 > [B] === ESPNOW nhan=51 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=27 | WiFi ch=1
+10:05:22.101 > [B] seq=51 T=27.2(avg 27.2) H=46.8 light=1 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:24.146 > [B] seq=52 T=27.2(avg 27.2) H=46.8 light=62 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:26.196 > [B] seq=53 T=27.2(avg 27.2) H=46.8 light=135 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:28.242 > [B] seq=54 T=27.2(avg 27.2) H=46.7 light=263 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:30.289 > [B] seq=55 T=27.2(avg 27.2) H=46.7 light=86 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:31.289 > [B] === ESPNOW nhan=56 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=27 | WiFi ch=1
+10:05:32.334 > [B] seq=56 T=27.2(avg 27.2) H=46.7 light=0 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:34.385 > [B] seq=57 T=27.2(avg 27.2) H=46.7 light=78 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:36.431 > [B] seq=58 T=27.2(avg 27.2) H=46.8 light=109 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:38.478 > [B] seq=59 T=27.2(avg 27.2) H=46.7 light=237 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:40.475 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 28)
+10:05:40.515 > [B] seq=60 T=27.2(avg 27.2) H=46.7 light=270 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:41.525 > [B] === ESPNOW nhan=61 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=28 | WiFi ch=1
+10:05:42.573 > [B] seq=61 T=27.2(avg 27.2) H=46.7 light=89 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:44.611 > [B] seq=62 T=27.2(avg 27.2) H=46.7 light=50 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:46.654 > [B] seq=63 T=27.2(avg 27.2) H=46.7 light=0 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:48.710 > [B] seq=64 T=27.2(avg 27.2) H=46.7 light=25 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:50.752 > [B] seq=65 T=27.2(avg 27.2) H=46.6 light=157 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:51.758 > [B] === ESPNOW nhan=66 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=28 | WiFi ch=1
+10:05:52.801 > [B] seq=66 T=27.2(avg 27.2) H=46.7 light=101 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:54.842 > [B] seq=67 T=27.3(avg 27.2) H=46.6 light=303 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:56.910 > [B] seq=68 T=27.3(avg 27.3) H=46.7 light=87 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:05:58.945 > [B] seq=69 T=27.3(avg 27.3) H=46.6 light=1 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:01.010 > [B] seq=70 T=27.2(avg 27.3) H=46.6 light=120 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:01.995 > [B] === ESPNOW nhan=71 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=28 | WiFi ch=1
+10:06:03.053 > [B] seq=71 T=27.2(avg 27.2) H=46.6 light=123 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:05.101 > [B] seq=72 T=27.3(avg 27.2) H=46.6 light=223 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:07.145 > [B] seq=73 T=27.2(avg 27.3) H=46.6 light=31 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:09.172 > [B] seq=74 T=27.3(avg 27.3) H=46.7 light=94 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:11.181 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 29)
+10:06:11.242 > [B] seq=75 T=27.3(avg 27.3) H=46.7 light=302 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:12.239 > [B] === ESPNOW nhan=76 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=29 | WiFi ch=1
+10:06:13.289 > [B] seq=76 T=27.3(avg 27.3) H=46.6 light=45 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:15.332 > [B] seq=77 T=27.3(avg 27.3) H=46.6 light=51 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:17.368 > [B] seq=78 T=27.3(avg 27.3) H=46.6 light=294 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:19.400 > [B] seq=79 T=27.3(avg 27.3) H=46.6 light=97 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:21.483 > [B] seq=80 T=27.3(avg 27.3) H=46.6 light=105 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:22.479 > [B] === ESPNOW nhan=81 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=29 | WiFi ch=1
+10:06:23.509 > [B] seq=81 T=27.3(avg 27.3) H=46.6 light=109 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:25.556 > [B] seq=82 T=27.3(avg 27.3) H=46.5 light=71 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:27.602 > [B] seq=83 T=27.3(avg 27.3) H=46.6 light=143 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:29.678 > [B] seq=84 T=27.3(avg 27.3) H=46.5 light=73 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:31.724 > [B] seq=85 T=27.3(avg 27.3) H=46.5 light=61 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:32.718 > [B] === ESPNOW nhan=86 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=29 | WiFi ch=1
+10:06:33.734 > [B] seq=86 T=27.3(avg 27.3) H=46.5 light=168 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:35.821 > [B] seq=87 T=27.3(avg 27.3) H=46.5 light=11 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:37.870 > [B] seq=88 T=27.3(avg 27.3) H=46.5 light=309 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:39.887 > [B] seq=89 T=27.3(avg 27.3) H=46.5 light=46 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:41.879 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 30)
+10:06:41.969 > [B] seq=90 T=27.3(avg 27.3) H=46.6 light=68 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:42.970 > [B] === ESPNOW nhan=91 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=30 | WiFi ch=1
+10:06:44.012 > [B] seq=91 T=27.3(avg 27.3) H=46.5 light=115 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:46.021 > [B] seq=92 T=27.3(avg 27.3) H=46.5 light=5 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:48.064 > [B] seq=93 T=27.3(avg 27.3) H=46.5 light=151 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:50.125 > [B] seq=94 T=27.3(avg 27.3) H=46.5 light=110 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:52.206 > [B] seq=95 T=27.4(avg 27.3) H=46.4 light=38 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:53.204 > [B] === ESPNOW nhan=96 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=30 | WiFi ch=1
+10:06:54.201 > [B] seq=96 T=27.4(avg 27.4) H=46.5 light=263 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:56.264 > [B] seq=97 T=27.3(avg 27.4) H=46.5 light=122 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:06:58.301 > [B] seq=98 T=27.4(avg 27.4) H=46.4 light=4 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:00.358 > [B] seq=99 T=27.4(avg 27.4) H=46.4 light=261 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:02.446 > [B] seq=100 T=27.4(avg 27.4) H=46.4 light=125 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:03.435 > [B] === ESPNOW nhan=101 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=30 | WiFi ch=1
+10:07:04.448 > [B] seq=101 T=27.3(avg 27.3) H=46.4 light=0 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:06.497 > [B] seq=102 T=27.3(avg 27.3) H=46.4 light=241 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:08.544 > [B] seq=103 T=27.4(avg 27.4) H=46.4 light=91 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:10.581 > [B] seq=104 T=27.4(avg 27.4) H=46.4 light=7 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:12.592 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 31)
+10:07:12.637 > [B] seq=105 T=27.4(avg 27.4) H=46.4 light=71 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:14.679 > [B] === ESPNOW nhan=106 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=31 | WiFi ch=1
+10:07:14.679 > [B] seq=106 T=27.4(avg 27.4) H=46.4 light=294 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:16.737 > [B] seq=107 T=27.4(avg 27.4) H=46.3 light=157 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:18.776 > [B] seq=108 T=27.4(avg 27.4) H=46.3 light=5 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:20.810 > [B] seq=109 T=27.4(avg 27.4) H=46.3 light=43 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:22.873 > [B] seq=110 T=27.4(avg 27.4) H=46.4 light=295 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:23.873 > [B] === ESPNOW nhan=111 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=31 | WiFi ch=1
+10:07:24.919 > [B] seq=111 T=27.4(avg 27.4) H=46.3 light=201 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:26.969 > [B] seq=112 T=27.4(avg 27.4) H=46.3 light=17 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:29.018 > [B] seq=113 T=27.4(avg 27.4) H=46.3 light=82 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:31.061 > [B] seq=114 T=27.4(avg 27.4) H=46.3 light=303 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:33.111 > [B] seq=115 T=27.4(avg 27.4) H=46.3 light=99 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:34.110 > [B] === ESPNOW nhan=116 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=31 | WiFi ch=1
+10:07:35.144 > [B] seq=116 T=27.4(avg 27.4) H=46.3 light=13 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:37.210 > [B] seq=117 T=27.4(avg 27.4) H=46.3 light=234 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:39.244 > [B] seq=118 T=27.4(avg 27.4) H=46.3 light=140 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:41.294 > [B] seq=119 T=27.4(avg 27.4) H=46.2 light=3 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:43.303 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 32)
+10:07:43.352 > [B] seq=120 T=27.4(avg 27.4) H=46.2 light=159 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:44.352 > [B] === ESPNOW nhan=121 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=32 | WiFi ch=1
+10:07:45.396 > [B] seq=121 T=27.4(avg 27.4) H=46.2 light=91 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:47.453 > [B] seq=122 T=27.4(avg 27.4) H=46.2 light=0 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:49.498 > [B] seq=123 T=27.4(avg 27.4) H=46.2 light=262 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:51.541 > [B] seq=124 T=27.4(avg 27.4) H=46.2 light=74 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:53.582 > [B] seq=125 T=27.4(avg 27.4) H=46.2 light=44 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:54.586 > [B] === ESPNOW nhan=126 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=32 | WiFi ch=1
+10:07:55.642 > [B] seq=126 T=27.4(avg 27.4) H=46.2 light=190 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:57.677 > [B] seq=127 T=27.4(avg 27.4) H=46.2 light=7 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:07:59.731 > [B] seq=128 T=27.4(avg 27.4) H=46.2 light=223 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:01.788 > [B] seq=129 T=27.4(avg 27.4) H=46.1 light=73 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:03.817 > [B] seq=130 T=27.4(avg 27.4) H=46.1 light=41 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:04.817 > [B] === ESPNOW nhan=131 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=32 | WiFi ch=1
+10:08:05.867 > [B] seq=131 T=27.4(avg 27.4) H=46.1 light=171 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:07.917 > [B] seq=132 T=27.4(avg 27.4) H=46.1 light=0 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:09.968 > [B] seq=133 T=27.4(avg 27.4) H=46.1 light=276 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:12.018 > [B] seq=134 T=27.4(avg 27.4) H=46.1 light=91 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:14.017 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 33)
+10:08:14.067 > [B] seq=135 T=27.4(avg 27.4) H=46.1 light=51 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:15.067 > [B] === ESPNOW nhan=136 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=33 | WiFi ch=1
+10:08:16.117 > [B] seq=136 T=27.4(avg 27.4) H=46.1 light=181 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:20.205 > [B] seq=137 T=27.4(avg 27.4) H=46.0 light=5 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:20.222 > [B] seq=138 T=27.4(avg 27.4) H=46.0 light=181 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:22.267 > [B] seq=139 T=27.4(avg 27.4) H=46.0 light=84 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:24.311 > [B] seq=140 T=27.4(avg 27.4) H=46.0 light=13 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:25.307 > [B] === ESPNOW nhan=141 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=33 | WiFi ch=1
+10:08:26.360 > [B] seq=141 T=27.4(avg 27.4) H=46.0 light=315 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:28.404 > [B] seq=142 T=27.4(avg 27.4) H=46.1 light=69 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:30.458 > [B] seq=143 T=27.4(avg 27.4) H=46.0 light=45 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:32.502 > [B] seq=144 T=27.4(avg 27.4) H=46.1 light=286 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:34.549 > [B] seq=145 T=27.4(avg 27.4) H=46.1 light=55 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:35.551 > [B] === ESPNOW nhan=146 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=33 | WiFi ch=1
+10:08:36.600 > [B] seq=146 T=27.4(avg 27.4) H=46.1 light=109 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:38.613 > [B] seq=147 T=27.4(avg 27.4) H=46.1 light=297 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:40.653 > [B] seq=148 T=27.4(avg 27.4) H=46.1 light=74 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:42.703 > [B] seq=149 T=27.4(avg 27.4) H=46.1 light=95 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:44.702 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 34)
+10:08:44.753 > [B] seq=150 T=27.4(avg 27.4) H=46.0 light=228 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:45.745 > [B] === ESPNOW nhan=151 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=34 | WiFi ch=1
+10:08:46.800 > [B] seq=151 T=27.4(avg 27.4) H=46.0 light=91 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:48.839 > [B] seq=152 T=27.4(avg 27.4) H=46.0 light=5 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:50.894 > [B] seq=153 T=27.4(avg 27.4) H=46.0 light=100 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:52.937 > [B] seq=154 T=27.5(avg 27.4) H=45.9 light=126 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:54.981 > [B] seq=155 T=27.4(avg 27.4) H=46.0 light=11 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:55.985 > [B] === ESPNOW nhan=156 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=34 | WiFi ch=1
+10:08:57.023 > [B] seq=156 T=27.4(avg 27.4) H=46.0 light=99 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:08:59.082 > [B] seq=157 T=27.4(avg 27.4) H=46.0 light=169 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:01.120 > [B] seq=158 T=27.4(avg 27.4) H=46.0 light=4 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:03.170 > [B] seq=159 T=27.4(avg 27.4) H=46.0 light=202 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:05.214 > [B] seq=160 T=27.4(avg 27.4) H=46.0 light=91 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:06.210 > [B] === ESPNOW nhan=161 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=34 | WiFi ch=1
+10:09:09.311 > [B] seq=161 T=27.4(avg 27.4) H=46.0 light=8 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:09.311 > [B] seq=162 T=27.4(avg 27.4) H=46.0 light=293 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:11.354 > [B] seq=163 T=27.4(avg 27.4) H=46.0 light=89 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:13.411 > [B] seq=164 T=27.4(avg 27.4) H=46.0 light=35 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:15.407 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 35)
+10:09:15.464 > [B] seq=165 T=27.4(avg 27.4) H=46.0 light=292 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:16.456 > [B] === ESPNOW nhan=166 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=35 | WiFi ch=1
+10:09:17.506 > [B] seq=166 T=27.4(avg 27.4) H=45.9 light=171 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:19.537 > [B] seq=167 T=27.4(avg 27.4) H=45.9 light=1 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:21.586 > [B] seq=168 T=27.4(avg 27.4) H=46.0 light=222 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:23.635 > [B] seq=169 T=27.4(avg 27.4) H=45.9 light=86 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:25.698 > [B] seq=170 T=27.4(avg 27.4) H=45.9 light=3 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:26.689 > [B] === ESPNOW nhan=171 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=35 | WiFi ch=1
+10:09:27.744 > [B] seq=171 T=27.4(avg 27.4) H=45.9 light=117 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:29.785 > [B] seq=172 T=27.4(avg 27.4) H=45.9 light=92 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:33.881 > [B] seq=173 T=27.4(avg 27.4) H=45.9 light=51 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:33.882 > [B] seq=174 T=27.4(avg 27.4) H=46.0 light=203 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:35.930 > [B] seq=175 T=27.4(avg 27.4) H=46.0 light=77 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:36.936 > [B] === ESPNOW nhan=176 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=35 | WiFi ch=1
+10:09:37.992 > [B] seq=176 T=27.4(avg 27.4) H=45.9 light=53 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:40.037 > [B] seq=177 T=27.4(avg 27.4) H=46.0 light=105 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:42.069 > [B] seq=178 T=27.4(avg 27.4) H=45.9 light=35 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:44.102 > [B] seq=179 T=27.4(avg 27.4) H=45.9 light=137 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:46.116 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 36)
+10:09:46.184 > [B] seq=180 T=27.4(avg 27.4) H=45.9 light=31 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:47.176 > [B] === ESPNOW nhan=181 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=36 | WiFi ch=1
+10:09:48.213 > [B] seq=181 T=27.4(avg 27.4) H=46.0 light=102 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:50.246 > [B] seq=182 T=27.4(avg 27.4) H=46.0 light=56 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:52.323 > [B] seq=183 T=27.4(avg 27.4) H=46.0 light=124 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:54.344 > [B] seq=184 T=27.4(avg 27.4) H=45.9 light=46 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:56.407 > [B] seq=185 T=27.4(avg 27.4) H=46.0 light=151 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:09:57.407 > [B] === ESPNOW nhan=186 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=36 | WiFi ch=1
+10:09:58.455 > [B] seq=186 T=27.4(avg 27.4) H=46.0 light=111 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:00.519 > [B] seq=187 T=27.4(avg 27.4) H=45.9 light=44 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:02.535 > [B] seq=188 T=27.4(avg 27.4) H=45.9 light=308 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:04.614 > [B] seq=189 T=27.4(avg 27.4) H=45.9 light=53 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:06.661 > [B] seq=190 T=27.4(avg 27.4) H=45.9 light=135 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:07.664 > [B] === ESPNOW nhan=191 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=36 | WiFi ch=1
+10:10:08.678 > [B] seq=191 T=27.4(avg 27.4) H=45.8 light=47 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:10.757 > [B] seq=192 T=27.4(avg 27.4) H=45.8 light=151 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:12.804 > [B] seq=193 T=27.4(avg 27.4) H=45.9 light=287 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:14.819 > [B] seq=194 T=27.4(avg 27.4) H=45.9 light=40 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:16.821 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 37)
+10:10:16.903 > [B] seq=195 T=27.4(avg 27.4) H=45.9 light=70 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:17.903 > [B] === ESPNOW nhan=196 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=37 | WiFi ch=1
+10:10:18.916 > [B] seq=196 T=27.4(avg 27.4) H=45.9 light=315 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:20.997 > [B] seq=197 T=27.4(avg 27.4) H=45.9 light=37 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:23.014 > [B] seq=198 T=27.4(avg 27.4) H=45.9 light=115 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:25.052 > [B] seq=199 T=27.4(avg 27.4) H=45.9 light=205 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:27.104 > [B] seq=200 T=27.4(avg 27.4) H=45.9 light=92 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:29.147 > [B] === ESPNOW nhan=201 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=37 | WiFi ch=1
+10:10:29.147 > [B] seq=201 T=27.4(avg 27.4) H=45.9 light=61 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:31.197 > [B] seq=202 T=27.4(avg 27.4) H=45.8 light=104 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:33.244 > [B] seq=203 T=27.4(avg 27.4) H=45.8 light=261 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:35.277 > [B] seq=204 T=27.4(avg 27.4) H=45.8 light=36 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:37.327 > [B] seq=205 T=27.4(avg 27.4) H=45.8 light=59 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:38.326 > [B] === ESPNOW nhan=206 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=37 | WiFi ch=1
+10:10:39.379 > [B] seq=206 T=27.4(avg 27.4) H=45.8 light=91 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:41.429 > [B] seq=207 T=27.4(avg 27.4) H=45.8 light=285 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:43.479 > [B] seq=208 T=27.4(avg 27.4) H=45.8 light=52 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:45.519 > [B] seq=209 T=27.4(avg 27.4) H=45.8 light=0 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:47.522 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 38)
+10:10:47.562 > [B] seq=210 T=27.4(avg 27.4) H=45.8 light=41 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:48.566 > [B] === ESPNOW nhan=211 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=38 | WiFi ch=1
+10:10:49.617 > [B] seq=211 T=27.5(avg 27.4) H=45.7 light=115 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:51.665 > [B] seq=212 T=27.4(avg 27.4) H=45.7 light=149 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:53.713 > [B] seq=213 T=27.5(avg 27.4) H=45.7 light=298 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:55.748 > [B] seq=214 T=27.4(avg 27.4) H=45.7 light=155 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:57.807 > [B] seq=215 T=27.4(avg 27.4) H=45.7 light=69 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:10:58.819 > [B] === ESPNOW nhan=216 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=38 | WiFi ch=1
+10:10:59.844 > [B] seq=216 T=27.4(avg 27.4) H=45.7 light=69 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:01.892 > [B] seq=217 T=27.4(avg 27.4) H=45.6 light=19 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:03.947 > [B] seq=218 T=27.4(avg 27.4) H=45.6 light=0 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:06.005 > [B] seq=219 T=27.5(avg 27.4) H=45.6 light=5 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:08.054 > [B] seq=220 T=27.4(avg 27.4) H=45.6 light=11 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:09.044 > [B] === ESPNOW nhan=221 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=38 | WiFi ch=1
+10:11:10.087 > [B] seq=221 T=27.5(avg 27.4) H=45.6 light=22 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:12.134 > [B] seq=222 T=27.4(avg 27.5) H=45.6 light=35 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:14.184 > [B] seq=223 T=27.5(avg 27.4) H=45.6 light=40 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:16.246 > [B] seq=224 T=27.4(avg 27.4) H=45.6 light=53 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:18.244 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 39)
+10:11:18.285 > [B] seq=225 T=27.4(avg 27.4) H=45.6 light=148 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:19.281 > [B] === ESPNOW nhan=226 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=39 | WiFi ch=1
+10:11:20.329 > [B] seq=226 T=27.5(avg 27.5) H=45.6 light=46 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:24.422 > [B] seq=227 T=27.4(avg 27.5) H=45.6 light=58 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:24.422 > [B] seq=228 T=27.5(avg 27.4) H=45.6 light=77 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:26.475 > [B] seq=229 T=27.5(avg 27.5) H=45.6 light=107 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:28.518 > [B] seq=230 T=27.4(avg 27.5) H=45.6 light=75 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:29.523 > [B] === ESPNOW nhan=231 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=39 | WiFi ch=1
+10:11:32.613 > [B] seq=231 T=27.5(avg 27.5) H=45.6 light=99 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:32.613 > [B] seq=232 T=27.5(avg 27.5) H=45.6 light=153 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:34.661 > [B] seq=233 T=27.5(avg 27.5) H=45.6 light=119 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:36.723 > [B] seq=234 T=27.5(avg 27.5) H=45.6 light=182 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:38.740 > [B] seq=235 T=27.5(avg 27.5) H=45.6 light=301 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:39.736 > [B] === ESPNOW nhan=236 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=39 | WiFi ch=1
+10:11:40.803 > [B] seq=236 T=27.5(avg 27.5) H=45.6 light=299 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:42.851 > [B] seq=237 T=27.5(avg 27.5) H=45.7 light=187 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:44.914 > [B] seq=238 T=27.5(avg 27.5) H=45.6 light=152 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:46.961 > [B] seq=239 T=27.5(avg 27.5) H=45.7 light=39 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:48.962 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 40)
+10:11:49.003 > [B] seq=240 T=27.5(avg 27.5) H=45.6 light=11 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:50.008 > [B] === ESPNOW nhan=241 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=40 | WiFi ch=1
+10:11:51.042 > [B] seq=241 T=27.5(avg 27.5) H=45.6 light=56 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:53.092 > [B] seq=242 T=27.5(avg 27.5) H=45.6 light=79 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:55.153 > [B] seq=243 T=27.5(avg 27.5) H=45.6 light=84 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:57.202 > [B] seq=244 T=27.5(avg 27.5) H=45.6 light=239 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:11:59.236 > [B] seq=245 T=27.5(avg 27.5) H=45.6 light=157 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:00.236 > [B] === ESPNOW nhan=246 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=40 | WiFi ch=1
+10:12:01.289 > [B] seq=246 T=27.5(avg 27.5) H=45.6 light=37 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:03.338 > [B] seq=247 T=27.4(avg 27.4) H=45.6 light=23 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:05.383 > [B] seq=248 T=27.5(avg 27.4) H=45.6 light=93 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:07.410 > [B] seq=249 T=27.4(avg 27.4) H=45.6 light=303 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:09.453 > [B] seq=250 T=27.4(avg 27.4) H=45.6 light=37 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:10.449 > [B] === ESPNOW nhan=251 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=40 | WiFi ch=1
+10:12:11.495 > [B] seq=251 T=27.4(avg 27.4) H=45.6 light=47 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:13.541 > [B] seq=252 T=27.4(avg 27.4) H=45.6 light=263 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:15.585 > [B] seq=253 T=27.4(avg 27.4) H=45.6 light=95 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:17.629 > [B] seq=254 T=27.4(avg 27.4) H=45.6 light=61 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:19.631 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 41)
+10:12:19.686 > [B] seq=255 T=27.4(avg 27.4) H=45.7 light=311 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:20.681 > [B] === ESPNOW nhan=256 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=41 | WiFi ch=1
+10:12:21.732 > [B] seq=256 T=27.4(avg 27.4) H=45.7 light=0 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:23.776 > [B] seq=257 T=27.4(avg 27.4) H=45.7 light=103 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:25.834 > [B] seq=258 T=27.4(avg 27.4) H=45.6 light=46 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:27.870 > [B] seq=259 T=27.4(avg 27.4) H=45.7 light=71 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:29.910 > [B] seq=260 T=27.4(avg 27.4) H=45.7 light=219 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:30.918 > [B] === ESPNOW nhan=261 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=41 | WiFi ch=1
+10:12:31.965 > [B] seq=261 T=27.4(avg 27.4) H=45.7 light=16 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:34.021 > [B] seq=262 T=27.4(avg 27.4) H=45.7 light=252 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:36.064 > [B] seq=263 T=27.4(avg 27.4) H=45.7 light=12 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:38.105 > [B] seq=264 T=27.4(avg 27.4) H=45.7 light=117 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:40.149 > [B] seq=265 T=27.4(avg 27.4) H=45.7 light=137 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:41.155 > [B] === ESPNOW nhan=266 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=41 | WiFi ch=1
+10:12:42.205 > [B] seq=266 T=27.4(avg 27.4) H=45.7 light=164 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:44.245 > [B] seq=267 T=27.4(avg 27.4) H=45.7 light=249 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:46.294 > [B] seq=268 T=27.5(avg 27.4) H=45.7 light=101 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:50.345 > [B] seq=269 T=27.5(avg 27.5) H=45.7 light=99 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:50.345 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 42)
+10:12:50.389 > [B] seq=270 T=27.4(avg 27.4) H=45.6 light=107 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:51.400 > [B] === ESPNOW nhan=271 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=42 | WiFi ch=1
+10:12:52.448 > [B] seq=271 T=27.4(avg 27.4) H=45.6 light=55 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:54.498 > [B] seq=272 T=27.4(avg 27.4) H=45.6 light=91 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:56.526 > [B] seq=273 T=27.5(avg 27.4) H=45.6 light=179 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:12:58.579 > [B] seq=274 T=27.4(avg 27.4) H=45.6 light=3 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:00.640 > [B] seq=275 T=27.4(avg 27.4) H=45.6 light=103 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:02.680 > [B] === ESPNOW nhan=276 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=42 | WiFi ch=1
+10:13:02.680 > [B] seq=276 T=27.5(avg 27.5) H=45.6 light=293 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:04.736 > [B] seq=277 T=27.5(avg 27.5) H=45.6 light=45 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:06.770 > [B] seq=278 T=27.5(avg 27.5) H=45.6 light=5 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:08.837 > [B] seq=279 T=27.5(avg 27.5) H=45.7 light=82 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:10.877 > [B] seq=280 T=27.5(avg 27.5) H=46.3 light=312 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:11.889 > [B] === ESPNOW nhan=281 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=42 | WiFi ch=1
+10:13:12.935 > [B] seq=281 T=27.5(avg 27.5) H=46.5 light=43 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:14.980 > [B] seq=282 T=27.4(avg 27.5) H=46.3 light=7 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:17.031 > [B] seq=283 T=27.4(avg 27.4) H=46.3 light=98 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:19.055 > [B] seq=284 T=27.4(avg 27.4) H=46.2 light=302 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:21.055 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 43)
+10:13:21.101 > [B] seq=285 T=27.4(avg 27.4) H=46.2 light=81 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:22.102 > [B] === ESPNOW nhan=286 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=43 | WiFi ch=1
+10:13:23.175 > [B] seq=286 T=27.4(avg 27.4) H=46.1 light=9 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:25.214 > [B] seq=287 T=27.4(avg 27.4) H=46.1 light=41 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:29.280 > [B] seq=288 T=27.4(avg 27.4) H=46.1 light=133 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:29.280 > [B] seq=289 T=27.4(avg 27.4) H=46.1 light=270 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:31.333 > [B] seq=290 T=27.4(avg 27.4) H=46.1 light=185 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:32.334 > [B] === ESPNOW nhan=291 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=43 | WiFi ch=1
+10:13:33.377 > [B] seq=291 T=27.4(avg 27.4) H=46.1 light=41 presence=1 anomaly=0 score=0.002 dht_fail=0
+10:13:35.457 > [B] seq=292 T=27.4(avg 27.4) H=46.1 light=1 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:35.560 > [CTRL] fan=0 light=0 mode=offline node_a_online=1
+10:13:37.477 > [B] seq=293 T=27.4(avg 27.4) H=46.1 light=126 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:39.552 > [B] seq=294 T=27.4(avg 27.4) H=46.1 light=119 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:41.559 > [B] seq=295 T=27.4(avg 27.4) H=46.1 light=285 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:42.564 > [B] === ESPNOW nhan=296 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=43 | WiFi ch=1
+10:13:43.635 > [B] seq=296 T=27.4(avg 27.4) H=46.1 light=45 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:45.690 > [B] seq=297 T=27.4(avg 27.4) H=46.1 light=8 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:47.744 > [B] seq=298 T=27.4(avg 27.4) H=46.1 light=91 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:49.783 > [B] seq=299 T=27.4(avg 27.4) H=46.1 light=301 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:51.833 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 44)
+10:13:51.833 > [B] seq=300 T=27.4(avg 27.4) H=46.1 light=40 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:52.842 > [B] === ESPNOW nhan=301 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=44 | WiFi ch=1
+10:13:53.880 > [B] seq=301 T=27.5(avg 27.4) H=46.0 light=43 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:55.934 > [B] seq=302 T=27.4(avg 27.5) H=46.0 light=189 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:57.947 > [B] seq=303 T=27.4(avg 27.4) H=46.0 light=59 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:13:59.990 > [B] seq=304 T=27.4(avg 27.4) H=46.0 light=42 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:02.036 > [B] seq=305 T=27.5(avg 27.5) H=46.0 light=262 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:03.027 > [B] === ESPNOW nhan=306 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=44 | WiFi ch=1
+10:14:04.086 > [B] seq=306 T=27.4(avg 27.4) H=46.0 light=121 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:06.133 > [B] seq=307 T=27.4(avg 27.4) H=46.0 light=60 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:10.216 > [B] seq=308 T=27.4(avg 27.4) H=46.0 light=312 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:10.216 > [B] seq=309 T=27.5(avg 27.5) H=46.0 light=28 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:12.265 > [B] seq=310 T=27.5(avg 27.5) H=46.0 light=83 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:13.271 > [B] === ESPNOW nhan=311 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=44 | WiFi ch=1
+10:14:14.319 > [B] seq=311 T=27.5(avg 27.5) H=46.0 light=227 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:16.363 > [B] seq=312 T=27.4(avg 27.5) H=45.9 light=1 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:18.417 > [B] seq=313 T=27.5(avg 27.5) H=45.9 light=100 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:20.452 > [B] seq=314 T=27.5(avg 27.5) H=45.9 light=72 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:22.497 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 45)
+10:14:22.497 > [B] seq=315 T=27.4(avg 27.5) H=46.0 light=54 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:23.503 > [B] === ESPNOW nhan=316 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=45 | WiFi ch=1
+10:14:24.550 > [B] seq=316 T=27.5(avg 27.5) H=46.0 light=286 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:26.601 > [B] seq=317 T=27.5(avg 27.5) H=46.0 light=5 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:28.647 > [B] seq=318 T=27.5(avg 27.5) H=46.0 light=275 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:30.689 > [B] seq=319 T=27.4(avg 27.4) H=46.0 light=3 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:32.746 > [B] seq=320 T=27.5(avg 27.5) H=46.0 light=309 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:33.739 > [B] === ESPNOW nhan=321 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=45 | WiFi ch=1
+10:14:34.798 > [B] seq=321 T=27.5(avg 27.5) H=46.0 light=38 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:36.830 > [B] seq=322 T=27.5(avg 27.5) H=46.0 light=107 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:38.889 > [B] seq=323 T=27.5(avg 27.5) H=46.0 light=142 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:40.937 > [B] seq=324 T=27.5(avg 27.5) H=46.0 light=82 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:42.984 > [B] seq=325 T=27.5(avg 27.5) H=46.0 light=83 presence=0 anomaly=0 score=0.002 dht_fail=0
+10:14:43.976 > [B] === ESPNOW nhan=326 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=45 | WiFi ch=1
+10:14:52.981 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 46)
+10:14:53.163 > [B] node_a_online = false
+10:14:53.163 > [CTRL] fan=0 light=0 mode=offline node_a_online=0
+10:14:53.546 > [LCD] Node A mat ket noi
+10:14:53.984 > [B] === ESPNOW nhan=326 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=46 | WiFi ch=1
+10:15:03.973 > [B] === ESPNOW nhan=326 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=46 | WiFi ch=1
+10:15:13.973 > [B] === ESPNOW nhan=326 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=46 | WiFi ch=1
+10:15:22.978 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 47)
+10:15:23.983 > [B] === ESPNOW nhan=326 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=47 | WiFi ch=1
+10:15:33.986 > [B] === ESPNOW nhan=326 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=47 | WiFi ch=1
+10:15:43.972 > [B] === ESPNOW nhan=326 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=47 | WiFi ch=1
+10:15:52.986 > [B] Gui PKT_CONFIG empty_timeout=600 s (lan 48)
+10:15:53.986 > [B] === ESPNOW nhan=326 mat=0 trung=0 loss=0.00% | ghep_cap=2 A_reset=1 bad=0 qfull=0 cfg_sent=48 | WiFi ch=1

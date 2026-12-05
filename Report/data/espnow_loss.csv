@@ -1,0 +1,4 @@
+muc,khoang_cach_m,bat_dau,ket_thuc,thoi_gian_s,goi_gui,goi_nhan,goi_mat,goi_trung,loss_pct,ghi_chu
+gan,0.3,,,,396,396,0,0,0.0,"lab 29/11: Node A seq 396 sent_ok 396 resend 0, 2 board cung ban"
+5m,5,09:52:13,10:02:17,604,295,295,0,0,0.0,"cung phong, nhin thay nhau"
+goc_xa,10,10:03:48,10:12:51,543,265,265,0,0,0.0,goc xa nhat phong

@@ -1,0 +1,5 @@
+# #81 lab 5/12. Gio lay o DAU dong "[B] === ESPNOW" (dong ho laptop), HH:MM:SS.
+# muc     khoang_cach_m  bat_dau   ket_thuc  ghi chu (vat can, vi tri)
+gan       0.3            so 396 0 0           lab 29/11: Node A seq 396 sent_ok 396 resend 0, 2 board cung ban
+5m        5              09:52:13  10:02:17  cung phong, nhin thay nhau
+goc_xa    10             10:03:48  10:12:51  goc xa nhat phong
