@@ -3,52 +3,70 @@
 % ---------------------------------------------------------------------
 % NGUOI VIET : Minh (CHI Minh sua file nay), issue #30, #79
 % NAM O      : Muc 4.2 "Ket qua do dac" (04-do-dac.tex \input file nay)
-% HAN        : so do + nhap 20:00 CN 6/12 (TASKS_W4 muc 6, 7). Khong gia han.
 %
-% CACH DO   : Ma tran nham lan tren tap test (#30) + log [ML] tren Node A lab 29/11 (#79).
-% SO LIEU THO: Report/data/tinyml.csv (push main). File *_fake.csv KHONG dung.
-%
-% HUONG DAN CUA THAY (Chuong 4): moi phep do lap lai nhieu lan, bao cao
-%   TRUNG BINH, NHO NHAT, LON NHAT; bieu dien bang BANG kem BIEU DO; so
-%   sanh voi muc tieu o Muc 1.3; giai thich truong hop chua dat.
-%
-% MOI PHEP DO CO 3 PHAN (\paragraph): Cach do / Ket qua / Nhan xet.
-%   Ket qua: bang so lieu (mau ben duoi) + bieu do neu co (anh PNG ve tu
-%   CSV, dat trong figures/do_dac/). Bang 4.1 (ch4_tong_hop.tex) do script
-%   App/IOT/tools/summarize_measure.py tu sinh tu CSV, khong can gui ai.
+% CACH DO   : Do chinh xac: App/IOT/ai/train/check_model.py chay dung file .tflite
+%             (model 22f8a28, train lai tai lab 29/11) tren tap test mqtt_20261119_sang2.csv.
+%             Thoi gian suy luan: log Node A 5/12 13:39-13:50 (pio device monitor -f time
+%             -f log2file), 330 lan suy luan, model 22f8a28 (dong mean T 27.972 dau log).
+% SO LIEU THO: Report/data/tinyml.csv (dong 1 = do chinh xac, dong 2-331 = 330 lan suy
+%             luan tach tu Report/data/tinyml_log/a_20261205.log). summarize_measure.py doc
+%             2 cot accuracy_pct, inference_ms (o trong bo qua).
 %
 % NHAN \label: GIU NGUYEN sec:do-tinyml (Bang 4.1 va Muc 4.3 dung \ref).
 % CAP TIEU DE: \subsubsection (ra 4.2.x), chia nho dung \paragraph.
-%
-% QUY DINH CHUNG (TASKS_W4 muc 7):
-%   - Chi ky tu go duoc tren ban phim: "->", "-", "...". Giong sinh vien.
-%   - Dau % trong LaTeX phai viet \% (khong thi mat ca phan sau dong).
-%   - Chi dung lenh co trong mau (xem Report/README.md).
-%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
 % =====================================================================
 
 \subsubsection{Độ chính xác và thời gian suy luận TinyML}
 \label{sec:do-tinyml}
 
 \paragraph{Cách đo}
-\todo{Bố trí thiết bị, công cụ, số lần đo, điều kiện}
+Phép đo kiểm tra mục tiêu 6 ở Mục \ref{sec:muc-tieu}: mô hình TinyML trên Node A đạt độ chính xác từ 90\% trở lên trên tập test, thời gian một lần dự đoán dưới 10 ms. Mô hình giống cấu trúc trong tài liệu của môn: đầu vào nhiệt độ, độ ẩm đã chuẩn hóa, một lớp Dense 8 ReLU, một lớp Dense 1 sigmoid, tổng 33 tham số, file \texttt{.tflite} 1848 byte (Mục \ref{sec:t04}). Score từ 0.5 trở lên là bất thường (nhãn 1). Mô hình dùng trong báo cáo là bản huấn luyện lại tại lab ngày 29/11 (commit 22f8a28).
+
+\textbf{Độ chính xác.} Tập test là file \texttt{mqtt\_20261119\_sang2.csv} (363 mẫu: 144 nhãn 0, 219 nhãn 1), thu ở một buổi riêng và không đưa vào tập huấn luyện, để kết quả phản ánh dữ liệu mô hình chưa thấy. Script \texttt{check\_model.py} (thư mục \texttt{App/IOT/ai/train}) chạy đúng file \texttt{.tflite} sẽ nạp lên Node A, không chạy model Keras, nên kiểm cả bước chuyển đổi. Script cũng kiểm mảng byte trong file \texttt{.h} giống hệt file \texttt{.tflite}.
+
+\textbf{Thời gian suy luận.} Node A đo thời gian mỗi lần gọi mô hình bằng \texttt{micros()} (chỉ tính bước \texttt{Invoke()}, không tính chuẩn hóa đầu vào) và in ra Serial: mỗi lần một dòng \texttt{[ML] score ... (... us)}, cứ 10 giây một dòng thống kê cộng dồn \texttt{[ML] thong ke: n=... tb=... us max=... us}. Ngày 5/12 em nạp Node A với firmware và model trên main, ghi log Serial ra file (\texttt{pio device monitor -f time -f log2file}) trong khoảng 11 phút (13:39:27 - 13:50:40), được 330 lần suy luận (ESP32-S3, mỗi 2 giây chạy một lần). Dòng đầu log có \texttt{mean T 27.972 std 2.190}, đúng hằng số chuẩn hóa của model trên main. Log lưu ở \texttt{Report/data/tinyml\_log/a\_20261205.log}, mỗi lần suy luận một dòng trong \texttt{tinyml.csv}.
 
 \paragraph{Kết quả}
-\begin{table}[H]\centering\caption{\todo{Kết quả đo độ chính xác và thời gian suy luận TinyML}}\label{tab:tinyml}
-\begin{tabular}{|c|c|}
-\hline Chỉ số & Giá trị \\ \hline
-\todo{...} & \todo{...} \\ \hline
+Bảng \ref{tab:tinyml-cm} là ma trận nhầm lẫn trên tập test, Bảng \ref{tab:tinyml} tổng hợp các chỉ số. Số liệu thô nằm trong file \texttt{tinyml.csv} (thư mục \texttt{Report/data}).
+
+\begin{table}[H]\centering\caption{Ma trận nhầm lẫn của mô hình TinyML trên tập test (363 mẫu)}\label{tab:tinyml-cm}
+\begin{tabular}{|c|c|c|}
+\hline & Dự đoán 0 (bình thường) & Dự đoán 1 (bất thường) \\ \hline
+Nhãn thật 0 & 144 & 0 \\ \hline
+Nhãn thật 1 & 2 & 217 \\ \hline
 \end{tabular}
 \end{table}
 
-% Bieu do (neu co), bo comment khi da co anh:
-% \begin{figure}[H]\centering
-% \includegraphics[width=0.8\linewidth]{do_dac/tinyml}
-% \caption{...}\label{fig:tinyml}
-% \end{figure}
+\begin{table}[H]\centering\caption{Kết quả đo độ chính xác và thời gian suy luận TinyML}\label{tab:tinyml}
+\begin{tabular}{|l|c|c|}
+\hline Chỉ số & Giá trị & Mục tiêu \\ \hline
+Độ chính xác trên tập test & 361/363 = 99.45\% & >= 90\% \\ \hline
+Recall nhãn 1 (bắt được bất thường) & 217/219 = 99.1\% & - \\ \hline
+Báo nhầm trên tập test (nhãn 0 thành 1) & 0/144 = 0\% & - \\ \hline
+Thời gian suy luận (330 lần) & TB 148 us, min 133 us, max 255 us & < 10 ms \\ \hline
+\end{tabular}
+\end{table}
+
+Hình \ref{fig:tinyml-boot} là đầu log: model 1848 byte, tensor arena dùng 688/8192 byte, hai mẫu tự kiểm đều PASS. Hình \ref{fig:tinyml-thong-ke} là cuối log, dòng thống kê \texttt{n=320 tb=147 us max=255 us} (dòng cuối cùng trong file là \texttt{n=330}, cùng TB và max). Trong 330 lần chỉ có 2 lần trên 200 us (221 us và 255 us), trung vị 149 us.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{do_dac/tinyml_boot}
+\caption{Đầu log Node A ngày 5/12: model trên main, tự kiểm PASS}\label{fig:tinyml-boot}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{do_dac/tinyml_thong_ke}
+\caption{Cuối log Node A ngày 5/12: thống kê thời gian suy luận}\label{fig:tinyml-thong-ke}
+\end{figure}
 
 \paragraph{Nhận xét}
-\todo{1-3 câu: đạt hay chưa đạt mục tiêu, vì sao}
+Độ chính xác 99.45\% trên tập test và thời gian suy luận trung bình 0.148 ms (lớn nhất 0.255 ms, thấp hơn mục tiêu 10 ms khoảng 39 lần), nên \textbf{đạt} mục tiêu 6. Mô hình nhỏ (33 tham số) nên chạy rất nhanh, gần như không ảnh hưởng chu kỳ đọc cảm biến 2 giây của Node A.
+
+Giới hạn: độ chính xác cao trên tập test chưa có nghĩa là chạy đúng ở mọi điều kiện phòng, vì dữ liệu nhãn 0 (phòng bình thường) chỉ có ở một số khoảng nhiệt độ đã thu.
+\begin{itemize}
+  \item Lab 29/11, phòng máy lạnh khoảng 25 °C: model trước (chưa có dữ liệu 25 °C) báo nhầm 610/1044 mẫu (58.4\%) trong 10:16-10:51. Nhóm thu thêm dữ liệu nhãn 0 ở 25 °C, huấn luyện lại tại lab, model mới ra score 0.000 ở 24.9 °C (ảnh lab 29/11 trong minh chứng PR T04).
+  \item Ngày 5/12, phòng nóng: lúc quay video (khoảng 29.4 °C, độ ẩm khoảng 49\%) model báo bất thường dù không có tác động. Trong log đo thời gian ở trên (13:39-13:50, nhiệt độ 29.7-30.1 °C, độ ẩm 46.2-53.6\%, không chạm vào cảm biến) cả 330/330 lần đều ra \texttt{anomaly 1}, score 0.685-0.970. Nguyên nhân là dữ liệu nhãn 0 chưa có mẫu phòng nóng gần 30 °C. Cách khắc phục là thu thêm dữ liệu nhãn 0 ở nhiều thời điểm trong ngày rồi huấn luyện lại, việc này nhóm chưa làm trong phạm vi bài.
+\end{itemize}
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: <cong cu> - <dung cho viec gi trong phan nay>
+% AI: Claude - soan nhap doan van phan nay tu output check_model.py, log Node A 5/12; Minh kiem lai so lieu.

@@ -3,52 +3,73 @@
 % ---------------------------------------------------------------------
 % NGUOI VIET : Minh (CHI Minh sua file nay), issue #81
 % NAM O      : Muc 4.2 "Ket qua do dac" (04-do-dac.tex \input file nay)
-% HAN        : so do + nhap 20:00 CN 6/12 (TASKS_W4 muc 6, 7). Khong gia han.
 %
-% CACH DO   : 3 muc khoang cach (gan: log lab 29/11; 7 m; khac phong), moi muc khoang 10 phut. Ghi: so goi gui, gui thanh cong, so lan gui lai, ti le mat truoc va sau gui lai.
-% SO LIEU THO: Report/data/espnow_loss.csv (push main). File *_fake.csv KHONG dung.
+% CACH DO   : 3 muc khoang cach: gan 0.3 m (so lab 29/11), 5 m, goc xa nhat phong
+%             (khoang 10 m). Moi muc khoang 10 phut. Do phia Node B (log Serial).
+%             (Bo muc khac phong vi laptop + Node B phai dung yen, Minh chot 04/12.)
+% SO LIEU THO: Report/data/espnow_loss.csv, Report/data/espnow_loss_log/b_20261205.log (+.txt)
+%             Script: App/IOT/tools/espnow_loss.py. Minh chung: PR #98 (lab 5/12).
 %
 % HUONG DAN CUA THAY (Chuong 4): moi phep do lap lai nhieu lan, bao cao
 %   TRUNG BINH, NHO NHAT, LON NHAT; bieu dien bang BANG kem BIEU DO; so
 %   sanh voi muc tieu o Muc 1.3; giai thich truong hop chua dat.
-%
-% MOI PHEP DO CO 3 PHAN (\paragraph): Cach do / Ket qua / Nhan xet.
-%   Ket qua: bang so lieu (mau ben duoi) + bieu do neu co (anh PNG ve tu
-%   CSV, dat trong figures/do_dac/). Bang 4.1 (ch4_tong_hop.tex) do script
-%   App/IOT/tools/summarize_measure.py tu sinh tu CSV, khong can gui ai.
+%   (Ca 3 muc deu 0 % nen khong ve bieu do cot, dung bang + anh log.)
 %
 % NHAN \label: GIU NGUYEN sec:do-espnow (Bang 4.1 va Muc 4.3 dung \ref).
 % CAP TIEU DE: \subsubsection (ra 4.2.x), chia nho dung \paragraph.
-%
-% QUY DINH CHUNG (TASKS_W4 muc 7):
-%   - Chi ky tu go duoc tren ban phim: "->", "-", "...". Giong sinh vien.
-%   - Dau % trong LaTeX phai viet \% (khong thi mat ca phan sau dong).
-%   - Chi dung lenh co trong mau (xem Report/README.md).
-%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
 % =====================================================================
 
 \subsubsection{Tỉ lệ mất gói ESP-NOW theo khoảng cách}
 \label{sec:do-espnow}
 
 \paragraph{Cách đo}
-\todo{Bố trí thiết bị, công cụ, số lần đo, điều kiện}
+Phép đo kiểm tra mục tiêu 1 ở Mục \ref{sec:muc-tieu}: tỉ lệ mất gói ESP-NOW từ Node A đến Node B dưới 1\% trong phạm vi một phòng học. Node A gửi một gói mỗi 2 giây bằng ESP-NOW unicast, gói lỗi được gửi lại tối đa 3 lần (Mục \ref{sec:t06}). Mỗi gói mang số thứ tự \texttt{seq} tăng dần, nên Node B biết gói nào không tới khi \texttt{seq} bị nhảy cóc.
+
+Bố trí: laptop (broker, Gateway), Node B và điện thoại phát hotspot đặt cố định một chỗ trong suốt buổi đo, Wi-Fi channel 1. Node B cắm laptop, log Serial được ghi ra file bằng lệnh \texttt{pio device monitor -f time -f log2file} (mỗi dòng có giờ của laptop). Node A cùng cảm biến DHT20 được cấp nguồn bằng củ sạc riêng và chỉ di chuyển Node A tới từng vị trí. Cứ 10 giây Node B in một dòng thống kê cộng dồn:
+\begin{itemize}
+  \item \texttt{nhan}: số gói mới nhận được.
+  \item \texttt{mat}: số gói bị nhảy cóc \texttt{seq}, tức gói Node A đã bỏ sau khi gửi lại hết lượt (mất thật).
+  \item \texttt{trung}: số gói nhận hai lần (dữ liệu đã tới nhưng ACK về Node A bị mất nên Node A gửi lại).
+  \item \texttt{A\_reset}: số lần Node A khởi động lại. Mỗi lần Node A cắm lại nguồn thì các bộ đếm trên về 0.
+\end{itemize}
+
+Số liệu một mức là hiệu giữa dòng thống kê cuối và dòng đầu trong khoảng đo, khoảng đo chọn sau lúc Node A cắm lại nguồn. Tỉ lệ mất = mất / (nhận + mất). Phần tính toán do script \texttt{espnow\_loss.py} (thư mục \texttt{App/IOT/tools}) làm từ file log, kết quả ghi vào file \texttt{espnow\_loss.csv} (thư mục \texttt{Report/data}).
+
+Các mức khoảng cách (khoảng cách ước lượng, cùng phòng lab):
+\begin{itemize}
+  \item Gần, khoảng 0.3 m: hai board đặt cùng bàn, dùng số liệu buổi lab 29/11 (bộ đếm phía Node A: \texttt{seq} 396, gửi thành công 396, gửi lại 0).
+  \item 5 m: cùng phòng, hai node nhìn thấy nhau, đo khoảng 10 phút ngày 5/12.
+  \item Góc xa nhất phòng, khoảng 10 m: đo khoảng 9 phút ngày 5/12.
+\end{itemize}
 
 \paragraph{Kết quả}
-\begin{table}[H]\centering\caption{\todo{Kết quả đo tỉ lệ mất gói ESP-NOW theo khoảng cách}}\label{tab:espnow_loss}
-\begin{tabular}{|c|c|c|c|c|}
-\hline Khoảng cách & Gói gửi & Thành công & Gửi lại & Mất (\%) \\ \hline
-\todo{...} & \todo{...} & \todo{...} & \todo{...} & \todo{...} \\ \hline
+Bảng \ref{tab:espnow_loss} là số liệu ba mức, lấy từ \texttt{Report/data/espnow\_loss.csv}. Hình \ref{fig:espnow_loss} là dòng thống kê cuối của mức góc xa: bộ đếm cộng dồn \texttt{nhan=271}, trừ giá trị đầu khoảng đo (\texttt{nhan=6} lúc 10:03:48) ra 265 gói, \texttt{mat=0}, \texttt{trung=0}.
+
+\begin{table}[H]\centering\caption{Kết quả đo tỉ lệ mất gói ESP-NOW theo khoảng cách}\label{tab:espnow_loss}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline Mức & Khoảng cách & Thời gian đo & Gói gửi & Nhận & Mất & Mất (\%) \\ \hline
+Gần (29/11) & 0.3 m & - & 396 & 396 & 0 & 0.0 \\ \hline
+5 m & 5 m & 09:52:13 - 10:02:17 (604 s) & 295 & 295 & 0 & 0.0 \\ \hline
+Góc xa & 10 m & 10:03:48 - 10:12:51 (543 s) & 265 & 265 & 0 & 0.0 \\ \hline
 \end{tabular}
 \end{table}
 
-% Bieu do (neu co), bo comment khi da co anh:
-% \begin{figure}[H]\centering
-% \includegraphics[width=0.8\linewidth]{do_dac/espnow_loss}
-% \caption{...}\label{fig:espnow_loss}
-% \end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{do_dac/espnow_goc_xa}
+\caption{Log Node B cuối mức góc xa: \texttt{nhan=271 mat=0 trung=0}}\label{fig:espnow_loss}
+\end{figure}
+
+Tổng cộng 956 gói qua ba mức, không mất gói nào. Hai mức đo ngày 5/12 cũng không có gói trùng (\texttt{trung} = 0), nghĩa là trong khoảng đo không có lần nào ACK bị mất làm Node A phải gửi lại gói đã tới.
 
 \paragraph{Nhận xét}
-\todo{1-3 câu: đạt hay chưa đạt mục tiêu, vì sao}
+Tỉ lệ mất gói bằng 0\% ở cả ba mức, kể cả góc xa nhất phòng (khoảng 10 m, xa hơn mức 7 m đặt ra ở mục tiêu), nên \textbf{đạt} mục tiêu dưới 1\%. Ở Bảng 4.1, script tổng hợp coi ba dòng của CSV là ba lần đo, nên giá trị nhỏ nhất và lớn nhất ở đó là mức tốt nhất và xấu nhất theo khoảng cách (ở đây đều bằng 0), không phải ba lần lặp ở cùng một chỗ.
+
+Giới hạn của phép đo:
+\begin{itemize}
+  \item Mỗi mức chỉ đo một lần, khoảng 10 phút (khoảng 300 gói), nên một gói mất tương ứng khoảng 0.34\%. Kết quả 0\% cho biết tỉ lệ mất thấp, chưa đủ để khẳng định tỉ lệ mất chính xác khi chạy nhiều giờ.
+  \item Chỉ đo trong một phòng, không có vật cản lớn. Mức đặt Node A ở phòng khác không đo được vì laptop và Node B phải đứng yên để ghi log, khoảng cách là ước lượng.
+  \item Mức gần lấy từ buổi lab 29/11 và đếm phía Node A (gửi thành công theo ACK), hai mức còn lại đếm phía Node B. Cả hai cách đều cho số gói mất bằng 0.
+\end{itemize}
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: <cong cu> - <dung cho viec gi trong phan nay>
+% AI: Claude - soan nhap doan van phan nay tu CSV, log va ghi chu lab; Minh kiem lai so lieu.
