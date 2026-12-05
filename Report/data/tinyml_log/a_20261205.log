@@ -1,0 +1,869 @@
+13:39:24.289 > ===== NODE A =====
+13:39:24.289 > [WDT] reset_reason=POWERON
+13:39:24.289 > [ML] OK model 1848 byte, arena dung 688/8192 byte
+13:39:24.289 > [ML] mean T 27.972 std 2.190 | mean H 48.233 std 20.129 | nguong 0.50
+13:39:24.289 > [ML] tu kiem (29.0, 45.0) -> score 0.060 nhan 0 (mong doi 0), 138 us: PASS
+13:39:24.289 > [ML] tu kiem (31.5, 95.0) -> score 1.000 nhan 1 (mong doi 1), 46 us: PASS
+13:39:24.289 > [ML] tu kiem: PASS
+13:39:24.339 > [A] MAC Node A: A4:CB:8F:F1:EB:E8
+13:39:24.344 > [A] Quet tim 'Fluoxetine'...
+13:39:27.314 > [A] Hotspot o channel 1
+13:39:27.370 > [A] T: 29.7 H: 53.6 light: 3933 presence: 1 valid: 1 dht_fail: 0
+13:39:27.370 > [ML] score 0.970 anomaly 1 (154 us)
+13:39:29.406 > [A] T: 29.7 H: 52.2 light: 135 presence: 1 valid: 1 dht_fail: 0
+13:39:29.406 > [ML] score 0.943 anomaly 1 (135 us)
+13:39:31.454 > [A] T: 29.7 H: 51.6 light: 79 presence: 1 valid: 1 dht_fail: 0
+13:39:31.454 > [ML] score 0.925 anomaly 1 (151 us)
+13:39:32.329 > [A] Quet tim 'Fluoxetine'...
+13:39:33.499 > [A] T: 29.7 H: 51.4 light: 53 presence: 1 valid: 1 dht_fail: 0
+13:39:33.499 > [ML] score 0.916 anomaly 1 (166 us)
+13:39:35.546 > [A] T: 29.7 H: 52.2 light: 83 presence: 1 valid: 1 dht_fail: 0
+13:39:35.546 > [ML] score 0.945 anomaly 1 (153 us)
+13:39:35.546 > [ML] thong ke: n=5 tb=151 us max=166 us
+13:39:37.599 > [A] T: 29.7 H: 52.4 light: 156 presence: 1 valid: 1 dht_fail: 0
+13:39:37.599 > [ML] score 0.949 anomaly 1 (135 us)
+13:39:37.638 > [A] Hotspot o channel 1
+13:39:39.649 > [A] T: 29.7 H: 52.1 light: 75 presence: 1 valid: 1 dht_fail: 0
+13:39:39.649 > [ML] score 0.942 anomaly 1 (146 us)
+13:39:41.691 > [A] T: 29.7 H: 51.7 light: 90 presence: 1 valid: 1 dht_fail: 0
+13:39:41.691 > [ML] score 0.932 anomaly 1 (149 us)
+13:39:42.636 > [A] Quet tim 'Fluoxetine'...
+13:39:43.736 > [A] T: 29.7 H: 51.9 light: 71 presence: 1 valid: 1 dht_fail: 0
+13:39:43.736 > [ML] score 0.937 anomaly 1 (153 us)
+13:39:45.785 > [A] T: 29.7 H: 51.5 light: 90 presence: 1 valid: 1 dht_fail: 0
+13:39:45.785 > [ML] score 0.919 anomaly 1 (148 us)
+13:39:45.785 > [ML] thong ke: n=10 tb=149 us max=166 us
+13:39:47.547 > [A] Hotspot o channel 1
+13:39:47.831 > [A] T: 29.7 H: 51.9 light: 147 presence: 1 valid: 1 dht_fail: 0
+13:39:47.831 > [ML] score 0.936 anomaly 1 (139 us)
+13:39:49.876 > [A] T: 29.7 H: 52.3 light: 73 presence: 1 valid: 1 dht_fail: 0
+13:39:49.876 > [ML] score 0.948 anomaly 1 (148 us)
+13:39:51.923 > [A] T: 29.7 H: 52.3 light: 173 presence: 1 valid: 1 dht_fail: 0
+13:39:51.923 > [ML] score 0.948 anomaly 1 (134 us)
+13:39:52.535 > [A] Quet tim 'Fluoxetine'...
+13:39:53.970 > [A] T: 29.7 H: 53.0 light: 74 presence: 1 valid: 1 dht_fail: 0
+13:39:53.971 > [ML] score 0.962 anomaly 1 (157 us)
+13:39:56.007 > [A] T: 29.7 H: 52.5 light: 29 presence: 1 valid: 1 dht_fail: 0
+13:39:56.007 > [ML] score 0.952 anomaly 1 (151 us)
+13:39:56.007 > [ML] thong ke: n=15 tb=147 us max=166 us
+13:39:57.241 > [A] Hotspot o channel 1
+13:39:58.063 > [A] T: 29.7 H: 51.4 light: 61 presence: 1 valid: 1 dht_fail: 0
+13:39:58.064 > [ML] score 0.921 anomaly 1 (151 us)
+13:40:00.108 > [A] T: 29.7 H: 51.6 light: 70 presence: 1 valid: 1 dht_fail: 0
+13:40:00.108 > [ML] score 0.924 anomaly 1 (152 us)
+13:40:02.157 > [A] T: 29.7 H: 51.4 light: 85 presence: 1 valid: 1 dht_fail: 0
+13:40:02.338 > [ML] score 0.920 anomaly 1 (151 us)
+13:40:02.338 > [A] Quet tim 'Fluoxetine'...
+13:40:04.193 > [A] T: 29.7 H: 51.5 light: 181 presence: 1 valid: 1 dht_fail: 0
+13:40:04.193 > [ML] score 0.920 anomaly 1 (135 us)
+13:40:06.241 > [A] T: 29.7 H: 51.5 light: 93 presence: 1 valid: 1 dht_fail: 0
+13:40:06.241 > [ML] score 0.924 anomaly 1 (153 us)
+13:40:06.241 > [ML] thong ke: n=20 tb=148 us max=166 us
+13:40:08.290 > [A] Hotspot o channel 1
+13:40:08.290 > [A] T: 29.7 H: 51.2 light: 91 presence: 1 valid: 1 dht_fail: 0
+13:40:08.290 > [ML] score 0.913 anomaly 1 (189 us)
+13:40:10.339 > [A] T: 29.7 H: 51.4 light: 154 presence: 1 valid: 1 dht_fail: 0
+13:40:10.339 > [ML] score 0.919 anomaly 1 (135 us)
+13:40:12.354 > [A] Quet tim 'Fluoxetine'...
+13:40:12.370 > [A] T: 29.7 H: 50.3 light: 76 presence: 1 valid: 1 dht_fail: 0
+13:40:12.385 > [ML] score 0.868 anomaly 1 (255 us)
+13:40:14.430 > [A] T: 29.7 H: 49.5 light: 73 presence: 1 valid: 1 dht_fail: 0
+13:40:14.431 > [ML] score 0.820 anomaly 1 (152 us)
+13:40:16.473 > [A] T: 29.7 H: 49.4 light: 82 presence: 1 valid: 1 dht_fail: 0
+13:40:16.473 > [ML] score 0.810 anomaly 1 (154 us)
+13:40:16.473 > [ML] thong ke: n=25 tb=153 us max=255 us
+13:40:17.276 > [A] Hotspot o channel 1
+13:40:18.523 > [A] T: 29.7 H: 49.7 light: 168 presence: 1 valid: 1 dht_fail: 0
+13:40:18.523 > [ML] score 0.829 anomaly 1 (139 us)
+13:40:20.561 > [A] T: 29.7 H: 50.4 light: 43 presence: 1 valid: 1 dht_fail: 0
+13:40:20.561 > [ML] score 0.872 anomaly 1 (151 us)
+13:40:22.275 > [A] Quet tim 'Fluoxetine'...
+13:40:22.602 > [A] T: 29.7 H: 50.3 light: 87 presence: 1 valid: 1 dht_fail: 0
+13:40:22.602 > [ML] score 0.865 anomaly 1 (151 us)
+13:40:24.655 > [A] T: 29.7 H: 49.5 light: 72 presence: 0 valid: 1 dht_fail: 0
+13:40:24.655 > [ML] score 0.813 anomaly 1 (148 us)
+13:40:26.694 > [A] T: 29.7 H: 49.0 light: 109 presence: 0 valid: 1 dht_fail: 0
+13:40:26.694 > [ML] score 0.770 anomaly 1 (134 us)
+13:40:26.694 > [ML] thong ke: n=30 tb=152 us max=255 us
+13:40:27.584 > [A] Hotspot o channel 1
+13:40:28.752 > [A] T: 29.7 H: 48.9 light: 147 presence: 0 valid: 1 dht_fail: 0
+13:40:28.752 > [ML] score 0.753 anomaly 1 (139 us)
+13:40:30.788 > [A] T: 29.7 H: 48.8 light: 22 presence: 0 valid: 1 dht_fail: 0
+13:40:30.788 > [ML] score 0.753 anomaly 1 (150 us)
+13:40:34.882 > [A] Quet tim 'Fluoxetine'...
+13:40:34.882 > [A] T: 29.7 H: 48.6 light: 69 presence: 0 valid: 1 dht_fail: 0
+13:40:34.882 > [ML] score 0.732 anomaly 1 (151 us)
+13:40:34.882 > [A] T: 29.7 H: 48.6 light: 60 presence: 0 valid: 1 dht_fail: 0
+13:40:34.882 > [ML] score 0.734 anomaly 1 (149 us)
+13:40:36.932 > [A] T: 29.7 H: 48.6 light: 153 presence: 0 valid: 1 dht_fail: 0
+13:40:36.932 > [ML] score 0.730 anomaly 1 (138 us)
+13:40:36.932 > [ML] thong ke: n=35 tb=151 us max=255 us
+13:40:37.295 > [A] Hotspot o channel 1
+13:40:38.976 > [A] T: 29.7 H: 48.6 light: 23 presence: 0 valid: 1 dht_fail: 0
+13:40:38.976 > [ML] score 0.734 anomaly 1 (150 us)
+13:40:41.023 > [A] T: 29.7 H: 48.7 light: 63 presence: 0 valid: 1 dht_fail: 0
+13:40:41.023 > [ML] score 0.737 anomaly 1 (148 us)
+13:40:42.281 > [A] Quet tim 'Fluoxetine'...
+13:40:43.065 > [A] T: 29.7 H: 48.6 light: 89 presence: 0 valid: 1 dht_fail: 0
+13:40:43.065 > [ML] score 0.737 anomaly 1 (152 us)
+13:40:45.118 > [A] T: 29.7 H: 52.0 light: 141 presence: 0 valid: 1 dht_fail: 0
+13:40:45.118 > [ML] score 0.940 anomaly 1 (136 us)
+13:40:47.166 > [A] T: 29.8 H: 51.8 light: 150 presence: 0 valid: 1 dht_fail: 0
+13:40:47.166 > [ML] score 0.938 anomaly 1 (135 us)
+13:40:47.166 > [ML] thong ke: n=40 tb=150 us max=255 us
+13:40:47.192 > [A] Hotspot o channel 1
+13:40:49.209 > [A] T: 29.8 H: 50.9 light: 174 presence: 0 valid: 1 dht_fail: 0
+13:40:49.209 > [ML] score 0.903 anomaly 1 (135 us)
+13:40:51.259 > [A] T: 29.7 H: 49.9 light: 60 presence: 0 valid: 1 dht_fail: 0
+13:40:51.259 > [ML] score 0.842 anomaly 1 (149 us)
+13:40:52.199 > [A] Quet tim 'Fluoxetine'...
+13:40:53.297 > [A] T: 29.7 H: 49.1 light: 101 presence: 0 valid: 1 dht_fail: 0
+13:40:53.297 > [ML] score 0.779 anomaly 1 (135 us)
+13:40:55.340 > [A] T: 29.7 H: 48.9 light: 141 presence: 0 valid: 1 dht_fail: 0
+13:40:55.340 > [ML] score 0.762 anomaly 1 (135 us)
+13:40:56.901 > [A] Hotspot o channel 1
+13:40:57.388 > [A] T: 29.7 H: 48.7 light: 101 presence: 0 valid: 1 dht_fail: 0
+13:40:57.388 > [ML] score 0.748 anomaly 1 (134 us)
+13:40:57.388 > [ML] thong ke: n=45 tb=149 us max=255 us
+13:40:59.437 > [A] T: 29.7 H: 48.8 light: 184 presence: 0 valid: 1 dht_fail: 0
+13:40:59.437 > [ML] score 0.756 anomaly 1 (139 us)
+13:41:01.485 > [A] T: 29.7 H: 48.9 light: 62 presence: 0 valid: 1 dht_fail: 0
+13:41:01.485 > [ML] score 0.753 anomaly 1 (151 us)
+13:41:01.909 > [A] Quet tim 'Fluoxetine'...
+13:41:03.530 > [A] T: 29.7 H: 49.0 light: 75 presence: 0 valid: 1 dht_fail: 0
+13:41:03.530 > [ML] score 0.768 anomaly 1 (149 us)
+13:41:05.571 > [A] T: 29.7 H: 48.9 light: 21 presence: 0 valid: 1 dht_fail: 0
+13:41:05.571 > [ML] score 0.756 anomaly 1 (149 us)
+13:41:07.222 > [A] Hotspot o channel 1
+13:41:07.615 > [A] T: 29.7 H: 48.8 light: 67 presence: 0 valid: 1 dht_fail: 0
+13:41:07.615 > [ML] score 0.746 anomaly 1 (153 us)
+13:41:07.615 > [ML] thong ke: n=50 tb=148 us max=255 us
+13:41:09.662 > [A] T: 29.7 H: 48.5 light: 25 presence: 0 valid: 1 dht_fail: 0
+13:41:09.662 > [ML] score 0.715 anomaly 1 (151 us)
+13:41:11.719 > [A] T: 29.7 H: 48.4 light: 61 presence: 0 valid: 1 dht_fail: 0
+13:41:11.719 > [ML] score 0.706 anomaly 1 (148 us)
+13:41:12.210 > [A] Quet tim 'Fluoxetine'...
+13:41:13.751 > [A] T: 29.7 H: 48.4 light: 27 presence: 0 valid: 1 dht_fail: 0
+13:41:13.751 > [ML] score 0.714 anomaly 1 (148 us)
+13:41:15.811 > [A] T: 29.7 H: 48.4 light: 67 presence: 0 valid: 1 dht_fail: 0
+13:41:15.811 > [ML] score 0.723 anomaly 1 (147 us)
+13:41:17.854 > [A] Hotspot o channel 1
+13:41:17.854 > [A] T: 29.7 H: 48.3 light: 27 presence: 0 valid: 1 dht_fail: 0
+13:41:17.854 > [ML] score 0.699 anomaly 1 (149 us)
+13:41:17.854 > [ML] thong ke: n=55 tb=148 us max=255 us
+13:41:19.898 > [A] T: 29.7 H: 51.0 light: 61 presence: 0 valid: 1 dht_fail: 0
+13:41:19.898 > [ML] score 0.902 anomaly 1 (148 us)
+13:41:21.935 > [A] T: 29.8 H: 50.7 light: 136 presence: 0 valid: 1 dht_fail: 0
+13:41:21.935 > [ML] score 0.895 anomaly 1 (134 us)
+13:41:22.328 > [A] Quet tim 'Fluoxetine'...
+13:41:23.994 > [A] T: 29.7 H: 49.7 light: 99 presence: 0 valid: 1 dht_fail: 0
+13:41:23.994 > [ML] score 0.827 anomaly 1 (149 us)
+13:41:26.040 > [A] T: 29.7 H: 49.0 light: 47 presence: 0 valid: 1 dht_fail: 0
+13:41:26.040 > [ML] score 0.773 anomaly 1 (149 us)
+13:41:28.073 > [A] Hotspot o channel 1
+13:41:28.088 > [A] T: 29.7 H: 48.6 light: 103 presence: 0 valid: 1 dht_fail: 0
+13:41:28.088 > [ML] score 0.725 anomaly 1 (134 us)
+13:41:28.088 > [ML] thong ke: n=60 tb=148 us max=255 us
+13:41:30.133 > [A] T: 29.7 H: 48.6 light: 45 presence: 0 valid: 1 dht_fail: 0
+13:41:30.133 > [ML] score 0.721 anomaly 1 (149 us)
+13:41:32.179 > [A] T: 29.7 H: 48.6 light: 71 presence: 0 valid: 1 dht_fail: 0
+13:41:32.179 > [ML] score 0.724 anomaly 1 (147 us)
+13:41:32.431 > [A] Quet tim 'Fluoxetine'...
+13:41:34.211 > [A] T: 29.7 H: 48.5 light: 72 presence: 0 valid: 1 dht_fail: 0
+13:41:34.211 > [ML] score 0.727 anomaly 1 (148 us)
+13:41:36.265 > [A] T: 29.7 H: 48.5 light: 87 presence: 0 valid: 1 dht_fail: 0
+13:41:36.265 > [ML] score 0.725 anomaly 1 (148 us)
+13:41:38.303 > [A] Hotspot o channel 1
+13:41:38.303 > [A] T: 29.7 H: 48.3 light: 137 presence: 0 valid: 1 dht_fail: 0
+13:41:38.303 > [ML] score 0.698 anomaly 1 (133 us)
+13:41:38.303 > [ML] thong ke: n=65 tb=148 us max=255 us
+13:41:40.358 > [A] T: 29.7 H: 48.2 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:41:40.358 > [ML] score 0.685 anomaly 1 (153 us)
+13:41:42.405 > [A] T: 29.7 H: 48.2 light: 107 presence: 0 valid: 1 dht_fail: 0
+13:41:42.405 > [ML] score 0.696 anomaly 1 (133 us)
+13:41:42.551 > [A] Quet tim 'Fluoxetine'...
+13:41:44.454 > [A] T: 29.7 H: 48.6 light: 43 presence: 0 valid: 1 dht_fail: 0
+13:41:44.454 > [ML] score 0.724 anomaly 1 (155 us)
+13:41:46.501 > [A] T: 29.8 H: 48.4 light: 69 presence: 0 valid: 1 dht_fail: 0
+13:41:46.501 > [ML] score 0.722 anomaly 1 (148 us)
+13:41:47.458 > [A] Hotspot o channel 1
+13:41:48.535 > [A] T: 29.7 H: 48.3 light: 71 presence: 0 valid: 1 dht_fail: 0
+13:41:48.535 > [ML] score 0.708 anomaly 1 (149 us)
+13:41:48.535 > [ML] thong ke: n=70 tb=148 us max=255 us
+13:41:50.583 > [A] T: 29.8 H: 48.2 light: 137 presence: 0 valid: 1 dht_fail: 0
+13:41:50.583 > [ML] score 0.723 anomaly 1 (134 us)
+13:41:52.460 > [A] Quet tim 'Fluoxetine'...
+13:41:52.639 > [A] T: 29.8 H: 48.3 light: 141 presence: 0 valid: 1 dht_fail: 0
+13:41:52.639 > [ML] score 0.719 anomaly 1 (154 us)
+13:41:54.683 > [A] T: 29.8 H: 48.4 light: 71 presence: 0 valid: 1 dht_fail: 0
+13:41:54.683 > [ML] score 0.737 anomaly 1 (159 us)
+13:41:56.718 > [A] T: 29.8 H: 48.3 light: 63 presence: 0 valid: 1 dht_fail: 0
+13:41:56.718 > [ML] score 0.738 anomaly 1 (152 us)
+13:41:57.367 > [A] Hotspot o channel 1
+13:41:58.770 > [A] T: 29.8 H: 48.1 light: 155 presence: 0 valid: 1 dht_fail: 0
+13:41:58.770 > [ML] score 0.730 anomaly 1 (137 us)
+13:41:58.770 > [ML] thong ke: n=75 tb=148 us max=255 us
+13:42:00.811 > [A] T: 29.8 H: 48.1 light: 165 presence: 0 valid: 1 dht_fail: 0
+13:42:00.811 > [ML] score 0.722 anomaly 1 (137 us)
+13:42:02.357 > [A] Quet tim 'Fluoxetine'...
+13:42:02.863 > [A] T: 29.8 H: 48.2 light: 73 presence: 0 valid: 1 dht_fail: 0
+13:42:02.863 > [ML] score 0.735 anomaly 1 (157 us)
+13:42:04.915 > [A] T: 29.8 H: 48.2 light: 11 presence: 0 valid: 1 dht_fail: 0
+13:42:04.915 > [ML] score 0.747 anomaly 1 (155 us)
+13:42:06.947 > [A] T: 29.8 H: 48.4 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:42:06.947 > [ML] score 0.760 anomaly 1 (151 us)
+13:42:08.995 > [A] Hotspot o channel 1
+13:42:08.995 > [A] T: 29.8 H: 48.2 light: 61 presence: 0 valid: 1 dht_fail: 0
+13:42:08.995 > [ML] score 0.756 anomaly 1 (171 us)
+13:42:08.995 > [ML] thong ke: n=80 tb=148 us max=255 us
+13:42:11.045 > [A] T: 29.8 H: 48.1 light: 56 presence: 0 valid: 1 dht_fail: 0
+13:42:11.045 > [ML] score 0.749 anomaly 1 (149 us)
+13:42:12.466 > [A] Quet tim 'Fluoxetine'...
+13:42:13.085 > [A] T: 29.8 H: 48.0 light: 58 presence: 0 valid: 1 dht_fail: 0
+13:42:13.085 > [ML] score 0.752 anomaly 1 (149 us)
+13:42:15.142 > [A] T: 29.9 H: 48.0 light: 60 presence: 0 valid: 1 dht_fail: 0
+13:42:15.142 > [ML] score 0.753 anomaly 1 (151 us)
+13:42:17.188 > [A] T: 29.9 H: 47.9 light: 125 presence: 0 valid: 1 dht_fail: 0
+13:42:17.188 > [ML] score 0.744 anomaly 1 (134 us)
+13:42:17.580 > [A] Hotspot o channel 1
+13:42:19.227 > [A] T: 29.9 H: 47.8 light: 68 presence: 0 valid: 1 dht_fail: 0
+13:42:19.227 > [ML] score 0.748 anomaly 1 (151 us)
+13:42:19.227 > [ML] thong ke: n=85 tb=148 us max=255 us
+13:42:21.276 > [A] T: 29.9 H: 47.7 light: 61 presence: 0 valid: 1 dht_fail: 0
+13:42:21.276 > [ML] score 0.750 anomaly 1 (151 us)
+13:42:22.583 > [A] Quet tim 'Fluoxetine'...
+13:42:23.316 > [A] T: 29.9 H: 47.7 light: 85 presence: 0 valid: 1 dht_fail: 0
+13:42:23.316 > [ML] score 0.746 anomaly 1 (151 us)
+13:42:25.373 > [A] T: 29.9 H: 47.6 light: 61 presence: 0 valid: 1 dht_fail: 0
+13:42:25.373 > [ML] score 0.746 anomaly 1 (147 us)
+13:42:27.286 > [A] Hotspot o channel 1
+13:42:27.410 > [A] T: 29.9 H: 47.7 light: 105 presence: 0 valid: 1 dht_fail: 0
+13:42:27.410 > [ML] score 0.753 anomaly 1 (135 us)
+13:42:29.454 > [A] T: 29.9 H: 47.8 light: 69 presence: 0 valid: 1 dht_fail: 0
+13:42:29.454 > [ML] score 0.757 anomaly 1 (151 us)
+13:42:29.454 > [ML] thong ke: n=90 tb=148 us max=255 us
+13:42:31.507 > [A] T: 29.9 H: 47.7 light: 132 presence: 0 valid: 1 dht_fail: 0
+13:42:31.507 > [ML] score 0.770 anomaly 1 (134 us)
+13:42:32.285 > [A] Quet tim 'Fluoxetine'...
+13:42:33.550 > [A] T: 29.9 H: 48.0 light: 184 presence: 0 valid: 1 dht_fail: 0
+13:42:33.550 > [ML] score 0.780 anomaly 1 (135 us)
+13:42:35.599 > [A] T: 29.9 H: 48.0 light: 191 presence: 0 valid: 1 dht_fail: 0
+13:42:35.599 > [ML] score 0.790 anomaly 1 (135 us)
+13:42:37.194 > [A] Hotspot o channel 1
+13:42:37.637 > [A] T: 29.9 H: 47.8 light: 103 presence: 0 valid: 1 dht_fail: 0
+13:42:37.637 > [ML] score 0.786 anomaly 1 (134 us)
+13:42:39.695 > [A] T: 29.9 H: 47.7 light: 120 presence: 0 valid: 1 dht_fail: 0
+13:42:39.695 > [ML] score 0.778 anomaly 1 (135 us)
+13:42:39.695 > [ML] thong ke: n=95 tb=147 us max=255 us
+13:42:41.743 > [A] T: 29.9 H: 47.6 light: 7 presence: 0 valid: 1 dht_fail: 0
+13:42:41.743 > [ML] score 0.763 anomaly 1 (153 us)
+13:42:42.200 > [A] Quet tim 'Fluoxetine'...
+13:42:43.787 > [A] T: 29.9 H: 47.6 light: 105 presence: 0 valid: 1 dht_fail: 0
+13:42:43.787 > [ML] score 0.771 anomaly 1 (134 us)
+13:42:45.828 > [A] T: 29.9 H: 48.0 light: 45 presence: 0 valid: 1 dht_fail: 0
+13:42:45.828 > [ML] score 0.803 anomaly 1 (148 us)
+13:42:47.870 > [A] Hotspot o channel 1
+13:42:47.870 > [A] T: 29.9 H: 49.1 light: 47 presence: 0 valid: 1 dht_fail: 0
+13:42:47.870 > [ML] score 0.870 anomaly 1 (147 us)
+13:42:49.915 > [A] T: 29.9 H: 48.5 light: 85 presence: 0 valid: 1 dht_fail: 0
+13:42:49.915 > [ML] score 0.838 anomaly 1 (147 us)
+13:42:49.915 > [ML] thong ke: n=100 tb=147 us max=255 us
+13:42:51.966 > [A] T: 29.9 H: 48.1 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:42:51.966 > [ML] score 0.813 anomaly 1 (145 us)
+13:42:52.317 > [A] Quet tim 'Fluoxetine'...
+13:42:54.013 > [A] T: 30.0 H: 47.9 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:42:54.013 > [ML] score 0.804 anomaly 1 (152 us)
+13:42:56.060 > [A] T: 30.0 H: 47.8 light: 69 presence: 0 valid: 1 dht_fail: 0
+13:42:56.060 > [ML] score 0.800 anomaly 1 (150 us)
+13:42:57.427 > [A] Hotspot o channel 1
+13:42:58.106 > [A] T: 30.0 H: 47.7 light: 117 presence: 0 valid: 1 dht_fail: 0
+13:42:58.106 > [ML] score 0.795 anomaly 1 (154 us)
+13:43:00.158 > [A] T: 30.0 H: 47.7 light: 181 presence: 0 valid: 1 dht_fail: 0
+13:43:00.158 > [ML] score 0.803 anomaly 1 (155 us)
+13:43:00.158 > [ML] thong ke: n=105 tb=147 us max=255 us
+13:43:02.189 > [A] T: 30.0 H: 47.7 light: 17 presence: 0 valid: 1 dht_fail: 0
+13:43:02.189 > [ML] score 0.799 anomaly 1 (150 us)
+13:43:02.425 > [A] Quet tim 'Fluoxetine'...
+13:43:04.243 > [A] T: 30.0 H: 47.5 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:43:04.243 > [ML] score 0.790 anomaly 1 (148 us)
+13:43:06.292 > [A] T: 30.0 H: 47.5 light: 125 presence: 0 valid: 1 dht_fail: 0
+13:43:06.292 > [ML] score 0.792 anomaly 1 (145 us)
+13:43:07.728 > [A] Hotspot o channel 1
+13:43:08.338 > [A] T: 30.0 H: 47.6 light: 158 presence: 0 valid: 1 dht_fail: 0
+13:43:08.338 > [ML] score 0.793 anomaly 1 (153 us)
+13:43:10.374 > [A] T: 30.0 H: 47.6 light: 167 presence: 0 valid: 1 dht_fail: 0
+13:43:10.374 > [ML] score 0.798 anomaly 1 (149 us)
+13:43:10.374 > [ML] thong ke: n=110 tb=147 us max=255 us
+13:43:12.422 > [A] T: 30.0 H: 47.5 light: 25 presence: 0 valid: 1 dht_fail: 0
+13:43:12.422 > [ML] score 0.799 anomaly 1 (169 us)
+13:43:12.736 > [A] Quet tim 'Fluoxetine'...
+13:43:14.475 > [A] T: 30.0 H: 47.4 light: 123 presence: 0 valid: 1 dht_fail: 0
+13:43:14.475 > [ML] score 0.790 anomaly 1 (150 us)
+13:43:16.518 > [A] T: 30.0 H: 47.4 light: 59 presence: 0 valid: 1 dht_fail: 0
+13:43:16.518 > [ML] score 0.787 anomaly 1 (166 us)
+13:43:17.441 > [A] Hotspot o channel 1
+13:43:18.570 > [A] T: 30.0 H: 47.4 light: 221 presence: 0 valid: 1 dht_fail: 0
+13:43:18.570 > [ML] score 0.792 anomaly 1 (142 us)
+13:43:20.604 > [A] T: 30.0 H: 47.3 light: 124 presence: 0 valid: 1 dht_fail: 0
+13:43:20.604 > [ML] score 0.791 anomaly 1 (135 us)
+13:43:20.604 > [ML] thong ke: n=115 tb=147 us max=255 us
+13:43:22.663 > [A] Quet tim 'Fluoxetine'...
+13:43:22.663 > [A] T: 30.0 H: 47.3 light: 13 presence: 0 valid: 1 dht_fail: 0
+13:43:22.663 > [ML] score 0.792 anomaly 1 (177 us)
+13:43:24.697 > [A] T: 30.0 H: 47.3 light: 41 presence: 0 valid: 1 dht_fail: 0
+13:43:24.697 > [ML] score 0.796 anomaly 1 (163 us)
+13:43:26.751 > [A] T: 30.0 H: 47.3 light: 51 presence: 0 valid: 1 dht_fail: 0
+13:43:26.751 > [ML] score 0.795 anomaly 1 (164 us)
+13:43:27.351 > [A] Hotspot o channel 1
+13:43:28.789 > [A] T: 30.0 H: 47.3 light: 77 presence: 0 valid: 1 dht_fail: 0
+13:43:28.789 > [ML] score 0.797 anomaly 1 (168 us)
+13:43:30.842 > [A] T: 30.0 H: 47.2 light: 53 presence: 0 valid: 1 dht_fail: 0
+13:43:30.842 > [ML] score 0.789 anomaly 1 (169 us)
+13:43:30.842 > [ML] thong ke: n=120 tb=148 us max=255 us
+13:43:32.343 > [A] Quet tim 'Fluoxetine'...
+13:43:32.893 > [A] T: 30.0 H: 47.2 light: 72 presence: 0 valid: 1 dht_fail: 0
+13:43:32.893 > [ML] score 0.797 anomaly 1 (151 us)
+13:43:34.939 > [A] T: 30.0 H: 47.3 light: 60 presence: 0 valid: 1 dht_fail: 0
+13:43:34.939 > [ML] score 0.789 anomaly 1 (151 us)
+13:43:36.983 > [A] T: 30.0 H: 47.2 light: 61 presence: 0 valid: 1 dht_fail: 0
+13:43:36.983 > [ML] score 0.791 anomaly 1 (150 us)
+13:43:37.264 > [A] Hotspot o channel 1
+13:43:39.023 > [A] T: 30.0 H: 47.3 light: 91 presence: 0 valid: 1 dht_fail: 0
+13:43:39.023 > [ML] score 0.800 anomaly 1 (153 us)
+13:43:41.068 > [A] T: 30.0 H: 47.3 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:43:41.068 > [ML] score 0.791 anomaly 1 (152 us)
+13:43:41.068 > [ML] thong ke: n=125 tb=148 us max=255 us
+13:43:42.261 > [A] Quet tim 'Fluoxetine'...
+13:43:43.122 > [A] T: 30.0 H: 47.2 light: 59 presence: 0 valid: 1 dht_fail: 0
+13:43:43.122 > [ML] score 0.793 anomaly 1 (152 us)
+13:43:45.161 > [A] T: 30.0 H: 47.3 light: 77 presence: 0 valid: 1 dht_fail: 0
+13:43:45.161 > [ML] score 0.801 anomaly 1 (153 us)
+13:43:47.208 > [A] T: 30.0 H: 47.3 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:43:47.208 > [ML] score 0.799 anomaly 1 (148 us)
+13:43:47.375 > [A] Hotspot o channel 1
+13:43:49.258 > [A] T: 30.0 H: 47.2 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:43:49.258 > [ML] score 0.798 anomaly 1 (151 us)
+13:43:51.294 > [A] T: 30.0 H: 47.2 light: 115 presence: 0 valid: 1 dht_fail: 0
+13:43:51.294 > [ML] score 0.794 anomaly 1 (138 us)
+13:43:51.294 > [ML] thong ke: n=130 tb=148 us max=255 us
+13:43:52.367 > [A] Quet tim 'Fluoxetine'...
+13:43:53.349 > [A] T: 30.0 H: 47.1 light: 147 presence: 0 valid: 1 dht_fail: 0
+13:43:53.349 > [ML] score 0.788 anomaly 1 (135 us)
+13:43:55.392 > [A] T: 30.0 H: 47.1 light: 56 presence: 0 valid: 1 dht_fail: 0
+13:43:55.392 > [ML] score 0.785 anomaly 1 (151 us)
+13:43:57.440 > [A] T: 30.0 H: 47.0 light: 69 presence: 0 valid: 1 dht_fail: 0
+13:43:57.440 > [ML] score 0.783 anomaly 1 (150 us)
+13:43:57.481 > [A] Hotspot o channel 1
+13:43:59.488 > [A] T: 30.0 H: 47.1 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:43:59.488 > [ML] score 0.785 anomaly 1 (146 us)
+13:44:01.536 > [A] T: 30.0 H: 47.1 light: 59 presence: 0 valid: 1 dht_fail: 0
+13:44:01.536 > [ML] score 0.780 anomaly 1 (152 us)
+13:44:01.536 > [ML] thong ke: n=135 tb=148 us max=255 us
+13:44:02.475 > [A] Quet tim 'Fluoxetine'...
+13:44:03.572 > [A] T: 30.0 H: 47.1 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:44:03.572 > [ML] score 0.784 anomaly 1 (150 us)
+13:44:05.617 > [A] T: 30.0 H: 47.1 light: 72 presence: 0 valid: 1 dht_fail: 0
+13:44:05.617 > [ML] score 0.779 anomaly 1 (148 us)
+13:44:07.386 > [A] Hotspot o channel 1
+13:44:07.669 > [A] T: 30.0 H: 47.1 light: 95 presence: 0 valid: 1 dht_fail: 0
+13:44:07.669 > [ML] score 0.782 anomaly 1 (151 us)
+13:44:09.714 > [A] T: 30.0 H: 47.1 light: 141 presence: 0 valid: 1 dht_fail: 0
+13:44:09.714 > [ML] score 0.772 anomaly 1 (135 us)
+13:44:11.763 > [A] T: 30.0 H: 47.2 light: 141 presence: 0 valid: 1 dht_fail: 0
+13:44:11.763 > [ML] score 0.785 anomaly 1 (135 us)
+13:44:11.763 > [ML] thong ke: n=140 tb=148 us max=255 us
+13:44:12.380 > [A] Quet tim 'Fluoxetine'...
+13:44:13.805 > [A] T: 30.0 H: 47.2 light: 89 presence: 0 valid: 1 dht_fail: 0
+13:44:13.805 > [ML] score 0.782 anomaly 1 (149 us)
+13:44:15.859 > [A] T: 30.0 H: 47.1 light: 26 presence: 0 valid: 1 dht_fail: 0
+13:44:15.859 > [ML] score 0.775 anomaly 1 (150 us)
+13:44:17.900 > [A] Hotspot o channel 1
+13:44:17.900 > [A] T: 30.0 H: 47.1 light: 54 presence: 0 valid: 1 dht_fail: 0
+13:44:17.900 > [ML] score 0.775 anomaly 1 (164 us)
+13:44:19.939 > [A] T: 30.0 H: 47.1 light: 147 presence: 0 valid: 1 dht_fail: 0
+13:44:19.939 > [ML] score 0.770 anomaly 1 (134 us)
+13:44:21.985 > [A] T: 30.0 H: 47.0 light: 56 presence: 0 valid: 1 dht_fail: 0
+13:44:21.985 > [ML] score 0.765 anomaly 1 (152 us)
+13:44:21.985 > [ML] thong ke: n=145 tb=148 us max=255 us
+13:44:22.488 > [A] Quet tim 'Fluoxetine'...
+13:44:24.030 > [A] T: 30.0 H: 47.1 light: 59 presence: 0 valid: 1 dht_fail: 0
+13:44:24.030 > [ML] score 0.768 anomaly 1 (152 us)
+13:44:26.082 > [A] T: 30.0 H: 47.0 light: 155 presence: 0 valid: 1 dht_fail: 0
+13:44:26.082 > [ML] score 0.757 anomaly 1 (135 us)
+13:44:27.807 > [A] Hotspot o channel 1
+13:44:28.121 > [A] T: 30.0 H: 47.0 light: 105 presence: 0 valid: 1 dht_fail: 0
+13:44:28.121 > [ML] score 0.765 anomaly 1 (135 us)
+13:44:30.170 > [A] T: 30.0 H: 47.0 light: 87 presence: 0 valid: 1 dht_fail: 0
+13:44:30.170 > [ML] score 0.765 anomaly 1 (149 us)
+13:44:32.218 > [A] T: 30.0 H: 47.1 light: 27 presence: 0 valid: 1 dht_fail: 0
+13:44:32.218 > [ML] score 0.767 anomaly 1 (148 us)
+13:44:32.218 > [ML] thong ke: n=150 tb=148 us max=255 us
+13:44:32.809 > [A] Quet tim 'Fluoxetine'...
+13:44:34.261 > [A] T: 30.0 H: 47.2 light: 52 presence: 0 valid: 1 dht_fail: 0
+13:44:34.261 > [ML] score 0.774 anomaly 1 (149 us)
+13:44:36.317 > [A] T: 30.0 H: 47.2 light: 59 presence: 0 valid: 1 dht_fail: 0
+13:44:36.317 > [ML] score 0.771 anomaly 1 (148 us)
+13:44:37.916 > [A] Hotspot o channel 1
+13:44:38.360 > [A] T: 30.0 H: 47.2 light: 124 presence: 0 valid: 1 dht_fail: 0
+13:44:38.360 > [ML] score 0.780 anomaly 1 (135 us)
+13:44:40.409 > [A] T: 30.0 H: 47.2 light: 83 presence: 0 valid: 1 dht_fail: 0
+13:44:40.409 > [ML] score 0.776 anomaly 1 (150 us)
+13:44:42.447 > [A] T: 30.0 H: 47.1 light: 127 presence: 0 valid: 1 dht_fail: 0
+13:44:42.447 > [ML] score 0.761 anomaly 1 (135 us)
+13:44:42.447 > [ML] thong ke: n=155 tb=148 us max=255 us
+13:44:42.910 > [A] Quet tim 'Fluoxetine'...
+13:44:44.490 > [A] T: 30.0 H: 47.1 light: 111 presence: 0 valid: 1 dht_fail: 0
+13:44:44.490 > [ML] score 0.771 anomaly 1 (135 us)
+13:44:46.539 > [A] T: 30.0 H: 47.1 light: 23 presence: 0 valid: 1 dht_fail: 0
+13:44:46.539 > [ML] score 0.776 anomaly 1 (149 us)
+13:44:47.829 > [A] Hotspot o channel 1
+13:44:48.592 > [A] T: 30.0 H: 47.2 light: 69 presence: 0 valid: 1 dht_fail: 0
+13:44:48.592 > [ML] score 0.774 anomaly 1 (149 us)
+13:44:50.635 > [A] T: 30.0 H: 47.1 light: 146 presence: 0 valid: 1 dht_fail: 0
+13:44:50.635 > [ML] score 0.774 anomaly 1 (135 us)
+13:44:52.683 > [A] T: 30.0 H: 47.0 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:44:52.683 > [ML] score 0.781 anomaly 1 (151 us)
+13:44:52.683 > [ML] thong ke: n=160 tb=148 us max=255 us
+13:44:52.828 > [A] Quet tim 'Fluoxetine'...
+13:44:54.732 > [A] T: 30.0 H: 46.9 light: 79 presence: 0 valid: 1 dht_fail: 0
+13:44:54.732 > [ML] score 0.766 anomaly 1 (150 us)
+13:44:56.767 > [A] T: 30.0 H: 47.0 light: 137 presence: 0 valid: 1 dht_fail: 0
+13:44:56.767 > [ML] score 0.769 anomaly 1 (135 us)
+13:44:57.731 > [A] Hotspot o channel 1
+13:44:58.816 > [A] T: 30.0 H: 47.0 light: 50 presence: 0 valid: 1 dht_fail: 0
+13:44:58.816 > [ML] score 0.774 anomaly 1 (151 us)
+13:45:00.868 > [A] T: 30.0 H: 47.0 light: 25 presence: 0 valid: 1 dht_fail: 0
+13:45:00.868 > [ML] score 0.769 anomaly 1 (153 us)
+13:45:02.737 > [A] Quet tim 'Fluoxetine'...
+13:45:02.910 > [A] T: 30.0 H: 46.9 light: 58 presence: 0 valid: 1 dht_fail: 0
+13:45:02.910 > [ML] score 0.765 anomaly 1 (158 us)
+13:45:02.910 > [ML] thong ke: n=165 tb=148 us max=255 us
+13:45:04.962 > [A] T: 30.0 H: 46.9 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:45:04.962 > [ML] score 0.767 anomaly 1 (164 us)
+13:45:06.998 > [A] T: 30.0 H: 46.9 light: 138 presence: 0 valid: 1 dht_fail: 0
+13:45:06.998 > [ML] score 0.760 anomaly 1 (135 us)
+13:45:08.044 > [A] Hotspot o channel 1
+13:45:09.041 > [A] T: 30.0 H: 46.9 light: 27 presence: 0 valid: 1 dht_fail: 0
+13:45:09.041 > [ML] score 0.765 anomaly 1 (150 us)
+13:45:11.098 > [A] T: 30.0 H: 46.9 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:45:11.098 > [ML] score 0.768 anomaly 1 (149 us)
+13:45:13.038 > [A] Quet tim 'Fluoxetine'...
+13:45:13.147 > [A] T: 30.0 H: 47.0 light: 92 presence: 0 valid: 1 dht_fail: 0
+13:45:13.147 > [ML] score 0.766 anomaly 1 (155 us)
+13:45:13.147 > [ML] thong ke: n=170 tb=148 us max=255 us
+13:45:15.181 > [A] T: 30.0 H: 47.0 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:45:15.181 > [ML] score 0.776 anomaly 1 (148 us)
+13:45:17.227 > [A] T: 30.0 H: 47.0 light: 155 presence: 0 valid: 1 dht_fail: 0
+13:45:17.227 > [ML] score 0.779 anomaly 1 (135 us)
+13:45:18.149 > [A] Hotspot o channel 1
+13:45:19.280 > [A] T: 30.0 H: 47.0 light: 107 presence: 0 valid: 1 dht_fail: 0
+13:45:19.280 > [ML] score 0.781 anomaly 1 (139 us)
+13:45:21.332 > [A] T: 30.0 H: 46.9 light: 25 presence: 0 valid: 1 dht_fail: 0
+13:45:21.332 > [ML] score 0.768 anomaly 1 (152 us)
+13:45:23.144 > [A] Quet tim 'Fluoxetine'...
+13:45:23.376 > [A] T: 30.0 H: 46.9 light: 115 presence: 0 valid: 1 dht_fail: 0
+13:45:23.376 > [ML] score 0.769 anomaly 1 (134 us)
+13:45:23.376 > [ML] thong ke: n=175 tb=148 us max=255 us
+13:45:25.424 > [A] T: 30.0 H: 49.2 light: 126 presence: 0 valid: 1 dht_fail: 0
+13:45:25.424 > [ML] score 0.902 anomaly 1 (133 us)
+13:45:27.457 > [A] T: 30.0 H: 49.7 light: 125 presence: 0 valid: 1 dht_fail: 0
+13:45:27.457 > [ML] score 0.921 anomaly 1 (135 us)
+13:45:28.252 > [A] Hotspot o channel 1
+13:45:29.516 > [A] T: 30.0 H: 48.8 light: 102 presence: 0 valid: 1 dht_fail: 0
+13:45:29.517 > [ML] score 0.880 anomaly 1 (135 us)
+13:45:31.555 > [A] T: 30.0 H: 47.9 light: 54 presence: 0 valid: 1 dht_fail: 0
+13:45:31.555 > [ML] score 0.839 anomaly 1 (149 us)
+13:45:33.260 > [A] Quet tim 'Fluoxetine'...
+13:45:33.606 > [A] T: 30.0 H: 47.4 light: 103 presence: 0 valid: 1 dht_fail: 0
+13:45:33.606 > [ML] score 0.807 anomaly 1 (135 us)
+13:45:33.606 > [ML] thong ke: n=180 tb=147 us max=255 us
+13:45:35.640 > [A] T: 30.0 H: 47.1 light: 25 presence: 0 valid: 1 dht_fail: 0
+13:45:35.640 > [ML] score 0.789 anomaly 1 (151 us)
+13:45:37.689 > [A] T: 30.0 H: 47.0 light: 79 presence: 0 valid: 1 dht_fail: 0
+13:45:37.689 > [ML] score 0.778 anomaly 1 (149 us)
+13:45:38.371 > [A] Hotspot o channel 1
+13:45:39.734 > [A] T: 30.0 H: 47.0 light: 135 presence: 0 valid: 1 dht_fail: 0
+13:45:39.734 > [ML] score 0.773 anomaly 1 (135 us)
+13:45:41.782 > [A] T: 30.0 H: 47.0 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:45:41.782 > [ML] score 0.776 anomaly 1 (153 us)
+13:45:43.359 > [A] Quet tim 'Fluoxetine'...
+13:45:43.830 > [A] T: 30.0 H: 47.0 light: 75 presence: 0 valid: 1 dht_fail: 0
+13:45:43.830 > [ML] score 0.774 anomaly 1 (149 us)
+13:45:43.830 > [ML] thong ke: n=185 tb=147 us max=255 us
+13:45:45.877 > [A] T: 30.0 H: 47.0 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:45:45.877 > [ML] score 0.768 anomaly 1 (151 us)
+13:45:47.917 > [A] T: 30.0 H: 47.0 light: 104 presence: 0 valid: 1 dht_fail: 0
+13:45:47.917 > [ML] score 0.772 anomaly 1 (134 us)
+13:45:48.482 > [A] Hotspot o channel 1
+13:45:49.970 > [A] T: 30.0 H: 46.9 light: 38 presence: 0 valid: 1 dht_fail: 0
+13:45:49.970 > [ML] score 0.758 anomaly 1 (151 us)
+13:45:52.022 > [A] T: 30.0 H: 46.9 light: 73 presence: 0 valid: 1 dht_fail: 0
+13:45:52.022 > [ML] score 0.769 anomaly 1 (151 us)
+13:45:53.475 > [A] Quet tim 'Fluoxetine'...
+13:45:54.063 > [A] T: 30.0 H: 46.9 light: 110 presence: 0 valid: 1 dht_fail: 0
+13:45:54.063 > [ML] score 0.761 anomaly 1 (151 us)
+13:45:54.063 > [ML] thong ke: n=190 tb=147 us max=255 us
+13:45:56.100 > [A] T: 30.0 H: 46.9 light: 119 presence: 0 valid: 1 dht_fail: 0
+13:45:56.100 > [ML] score 0.761 anomaly 1 (135 us)
+13:45:58.151 > [A] T: 30.0 H: 46.9 light: 95 presence: 0 valid: 1 dht_fail: 0
+13:45:58.151 > [ML] score 0.761 anomaly 1 (149 us)
+13:45:58.580 > [A] Hotspot o channel 1
+13:46:00.196 > [A] T: 30.0 H: 47.0 light: 52 presence: 0 valid: 1 dht_fail: 0
+13:46:00.196 > [ML] score 0.767 anomaly 1 (152 us)
+13:46:02.245 > [A] T: 30.0 H: 47.0 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:46:02.245 > [ML] score 0.763 anomaly 1 (153 us)
+13:46:03.587 > [A] Quet tim 'Fluoxetine'...
+13:46:04.286 > [A] T: 30.0 H: 46.9 light: 35 presence: 0 valid: 1 dht_fail: 0
+13:46:04.286 > [ML] score 0.760 anomaly 1 (134 us)
+13:46:04.286 > [ML] thong ke: n=195 tb=147 us max=255 us
+13:46:06.340 > [A] T: 30.0 H: 46.8 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:46:06.340 > [ML] score 0.748 anomaly 1 (149 us)
+13:46:08.379 > [A] T: 30.0 H: 46.7 light: 103 presence: 0 valid: 1 dht_fail: 0
+13:46:08.379 > [ML] score 0.750 anomaly 1 (135 us)
+13:46:10.434 > [A] Hotspot o channel 1
+13:46:10.434 > [A] T: 30.0 H: 46.7 light: 40 presence: 0 valid: 1 dht_fail: 0
+13:46:10.434 > [ML] score 0.762 anomaly 1 (152 us)
+13:46:12.477 > [A] T: 30.0 H: 46.8 light: 56 presence: 0 valid: 1 dht_fail: 0
+13:46:12.477 > [ML] score 0.760 anomaly 1 (153 us)
+13:46:13.700 > [A] Quet tim 'Fluoxetine'...
+13:46:14.522 > [A] T: 30.0 H: 46.8 light: 91 presence: 0 valid: 1 dht_fail: 0
+13:46:14.522 > [ML] score 0.752 anomaly 1 (155 us)
+13:46:14.522 > [ML] thong ke: n=200 tb=147 us max=255 us
+13:46:16.573 > [A] T: 30.0 H: 46.8 light: 52 presence: 0 valid: 1 dht_fail: 0
+13:46:16.573 > [ML] score 0.756 anomaly 1 (152 us)
+13:46:18.611 > [A] Hotspot o channel 1
+13:46:18.611 > [A] T: 30.0 H: 46.9 light: 56 presence: 0 valid: 1 dht_fail: 0
+13:46:18.611 > [ML] score 0.757 anomaly 1 (151 us)
+13:46:20.655 > [A] T: 30.0 H: 46.9 light: 84 presence: 0 valid: 1 dht_fail: 0
+13:46:20.655 > [ML] score 0.757 anomaly 1 (150 us)
+13:46:22.703 > [A] T: 30.0 H: 46.8 light: 51 presence: 0 valid: 1 dht_fail: 0
+13:46:22.703 > [ML] score 0.752 anomaly 1 (151 us)
+13:46:23.603 > [A] Quet tim 'Fluoxetine'...
+13:46:24.750 > [A] T: 30.0 H: 46.8 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:46:24.750 > [ML] score 0.751 anomaly 1 (151 us)
+13:46:24.750 > [ML] thong ke: n=205 tb=147 us max=255 us
+13:46:26.804 > [A] T: 30.0 H: 46.9 light: 111 presence: 0 valid: 1 dht_fail: 0
+13:46:26.804 > [ML] score 0.754 anomaly 1 (134 us)
+13:46:28.512 > [A] Hotspot o channel 1
+13:46:28.841 > [A] T: 30.0 H: 46.8 light: 29 presence: 0 valid: 1 dht_fail: 0
+13:46:28.841 > [ML] score 0.743 anomaly 1 (152 us)
+13:46:30.886 > [A] T: 30.0 H: 46.9 light: 53 presence: 0 valid: 1 dht_fail: 0
+13:46:30.886 > [ML] score 0.752 anomaly 1 (151 us)
+13:46:32.931 > [A] T: 30.0 H: 47.0 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:46:32.931 > [ML] score 0.771 anomaly 1 (149 us)
+13:46:33.520 > [A] Quet tim 'Fluoxetine'...
+13:46:34.976 > [A] T: 30.0 H: 47.1 light: 103 presence: 0 valid: 1 dht_fail: 0
+13:46:34.976 > [ML] score 0.776 anomaly 1 (134 us)
+13:46:34.976 > [ML] thong ke: n=210 tb=147 us max=255 us
+13:46:37.029 > [A] T: 30.0 H: 47.1 light: 71 presence: 0 valid: 1 dht_fail: 0
+13:46:37.029 > [ML] score 0.773 anomaly 1 (152 us)
+13:46:38.825 > [A] Hotspot o channel 1
+13:46:39.078 > [A] T: 30.0 H: 47.1 light: 24 presence: 0 valid: 1 dht_fail: 0
+13:46:39.078 > [ML] score 0.777 anomaly 1 (151 us)
+13:46:41.113 > [A] T: 30.0 H: 47.0 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:46:41.113 > [ML] score 0.776 anomaly 1 (148 us)
+13:46:43.170 > [A] T: 30.0 H: 47.1 light: 54 presence: 0 valid: 1 dht_fail: 0
+13:46:43.170 > [ML] score 0.774 anomaly 1 (149 us)
+13:46:43.830 > [A] Quet tim 'Fluoxetine'...
+13:46:45.219 > [A] T: 30.0 H: 47.1 light: 89 presence: 0 valid: 1 dht_fail: 0
+13:46:45.219 > [ML] score 0.776 anomaly 1 (149 us)
+13:46:45.219 > [ML] thong ke: n=215 tb=147 us max=255 us
+13:46:47.253 > [A] T: 30.0 H: 47.2 light: 93 presence: 0 valid: 1 dht_fail: 0
+13:46:47.253 > [ML] score 0.778 anomaly 1 (150 us)
+13:46:49.305 > [A] Hotspot o channel 1
+13:46:49.305 > [A] T: 30.0 H: 48.2 light: 28 presence: 0 valid: 1 dht_fail: 0
+13:46:49.305 > [ML] score 0.849 anomaly 1 (149 us)
+13:46:51.351 > [A] T: 30.0 H: 48.4 light: 47 presence: 0 valid: 1 dht_fail: 0
+13:46:51.351 > [ML] score 0.860 anomaly 1 (150 us)
+13:46:53.401 > [A] T: 30.0 H: 49.4 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:46:53.401 > [ML] score 0.911 anomaly 1 (152 us)
+13:46:54.126 > [A] Quet tim 'Fluoxetine'...
+13:46:55.443 > [A] T: 30.0 H: 49.3 light: 115 presence: 0 valid: 1 dht_fail: 0
+13:46:55.443 > [ML] score 0.910 anomaly 1 (135 us)
+13:46:55.443 > [ML] thong ke: n=220 tb=147 us max=255 us
+13:46:57.482 > [A] T: 30.0 H: 48.6 light: 152 presence: 0 valid: 1 dht_fail: 0
+13:46:57.482 > [ML] score 0.880 anomaly 1 (134 us)
+13:46:59.039 > [A] Hotspot o channel 1
+13:46:59.530 > [A] T: 30.0 H: 48.8 light: 108 presence: 0 valid: 1 dht_fail: 0
+13:46:59.530 > [ML] score 0.886 anomaly 1 (134 us)
+13:47:01.579 > [A] T: 30.0 H: 48.7 light: 103 presence: 0 valid: 1 dht_fail: 0
+13:47:01.579 > [ML] score 0.882 anomaly 1 (136 us)
+13:47:03.627 > [A] T: 30.1 H: 48.3 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:47:03.627 > [ML] score 0.866 anomaly 1 (149 us)
+13:47:04.036 > [A] Quet tim 'Fluoxetine'...
+13:47:05.673 > [A] T: 30.1 H: 47.8 light: 103 presence: 0 valid: 1 dht_fail: 0
+13:47:05.673 > [ML] score 0.845 anomaly 1 (135 us)
+13:47:05.673 > [ML] thong ke: n=225 tb=147 us max=255 us
+13:47:07.724 > [A] T: 30.0 H: 47.6 light: 99 presence: 0 valid: 1 dht_fail: 0
+13:47:07.724 > [ML] score 0.829 anomaly 1 (152 us)
+13:47:09.358 > [A] Hotspot o channel 1
+13:47:09.766 > [A] T: 30.1 H: 47.4 light: 137 presence: 0 valid: 1 dht_fail: 0
+13:47:09.766 > [ML] score 0.821 anomaly 1 (136 us)
+13:47:11.805 > [A] T: 30.1 H: 47.3 light: 58 presence: 0 valid: 1 dht_fail: 0
+13:47:11.805 > [ML] score 0.824 anomaly 1 (149 us)
+13:47:13.854 > [A] T: 30.1 H: 47.2 light: 19 presence: 0 valid: 1 dht_fail: 0
+13:47:13.854 > [ML] score 0.815 anomaly 1 (148 us)
+13:47:14.347 > [A] Quet tim 'Fluoxetine'...
+13:47:15.908 > [A] T: 30.1 H: 47.3 light: 51 presence: 0 valid: 1 dht_fail: 0
+13:47:15.908 > [ML] score 0.826 anomaly 1 (150 us)
+13:47:15.908 > [ML] thong ke: n=230 tb=147 us max=255 us
+13:47:17.948 > [A] T: 30.1 H: 47.9 light: 53 presence: 0 valid: 1 dht_fail: 0
+13:47:17.948 > [ML] score 0.853 anomaly 1 (151 us)
+13:47:19.468 > [A] Hotspot o channel 1
+13:47:19.999 > [A] T: 30.1 H: 48.0 light: 121 presence: 0 valid: 1 dht_fail: 0
+13:47:19.999 > [ML] score 0.859 anomaly 1 (138 us)
+13:47:22.046 > [A] T: 30.1 H: 47.5 light: 77 presence: 0 valid: 1 dht_fail: 0
+13:47:24.082 > [ML] score 0.840 anomaly 1 (148 us)
+13:47:24.082 > [A] T: 30.1 H: 47.2 light: 78 presence: 0 valid: 1 dht_fail: 0
+13:47:24.082 > [ML] score 0.820 anomaly 1 (147 us)
+13:47:24.462 > [A] Quet tim 'Fluoxetine'...
+13:47:26.128 > [A] T: 30.1 H: 47.0 light: 73 presence: 0 valid: 1 dht_fail: 0
+13:47:26.128 > [ML] score 0.810 anomaly 1 (151 us)
+13:47:26.128 > [ML] thong ke: n=235 tb=147 us max=255 us
+13:47:28.171 > [A] T: 30.1 H: 47.0 light: 108 presence: 0 valid: 1 dht_fail: 0
+13:47:28.171 > [ML] score 0.814 anomaly 1 (135 us)
+13:47:29.578 > [A] Hotspot o channel 1
+13:47:30.225 > [A] T: 30.1 H: 46.9 light: 116 presence: 0 valid: 1 dht_fail: 0
+13:47:30.225 > [ML] score 0.810 anomaly 1 (135 us)
+13:47:32.274 > [A] T: 30.1 H: 46.9 light: 107 presence: 0 valid: 1 dht_fail: 0
+13:47:32.274 > [ML] score 0.808 anomaly 1 (135 us)
+13:47:34.321 > [A] T: 30.1 H: 46.8 light: 99 presence: 0 valid: 1 dht_fail: 0
+13:47:34.321 > [ML] score 0.798 anomaly 1 (155 us)
+13:47:34.564 > [A] Quet tim 'Fluoxetine'...
+13:47:36.354 > [A] T: 30.1 H: 46.7 light: 111 presence: 0 valid: 1 dht_fail: 0
+13:47:36.369 > [ML] score 0.801 anomaly 1 (136 us)
+13:47:36.369 > [ML] thong ke: n=240 tb=147 us max=255 us
+13:47:38.402 > [A] T: 30.1 H: 46.7 light: 111 presence: 0 valid: 1 dht_fail: 0
+13:47:38.402 > [ML] score 0.796 anomaly 1 (135 us)
+13:47:39.885 > [A] Hotspot o channel 1
+13:47:40.459 > [A] T: 30.1 H: 47.3 light: 116 presence: 0 valid: 1 dht_fail: 0
+13:47:40.459 > [ML] score 0.832 anomaly 1 (134 us)
+13:47:42.505 > [A] T: 30.1 H: 47.6 light: 77 presence: 0 valid: 1 dht_fail: 0
+13:47:42.505 > [ML] score 0.849 anomaly 1 (150 us)
+13:47:44.543 > [A] T: 30.1 H: 47.7 light: 46 presence: 0 valid: 1 dht_fail: 0
+13:47:44.543 > [ML] score 0.847 anomaly 1 (151 us)
+13:47:44.887 > [A] Quet tim 'Fluoxetine'...
+13:47:46.586 > [A] T: 30.1 H: 47.4 light: 21 presence: 0 valid: 1 dht_fail: 0
+13:47:46.586 > [ML] score 0.840 anomaly 1 (151 us)
+13:47:46.586 > [ML] thong ke: n=245 tb=147 us max=255 us
+13:47:48.635 > [A] T: 30.1 H: 47.2 light: 38 presence: 0 valid: 1 dht_fail: 0
+13:47:48.635 > [ML] score 0.826 anomaly 1 (150 us)
+13:47:49.792 > [A] Hotspot o channel 1
+13:47:50.684 > [A] T: 30.1 H: 47.0 light: 54 presence: 0 valid: 1 dht_fail: 0
+13:47:50.684 > [ML] score 0.821 anomaly 1 (152 us)
+13:47:52.731 > [A] T: 30.1 H: 46.8 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:47:52.731 > [ML] score 0.802 anomaly 1 (152 us)
+13:47:54.779 > [A] T: 30.1 H: 46.7 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:47:54.779 > [ML] score 0.804 anomaly 1 (151 us)
+13:47:54.797 > [A] Quet tim 'Fluoxetine'...
+13:47:56.825 > [A] T: 30.1 H: 46.7 light: 107 presence: 0 valid: 1 dht_fail: 0
+13:47:56.825 > [ML] score 0.799 anomaly 1 (153 us)
+13:47:56.825 > [ML] thong ke: n=250 tb=147 us max=255 us
+13:47:58.860 > [A] T: 30.1 H: 46.8 light: 156 presence: 0 valid: 1 dht_fail: 0
+13:47:58.875 > [ML] score 0.806 anomaly 1 (154 us)
+13:48:00.908 > [A] Hotspot o channel 1
+13:48:00.908 > [A] T: 30.1 H: 46.8 light: 122 presence: 0 valid: 1 dht_fail: 0
+13:48:00.908 > [ML] score 0.795 anomaly 1 (171 us)
+13:48:02.956 > [A] T: 30.1 H: 46.7 light: 59 presence: 0 valid: 1 dht_fail: 0
+13:48:02.956 > [ML] score 0.790 anomaly 1 (151 us)
+13:48:05.006 > [A] T: 30.1 H: 46.6 light: 27 presence: 0 valid: 1 dht_fail: 0
+13:48:05.006 > [ML] score 0.791 anomaly 1 (151 us)
+13:48:05.096 > [A] Quet tim 'Fluoxetine'...
+13:48:07.053 > [A] T: 30.1 H: 46.7 light: 54 presence: 0 valid: 1 dht_fail: 0
+13:48:07.053 > [ML] score 0.788 anomaly 1 (151 us)
+13:48:07.053 > [ML] thong ke: n=255 tb=147 us max=255 us
+13:48:09.101 > [A] T: 30.1 H: 46.6 light: 59 presence: 0 valid: 1 dht_fail: 0
+13:48:09.101 > [ML] score 0.798 anomaly 1 (153 us)
+13:48:10.207 > [A] Hotspot o channel 1
+13:48:11.149 > [A] T: 30.1 H: 46.6 light: 57 presence: 0 valid: 1 dht_fail: 0
+13:48:11.149 > [ML] score 0.794 anomaly 1 (151 us)
+13:48:13.196 > [A] T: 30.1 H: 46.7 light: 135 presence: 0 valid: 1 dht_fail: 0
+13:48:13.196 > [ML] score 0.802 anomaly 1 (139 us)
+13:48:15.212 > [A] Quet tim 'Fluoxetine'...
+13:48:15.236 > [A] T: 30.1 H: 46.7 light: 121 presence: 0 valid: 1 dht_fail: 0
+13:48:15.236 > [ML] score 0.794 anomaly 1 (136 us)
+13:48:17.278 > [A] T: 30.1 H: 46.7 light: 29 presence: 0 valid: 1 dht_fail: 0
+13:48:17.278 > [ML] score 0.794 anomaly 1 (162 us)
+13:48:17.278 > [ML] thong ke: n=260 tb=147 us max=255 us
+13:48:19.320 > [A] T: 30.1 H: 46.6 light: 39 presence: 0 valid: 1 dht_fail: 0
+13:48:19.320 > [ML] score 0.794 anomaly 1 (158 us)
+13:48:20.527 > [A] Hotspot o channel 1
+13:48:21.378 > [A] T: 30.1 H: 46.6 light: 53 presence: 0 valid: 1 dht_fail: 0
+13:48:21.378 > [ML] score 0.793 anomaly 1 (160 us)
+13:48:23.416 > [A] T: 30.1 H: 46.4 light: 53 presence: 0 valid: 1 dht_fail: 0
+13:48:23.416 > [ML] score 0.794 anomaly 1 (165 us)
+13:48:25.463 > [A] T: 30.1 H: 46.4 light: 61 presence: 0 valid: 1 dht_fail: 0
+13:48:25.463 > [ML] score 0.796 anomaly 1 (169 us)
+13:48:25.520 > [A] Quet tim 'Fluoxetine'...
+13:48:27.518 > [A] T: 30.1 H: 46.5 light: 152 presence: 0 valid: 1 dht_fail: 0
+13:48:27.518 > [ML] score 0.790 anomaly 1 (135 us)
+13:48:27.518 > [ML] thong ke: n=265 tb=147 us max=255 us
+13:48:29.556 > [A] T: 30.1 H: 46.4 light: 88 presence: 0 valid: 1 dht_fail: 0
+13:48:29.556 > [ML] score 0.792 anomaly 1 (166 us)
+13:48:30.630 > [A] Hotspot o channel 1
+13:48:31.611 > [A] T: 30.1 H: 46.4 light: 29 presence: 0 valid: 1 dht_fail: 0
+13:48:31.612 > [ML] score 0.787 anomaly 1 (169 us)
+13:48:33.651 > [A] T: 30.1 H: 46.4 light: 19 presence: 0 valid: 1 dht_fail: 0
+13:48:33.651 > [ML] score 0.792 anomaly 1 (151 us)
+13:48:35.626 > [A] Quet tim 'Fluoxetine'...
+13:48:35.699 > [A] T: 30.1 H: 46.4 light: 42 presence: 0 valid: 1 dht_fail: 0
+13:48:35.699 > [ML] score 0.795 anomaly 1 (155 us)
+13:48:37.744 > [A] T: 30.1 H: 46.4 light: 47 presence: 0 valid: 1 dht_fail: 0
+13:48:37.744 > [ML] score 0.794 anomaly 1 (150 us)
+13:48:37.744 > [ML] thong ke: n=270 tb=147 us max=255 us
+13:48:39.781 > [A] T: 30.1 H: 46.4 light: 99 presence: 0 valid: 1 dht_fail: 0
+13:48:39.781 > [ML] score 0.799 anomaly 1 (149 us)
+13:48:40.937 > [A] Hotspot o channel 1
+13:48:41.835 > [A] T: 30.1 H: 46.4 light: 63 presence: 0 valid: 1 dht_fail: 0
+13:48:41.835 > [ML] score 0.797 anomaly 1 (152 us)
+13:48:43.877 > [A] T: 30.1 H: 46.4 light: 59 presence: 0 valid: 1 dht_fail: 0
+13:48:43.877 > [ML] score 0.795 anomaly 1 (152 us)
+13:48:45.925 > [A] T: 30.1 H: 46.6 light: 47 presence: 0 valid: 1 dht_fail: 0
+13:48:45.925 > [ML] score 0.797 anomaly 1 (150 us)
+13:48:45.944 > [A] Quet tim 'Fluoxetine'...
+13:48:47.979 > [A] T: 30.1 H: 47.0 light: 109 presence: 0 valid: 1 dht_fail: 0
+13:48:47.979 > [ML] score 0.830 anomaly 1 (134 us)
+13:48:47.979 > [ML] thong ke: n=275 tb=147 us max=255 us
+13:48:50.023 > [A] T: 30.1 H: 47.2 light: 43 presence: 0 valid: 1 dht_fail: 0
+13:48:50.023 > [ML] score 0.840 anomaly 1 (151 us)
+13:48:51.052 > [A] Hotspot o channel 1
+13:48:52.062 > [A] T: 30.1 H: 47.1 light: 48 presence: 0 valid: 1 dht_fail: 0
+13:48:52.062 > [ML] score 0.837 anomaly 1 (136 us)
+13:48:54.104 > [A] T: 30.1 H: 46.9 light: 54 presence: 0 valid: 1 dht_fail: 0
+13:48:54.104 > [ML] score 0.823 anomaly 1 (149 us)
+13:48:56.048 > [A] Quet tim 'Fluoxetine'...
+13:48:56.155 > [A] T: 30.1 H: 46.7 light: 105 presence: 0 valid: 1 dht_fail: 0
+13:48:56.155 > [ML] score 0.818 anomaly 1 (221 us)
+13:48:58.198 > [A] T: 30.1 H: 46.5 light: 121 presence: 0 valid: 1 dht_fail: 0
+13:48:58.198 > [ML] score 0.805 anomaly 1 (135 us)
+13:48:58.198 > [ML] thong ke: n=280 tb=148 us max=255 us
+13:49:00.250 > [A] T: 30.1 H: 46.4 light: 117 presence: 0 valid: 1 dht_fail: 0
+13:49:00.250 > [ML] score 0.799 anomaly 1 (134 us)
+13:49:00.962 > [A] Hotspot o channel 1
+13:49:02.291 > [A] T: 30.1 H: 46.4 light: 165 presence: 0 valid: 1 dht_fail: 0
+13:49:02.291 > [ML] score 0.795 anomaly 1 (135 us)
+13:49:04.337 > [A] T: 30.1 H: 46.4 light: 101 presence: 0 valid: 1 dht_fail: 0
+13:49:04.337 > [ML] score 0.793 anomaly 1 (136 us)
+13:49:05.954 > [A] Quet tim 'Fluoxetine'...
+13:49:06.385 > [A] T: 30.1 H: 46.2 light: 60 presence: 0 valid: 1 dht_fail: 0
+13:49:06.385 > [ML] score 0.790 anomaly 1 (154 us)
+13:49:08.433 > [A] T: 30.1 H: 47.1 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:49:08.433 > [ML] score 0.838 anomaly 1 (151 us)
+13:49:08.433 > [ML] thong ke: n=285 tb=147 us max=255 us
+13:49:10.480 > [A] T: 30.1 H: 48.4 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:49:10.480 > [ML] score 0.892 anomaly 1 (151 us)
+13:49:11.272 > [A] Hotspot o channel 1
+13:49:12.529 > [A] T: 30.1 H: 50.1 light: 148 presence: 0 valid: 1 dht_fail: 0
+13:49:12.529 > [ML] score 0.951 anomaly 1 (135 us)
+13:49:14.570 > [A] T: 30.1 H: 49.7 light: 117 presence: 0 valid: 1 dht_fail: 0
+13:49:14.570 > [ML] score 0.940 anomaly 1 (135 us)
+13:49:16.267 > [A] Quet tim 'Fluoxetine'...
+13:49:16.622 > [A] T: 30.1 H: 49.7 light: 90 presence: 0 valid: 1 dht_fail: 0
+13:49:16.622 > [ML] score 0.938 anomaly 1 (161 us)
+13:49:18.665 > [A] T: 30.1 H: 50.5 light: 29 presence: 0 valid: 1 dht_fail: 0
+13:49:18.665 > [ML] score 0.957 anomaly 1 (149 us)
+13:49:18.665 > [ML] thong ke: n=290 tb=147 us max=255 us
+13:49:20.703 > [A] T: 30.1 H: 50.1 light: 27 presence: 0 valid: 1 dht_fail: 0
+13:49:20.703 > [ML] score 0.944 anomaly 1 (147 us)
+13:49:21.386 > [A] Hotspot o channel 1
+13:49:22.761 > [A] T: 30.1 H: 49.0 light: 29 presence: 0 valid: 1 dht_fail: 0
+13:49:22.761 > [ML] score 0.908 anomaly 1 (150 us)
+13:49:24.800 > [A] T: 30.1 H: 51.0 light: 70 presence: 0 valid: 1 dht_fail: 0
+13:49:24.800 > [ML] score 0.961 anomaly 1 (152 us)
+13:49:26.381 > [A] Quet tim 'Fluoxetine'...
+13:49:26.840 > [A] T: 30.0 H: 50.8 light: 124 presence: 0 valid: 1 dht_fail: 0
+13:49:26.840 > [ML] score 0.957 anomaly 1 (135 us)
+13:49:28.891 > [A] T: 30.0 H: 50.4 light: 151 presence: 0 valid: 1 dht_fail: 0
+13:49:28.891 > [ML] score 0.949 anomaly 1 (135 us)
+13:49:28.891 > [ML] thong ke: n=295 tb=147 us max=255 us
+13:49:30.939 > [A] T: 30.0 H: 49.4 light: 70 presence: 0 valid: 1 dht_fail: 0
+13:49:30.939 > [ML] score 0.910 anomaly 1 (148 us)
+13:49:31.483 > [A] Hotspot o channel 1
+13:49:32.989 > [A] T: 30.0 H: 48.5 light: 53 presence: 0 valid: 1 dht_fail: 0
+13:49:32.989 > [ML] score 0.864 anomaly 1 (152 us)
+13:49:35.037 > [A] T: 30.0 H: 48.1 light: 85 presence: 0 valid: 1 dht_fail: 0
+13:49:35.037 > [ML] score 0.840 anomaly 1 (152 us)
+13:49:36.489 > [A] Quet tim 'Fluoxetine'...
+13:49:37.075 > [A] T: 30.0 H: 47.6 light: 47 presence: 0 valid: 1 dht_fail: 0
+13:49:37.075 > [ML] score 0.810 anomaly 1 (150 us)
+13:49:39.118 > [A] T: 30.0 H: 47.2 light: 13 presence: 0 valid: 1 dht_fail: 0
+13:49:39.118 > [ML] score 0.780 anomaly 1 (150 us)
+13:49:39.118 > [ML] thong ke: n=300 tb=147 us max=255 us
+13:49:41.172 > [A] T: 30.0 H: 47.1 light: 82 presence: 0 valid: 1 dht_fail: 0
+13:49:41.172 > [ML] score 0.776 anomaly 1 (149 us)
+13:49:41.792 > [A] Hotspot o channel 1
+13:49:43.213 > [A] T: 30.0 H: 47.0 light: 127 presence: 0 valid: 1 dht_fail: 0
+13:49:43.213 > [ML] score 0.762 anomaly 1 (135 us)
+13:49:45.264 > [A] T: 30.0 H: 46.9 light: 165 presence: 0 valid: 1 dht_fail: 0
+13:49:45.264 > [ML] score 0.757 anomaly 1 (135 us)
+13:49:47.311 > [A] Quet tim 'Fluoxetine'...
+13:49:47.311 > [A] T: 30.0 H: 46.8 light: 124 presence: 0 valid: 1 dht_fail: 0
+13:49:47.311 > [ML] score 0.745 anomaly 1 (134 us)
+13:49:49.346 > [A] T: 30.0 H: 46.7 light: 54 presence: 0 valid: 1 dht_fail: 0
+13:49:49.346 > [ML] score 0.742 anomaly 1 (150 us)
+13:49:49.346 > [ML] thong ke: n=305 tb=147 us max=255 us
+13:49:51.392 > [A] T: 30.0 H: 46.7 light: 51 presence: 0 valid: 1 dht_fail: 0
+13:49:51.392 > [ML] score 0.741 anomaly 1 (151 us)
+13:49:51.909 > [A] Hotspot o channel 1
+13:49:53.448 > [A] T: 30.0 H: 46.8 light: 121 presence: 0 valid: 1 dht_fail: 0
+13:49:53.448 > [ML] score 0.747 anomaly 1 (135 us)
+13:49:55.490 > [A] T: 30.0 H: 46.9 light: 62 presence: 0 valid: 1 dht_fail: 0
+13:49:55.490 > [ML] score 0.746 anomaly 1 (152 us)
+13:49:56.915 > [A] Quet tim 'Fluoxetine'...
+13:49:57.541 > [A] T: 30.0 H: 46.8 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:49:57.541 > [ML] score 0.742 anomaly 1 (151 us)
+13:49:59.587 > [A] T: 30.0 H: 47.2 light: 52 presence: 0 valid: 1 dht_fail: 0
+13:49:59.587 > [ML] score 0.771 anomaly 1 (152 us)
+13:49:59.587 > [ML] thong ke: n=310 tb=147 us max=255 us
+13:50:01.625 > [A] T: 30.0 H: 47.3 light: 111 presence: 0 valid: 1 dht_fail: 0
+13:50:01.625 > [ML] score 0.785 anomaly 1 (135 us)
+13:50:02.217 > [A] Hotspot o channel 1
+13:50:03.668 > [A] T: 30.0 H: 47.2 light: 75 presence: 0 valid: 1 dht_fail: 0
+13:50:03.668 > [ML] score 0.776 anomaly 1 (151 us)
+13:50:05.716 > [A] T: 30.0 H: 47.2 light: 61 presence: 0 valid: 1 dht_fail: 0
+13:50:05.716 > [ML] score 0.781 anomaly 1 (151 us)
+13:50:07.218 > [A] Quet tim 'Fluoxetine'...
+13:50:07.760 > [A] T: 30.0 H: 47.1 light: 53 presence: 0 valid: 1 dht_fail: 0
+13:50:07.760 > [ML] score 0.769 anomaly 1 (147 us)
+13:50:09.814 > [A] T: 30.0 H: 47.0 light: 54 presence: 0 valid: 1 dht_fail: 0
+13:50:09.814 > [ML] score 0.766 anomaly 1 (149 us)
+13:50:09.814 > [ML] thong ke: n=315 tb=147 us max=255 us
+13:50:11.862 > [A] T: 30.0 H: 47.0 light: 119 presence: 0 valid: 1 dht_fail: 0
+13:50:11.862 > [ML] score 0.768 anomaly 1 (135 us)
+13:50:12.330 > [A] Hotspot o channel 1
+13:50:13.911 > [A] T: 30.0 H: 46.9 light: 106 presence: 0 valid: 1 dht_fail: 0
+13:50:13.911 > [ML] score 0.761 anomaly 1 (135 us)
+13:50:15.944 > [A] T: 30.0 H: 46.8 light: 151 presence: 0 valid: 1 dht_fail: 0
+13:50:15.944 > [ML] score 0.752 anomaly 1 (135 us)
+13:50:17.335 > [A] Quet tim 'Fluoxetine'...
+13:50:17.995 > [A] T: 30.0 H: 47.1 light: 91 presence: 0 valid: 1 dht_fail: 0
+13:50:17.995 > [ML] score 0.768 anomaly 1 (148 us)
+13:50:20.045 > [A] T: 30.0 H: 48.2 light: 30 presence: 0 valid: 1 dht_fail: 0
+13:50:20.045 > [ML] score 0.842 anomaly 1 (153 us)
+13:50:20.045 > [ML] thong ke: n=320 tb=147 us max=255 us
+13:50:22.094 > [A] T: 30.0 H: 47.7 light: 51 presence: 0 valid: 1 dht_fail: 0
+13:50:22.094 > [ML] score 0.812 anomaly 1 (153 us)
+13:50:22.442 > [A] Hotspot o channel 1
+13:50:24.135 > [A] T: 30.0 H: 47.3 light: 55 presence: 0 valid: 1 dht_fail: 0
+13:50:24.135 > [ML] score 0.790 anomaly 1 (151 us)
+13:50:26.174 > [A] T: 30.0 H: 47.6 light: 51 presence: 0 valid: 1 dht_fail: 0
+13:50:26.174 > [ML] score 0.813 anomaly 1 (154 us)
+13:50:27.433 > [A] Quet tim 'Fluoxetine'...
+13:50:28.233 > [A] T: 30.0 H: 49.2 light: 53 presence: 0 valid: 1 dht_fail: 0
+13:50:28.234 > [ML] score 0.897 anomaly 1 (150 us)
+13:50:30.278 > [A] T: 30.0 H: 49.1 light: 51 presence: 0 valid: 1 dht_fail: 0
+13:50:30.279 > [ML] score 0.895 anomaly 1 (153 us)
+13:50:30.279 > [ML] thong ke: n=325 tb=147 us max=255 us
+13:50:32.319 > [A] T: 30.0 H: 48.7 light: 75 presence: 0 valid: 1 dht_fail: 0
+13:50:32.319 > [ML] score 0.874 anomaly 1 (149 us)
+13:50:32.555 > [A] Hotspot o channel 1
+13:50:34.367 > [A] T: 30.0 H: 48.9 light: 71 presence: 0 valid: 1 dht_fail: 0
+13:50:34.367 > [ML] score 0.887 anomaly 1 (153 us)
+13:50:36.410 > [A] T: 30.0 H: 48.8 light: 54 presence: 0 valid: 1 dht_fail: 0
+13:50:36.410 > [ML] score 0.890 anomaly 1 (150 us)
+13:50:37.544 > [A] Quet tim 'Fluoxetine'...
+13:50:38.454 > [A] T: 30.0 H: 50.3 light: 53 presence: 0 valid: 1 dht_fail: 0
+13:50:38.454 > [ML] score 0.943 anomaly 1 (153 us)
+13:50:40.509 > [A] T: 30.0 H: 50.3 light: 143 presence: 0 valid: 1 dht_fail: 0
+13:50:40.510 > [ML] score 0.941 anomaly 1 (135 us)
+13:50:40.510 > [ML] thong ke: n=330 tb=147 us max=255 us

@@ -6,11 +6,11 @@
 %
 % CACH DO   : Do chinh xac: App/IOT/ai/train/check_model.py chay dung file .tflite
 %             (model 22f8a28, train lai tai lab 29/11) tren tap test mqtt_20261119_sang2.csv.
-%             Thoi gian suy luan: log [ML] tren Node A lab 29/11 (anh 01b, 04 trong
-%             BTL_work/lab_2911/anh/T04).
-% SO LIEU THO: Report/data/tinyml.csv (dong 1 = do chinh xac, dong 2-6 = 5 lan suy luan
-%             dau tien cua model cuoi, chep tu anh 01b). summarize_measure.py doc 2 cot
-%             accuracy_pct, inference_ms (o trong bo qua).
+%             Thoi gian suy luan: log Node A 5/12 13:39-13:50 (pio device monitor -f time
+%             -f log2file), 330 lan suy luan, model 22f8a28 (dong mean T 27.972 dau log).
+% SO LIEU THO: Report/data/tinyml.csv (dong 1 = do chinh xac, dong 2-331 = 330 lan suy
+%             luan tach tu Report/data/tinyml_log/a_20261205.log). summarize_measure.py doc
+%             2 cot accuracy_pct, inference_ms (o trong bo qua).
 %
 % NHAN \label: GIU NGUYEN sec:do-tinyml (Bang 4.1 va Muc 4.3 dung \ref).
 % CAP TIEU DE: \subsubsection (ra 4.2.x), chia nho dung \paragraph.
@@ -24,7 +24,7 @@ Phép đo kiểm tra mục tiêu 6 ở Mục \ref{sec:muc-tieu}: mô hình TinyM
 
 \textbf{Độ chính xác.} Tập test là file \texttt{mqtt\_20261119\_sang2.csv} (363 mẫu: 144 nhãn 0, 219 nhãn 1), thu ở một buổi riêng và không đưa vào tập huấn luyện, để kết quả phản ánh dữ liệu mô hình chưa thấy. Script \texttt{check\_model.py} (thư mục \texttt{App/IOT/ai/train}) chạy đúng file \texttt{.tflite} sẽ nạp lên Node A, không chạy model Keras, nên kiểm cả bước chuyển đổi. Script cũng kiểm mảng byte trong file \texttt{.h} giống hệt file \texttt{.tflite}.
 
-\textbf{Thời gian suy luận.} Node A đo thời gian mỗi lần gọi mô hình bằng \texttt{micros()} (chỉ tính bước \texttt{Invoke()}, không tính chuẩn hóa đầu vào) và in ra Serial: mỗi lần một dòng \texttt{[ML] score ... (... us)}, cứ 10 giây một dòng thống kê cộng dồn \texttt{[ML] thong ke: n=... tb=... us max=... us}. Số liệu lấy từ log Node A ở lab 29/11 (ESP32-S3, mỗi 2 giây chạy một lần).
+\textbf{Thời gian suy luận.} Node A đo thời gian mỗi lần gọi mô hình bằng \texttt{micros()} (chỉ tính bước \texttt{Invoke()}, không tính chuẩn hóa đầu vào) và in ra Serial: mỗi lần một dòng \texttt{[ML] score ... (... us)}, cứ 10 giây một dòng thống kê cộng dồn \texttt{[ML] thong ke: n=... tb=... us max=... us}. Ngày 5/12 em nạp Node A với firmware và model trên main, ghi log Serial ra file (\texttt{pio device monitor -f time -f log2file}) trong khoảng 11 phút (13:39:27 - 13:50:40), được 330 lần suy luận (ESP32-S3, mỗi 2 giây chạy một lần). Dòng đầu log có \texttt{mean T 27.972 std 2.190}, đúng hằng số chuẩn hóa của model trên main. Log lưu ở \texttt{Report/data/tinyml\_log/a\_20261205.log}, mỗi lần suy luận một dòng trong \texttt{tinyml.csv}.
 
 \paragraph{Kết quả}
 Bảng \ref{tab:tinyml-cm} là ma trận nhầm lẫn trên tập test, Bảng \ref{tab:tinyml} tổng hợp các chỉ số. Số liệu thô nằm trong file \texttt{tinyml.csv} (thư mục \texttt{Report/data}).
@@ -43,31 +43,30 @@ Nhãn thật 1 & 2 & 217 \\ \hline
 Độ chính xác trên tập test & 361/363 = 99.45\% & >= 90\% \\ \hline
 Recall nhãn 1 (bắt được bất thường) & 217/219 = 99.1\% & - \\ \hline
 Báo nhầm trên tập test (nhãn 0 thành 1) & 0/144 = 0\% & - \\ \hline
-Thời gian suy luận, 5 lần đầu của model cuối & TB 137 us, max 145 us & < 10 ms \\ \hline
-Thời gian suy luận, 395 lần liên tục (model trước) & TB 142 us, max 166 us & < 10 ms \\ \hline
+Thời gian suy luận (330 lần) & TB 148 us, min 133 us, max 255 us & < 10 ms \\ \hline
 \end{tabular}
 \end{table}
 
-Hình \ref{fig:tinyml-boot} là log khởi động Node A với model cuối: model 1848 byte, tensor arena dùng 688/8192 byte, hai mẫu tự kiểm đều PASS, ở phòng 24.9 °C độ ẩm 46-47\% score bằng 0.000. Hình \ref{fig:tinyml-thong-ke} là dòng thống kê sau 395 lần chạy liên tục khoảng 13 phút. Lần đo này dùng model trước khi huấn luyện lại; hai model cùng cấu trúc, cùng kích thước 1848 byte, chỉ khác trọng số và hằng số chuẩn hóa, nên số phép tính mỗi lần suy luận như nhau.
+Hình \ref{fig:tinyml-boot} là đầu log: model 1848 byte, tensor arena dùng 688/8192 byte, hai mẫu tự kiểm đều PASS. Hình \ref{fig:tinyml-thong-ke} là cuối log, dòng thống kê \texttt{n=320 tb=147 us max=255 us} (dòng cuối cùng trong file là \texttt{n=330}, cùng TB và max). Trong 330 lần chỉ có 2 lần trên 200 us (221 us và 255 us), trung vị 149 us.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.85\linewidth]{do_dac/tinyml_boot}
-\caption{Log Node A với model cuối: tự kiểm PASS và thời gian mỗi lần suy luận}\label{fig:tinyml-boot}
+\caption{Đầu log Node A ngày 5/12: model trên main, tự kiểm PASS}\label{fig:tinyml-boot}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.85\linewidth]{do_dac/tinyml_thong_ke}
-\caption{Thống kê thời gian suy luận sau 395 lần: TB 142 us, max 166 us}\label{fig:tinyml-thong-ke}
+\caption{Cuối log Node A ngày 5/12: thống kê thời gian suy luận}\label{fig:tinyml-thong-ke}
 \end{figure}
 
 \paragraph{Nhận xét}
-Độ chính xác 99.45\% trên tập test và thời gian suy luận khoảng 0.14 ms (lớn nhất 0.166 ms, thấp hơn mục tiêu 10 ms khoảng 60 lần), nên \textbf{đạt} mục tiêu 6. Mô hình nhỏ (33 tham số) nên chạy rất nhanh, gần như không ảnh hưởng chu kỳ đọc cảm biến 2 giây của Node A.
+Độ chính xác 99.45\% trên tập test và thời gian suy luận trung bình 0.148 ms (lớn nhất 0.255 ms, thấp hơn mục tiêu 10 ms khoảng 39 lần), nên \textbf{đạt} mục tiêu 6. Mô hình nhỏ (33 tham số) nên chạy rất nhanh, gần như không ảnh hưởng chu kỳ đọc cảm biến 2 giây của Node A.
 
 Giới hạn: độ chính xác cao trên tập test chưa có nghĩa là chạy đúng ở mọi điều kiện phòng, vì dữ liệu nhãn 0 (phòng bình thường) chỉ có ở một số khoảng nhiệt độ đã thu.
 \begin{itemize}
-  \item Lab 29/11, phòng máy lạnh khoảng 25 °C: model trước (chưa có dữ liệu 25 °C) báo nhầm 610/1044 mẫu (58.4\%) trong 10:16-10:51. Nhóm thu thêm dữ liệu nhãn 0 ở 25 °C, huấn luyện lại tại lab, model mới ra score 0.000 ở 24.9 °C (Hình \ref{fig:tinyml-boot}).
-  \item Lab 5/12 lúc quay video, phòng nóng khoảng 29.4 °C, độ ẩm khoảng 49\%: model cuối báo bất thường (score khoảng 0.55-0.6) dù không có tác động. Nguyên nhân là dữ liệu nhãn 0 chưa có đủ mẫu phòng nóng. Cách khắc phục là thu thêm dữ liệu nhãn 0 ở nhiều thời điểm trong ngày rồi huấn luyện lại, việc này nhóm chưa làm trong phạm vi bài.
+  \item Lab 29/11, phòng máy lạnh khoảng 25 °C: model trước (chưa có dữ liệu 25 °C) báo nhầm 610/1044 mẫu (58.4\%) trong 10:16-10:51. Nhóm thu thêm dữ liệu nhãn 0 ở 25 °C, huấn luyện lại tại lab, model mới ra score 0.000 ở 24.9 °C (ảnh lab 29/11 trong minh chứng PR T04).
+  \item Ngày 5/12, phòng nóng: lúc quay video (khoảng 29.4 °C, độ ẩm khoảng 49\%) model báo bất thường dù không có tác động. Trong log đo thời gian ở trên (13:39-13:50, nhiệt độ 29.7-30.1 °C, độ ẩm 46.2-53.6\%, không chạm vào cảm biến) cả 330/330 lần đều ra \texttt{anomaly 1}, score 0.685-0.970. Nguyên nhân là dữ liệu nhãn 0 chưa có mẫu phòng nóng gần 30 °C. Cách khắc phục là thu thêm dữ liệu nhãn 0 ở nhiều thời điểm trong ngày rồi huấn luyện lại, việc này nhóm chưa làm trong phạm vi bài.
 \end{itemize}
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: Claude - soan nhap doan van phan nay tu output check_model.py, log va anh lab 29/11, 5/12; Minh kiem lai so lieu.
+% AI: Claude - soan nhap doan van phan nay tu output check_model.py, log Node A 5/12; Minh kiem lai so lieu.
