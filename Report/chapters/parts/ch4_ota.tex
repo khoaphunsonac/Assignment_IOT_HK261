@@ -1,54 +1,78 @@
 % =====================================================================
 % parts/ch4_ota.tex - CHUONG 4, phep do: Thời gian cập nhật OTA và tỉ lệ thành công
 % ---------------------------------------------------------------------
-% NGUOI VIET : Tuan (CHI Tuan sua file nay), issue #65
+% NGUOI VIET : Minh (CHI Minh sua file nay), issue #65 (chuyen tu Tuan sang Minh 04/12)
 % NAM O      : Muc 4.2 "Ket qua do dac" (04-do-dac.tex \input file nay)
-% HAN        : so do + nhap 20:00 CN 6/12 (TASKS_W4 muc 6, 7). Khong gia han.
 %
-% CACH DO   : Muc #65 trong TASKS_W3: 5 lan OTA + 1 ca sai sha256 (phai bi tu choi), co video.
-% SO LIEU THO: Report/data/ota.csv (push main). File *_fake.csv KHONG dung.
+% CACH DO   : lab 5/12: 5 lan OTA that tu CoreIOT (1.1.0 <-> 1.1.1) + 1 ca sai sha256 (1.1.9).
+%             Script App/IOT/tools/ota_time.py --auto (t0 = luc bridge phat hanh room1/ota).
+% SO LIEU THO: Report/data/ota.csv, Report/data/ota_sai_sha256.csv. Minh chung: PR #99.
+%             Hinh: figures/do_dac/ota.png (ve tu ota.csv), ota_ket_qua_5_lan.png, ota_sai_sha256.png.
 %
 % HUONG DAN CUA THAY (Chuong 4): moi phep do lap lai nhieu lan, bao cao
 %   TRUNG BINH, NHO NHAT, LON NHAT; bieu dien bang BANG kem BIEU DO; so
 %   sanh voi muc tieu o Muc 1.3; giai thich truong hop chua dat.
 %
-% MOI PHEP DO CO 3 PHAN (\paragraph): Cach do / Ket qua / Nhan xet.
-%   Ket qua: bang so lieu (mau ben duoi) + bieu do neu co (anh PNG ve tu
-%   CSV, dat trong figures/do_dac/). Bang 4.1 (ch4_tong_hop.tex) do script
-%   App/IOT/tools/summarize_measure.py tu sinh tu CSV, khong can gui ai.
-%
 % NHAN \label: GIU NGUYEN sec:do-ota (Bang 4.1 va Muc 4.3 dung \ref).
 % CAP TIEU DE: \subsubsection (ra 4.2.x), chia nho dung \paragraph.
-%
-% QUY DINH CHUNG (TASKS_W4 muc 7):
-%   - Chi ky tu go duoc tren ban phim: "->", "-", "...". Giong sinh vien.
-%   - Dau % trong LaTeX phai viet \% (khong thi mat ca phan sau dong).
-%   - Chi dung lenh co trong mau (xem Report/README.md).
-%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
 % =====================================================================
 
 \subsubsection{Thời gian cập nhật OTA và tỉ lệ thành công}
 \label{sec:do-ota}
 
 \paragraph{Cách đo}
-\todo{Bố trí thiết bị, công cụ, số lần đo, điều kiện}
+Phép đo kiểm tra mục tiêu 5 ở Mục \ref{sec:muc-tieu}: mỗi lần cập nhật firmware OTA cho Node B mất dưới 2 phút, 5/5 lần thành công, firmware sai checksum bị từ chối. Luồng OTA thật đi từ CoreIOT xuống Node B (Mục \ref{sec:t14}, Mục \ref{sec:ota-gateway}):
+\begin{enumerate}
+  \item Trên CoreIOT tạo sẵn 3 gói firmware \texttt{node-b} bản 1.1.0, 1.1.1, 1.1.9 (OTA updates, checksum SHA-256 do CoreIOT tự tính). Người đo gán bản cần cài vào ô Assigned firmware của thiết bị \texttt{room1-node-b}.
+  \item CoreIOT gửi các thuộc tính \texttt{fw\_title}, \texttt{fw\_version}, \texttt{fw\_checksum} xuống Gateway. Bridge tìm file \texttt{node\_b\_<version>.bin} trong thư mục firmware trên laptop, tính SHA-256 của file và so với \texttt{fw\_checksum}. Khớp thì bridge phát hành lệnh OTA lên topic \texttt{room1/ota} (đường dẫn HTTP của file và mã SHA-256).
+  \item Node B tải file qua HTTP, kiểm tra SHA-256, ghi vào phân vùng OTA, khởi động lại rồi báo \texttt{success} trên topic \texttt{room1/ota/status}. Bridge đẩy \texttt{fw\_state} = \texttt{UPDATED} và \texttt{fw\_version} mới lên CoreIOT.
+\end{enumerate}
+
+Thời gian đo bằng script \texttt{App/IOT/tools/ota\_time.py} (chế độ \texttt{--auto}), nghe broker local trên laptop: mốc bắt đầu là lúc bridge phát hành \texttt{room1/ota}, mốc kết thúc là lúc Node B báo \texttt{success} đúng phiên bản được gán. Đoạn từ lúc bấm lưu trên CoreIOT tới lúc bridge phát hành không tính vào, vì thao tác trên CoreIOT làm ở máy khác (tài khoản CoreIOT của thành viên khác, điều khiển từ xa) nên không lấy được mốc bấm chính xác; vì vậy cột \texttt{publish\_s} trong CSV luôn bằng 0. Đoạn bridge đẩy kết quả lên CoreIOT cũng không tính vì bridge đẩy ngay khi nhận \texttt{success}.
+
+Điều kiện: Node B đặt cạnh laptop, cùng mạng hotspot điện thoại. Đo 5 lần liên tiếp ngày 5/12, đổi qua lại giữa bản 1.1.0 và 1.1.1 (hai bản build tại lab từ cùng mã nguồn, đổi số phiên bản). Sau đó thử một ca sai SHA-256: gói \texttt{node-b} 1.1.9 trên CoreIOT được tải lên bằng file của bản 1.1.1, còn file \texttt{node\_b\_1.1.9.bin} trên laptop là bản sao của 1.1.0, nên hai mã SHA-256 khác nhau.
 
 \paragraph{Kết quả}
-\begin{table}[H]\centering\caption{\todo{Kết quả đo thời gian cập nhật OTA và tỉ lệ thành công}}\label{tab:ota}
-\begin{tabular}{|c|c|c|c|}
-\hline Lần & Phiên bản trước -> sau & Thời gian (s) & Kết quả \\ \hline
-\todo{...} & \todo{...} & \todo{...} & \todo{...} \\ \hline
+Bảng \ref{tab:ota} và Hình \ref{fig:ota} là thời gian 5 lần OTA, lấy từ \texttt{Report/data/ota.csv}.
+
+\begin{table}[H]\centering\caption{Kết quả đo thời gian cập nhật OTA và tỉ lệ thành công}\label{tab:ota}
+\begin{tabular}{|c|c|c|c|c|}
+\hline Lần & Bắt đầu & Phiên bản cài & Thời gian (s) & Kết quả \\ \hline
+1 & 10:48:08 & 1.1.0 & 15.57 & Thành công \\ \hline
+2 & 10:49:24 & 1.1.1 & 18.57 & Thành công \\ \hline
+3 & 10:49:58 & 1.1.0 & 16.69 & Thành công \\ \hline
+4 & 10:50:26 & 1.1.1 & 16.54 & Thành công \\ \hline
+5 & 10:50:54 & 1.1.0 & 16.90 & Thành công \\ \hline
+\multicolumn{3}{|c|}{Trung bình / nhỏ nhất / lớn nhất} & 16.85 / 15.57 / 18.57 & 5/5 (100\%) \\ \hline
+Sai SHA-256 & 10:53:00 & 1.1.9 & - & Bị từ chối \\ \hline
 \end{tabular}
 \end{table}
 
-% Bieu do (neu co), bo comment khi da co anh:
-% \begin{figure}[H]\centering
-% \includegraphics[width=0.8\linewidth]{do_dac/ota}
-% \caption{...}\label{fig:ota}
-% \end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\linewidth]{do_dac/ota}
+\caption{Thời gian 5 lần cập nhật OTA cho Node B}\label{fig:ota}
+\end{figure}
+
+Hình \ref{fig:ota-5-lan} là kết quả script ở lần 4 và lần 5. Thời gian chia thành ba đoạn: tải firmware khoảng 9.3 - 9.7 s (\texttt{downloading} từ 0 tới 100\%), kiểm tra SHA-256 dưới 0.1 s (\texttt{verifying}), còn lại khoảng 7 s là Node B khởi động lại, kết nối lại Wi-Fi, MQTT rồi báo \texttt{success}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\linewidth]{do_dac/ota_ket_qua_5_lan}
+\caption{Kết quả \texttt{ota\_time.py}: lần 4, lần 5 và tổng kết 5/5}\label{fig:ota-5-lan}
+\end{figure}
+
+Ca sai SHA-256 (Hình \ref{fig:ota-sai-sha256}): lúc 10:53:13 bridge nhận thuộc tính firmware 1.1.9 từ CoreIOT (\texttt{fw\_checksum} 162ede75...), tính SHA-256 file local được 5293c40b..., hai mã không khớp nên bridge ghi lỗi và hủy phát hành OTA. Sau 120 s chờ, script không thấy lệnh \texttt{room1/ota} và ghi \texttt{khong\_phat\_hanh} vào file \texttt{ota\_sai\_sha256.csv}. Node B không tải gì và vẫn chạy bản 1.1.0 (\texttt{fw\_version} trên CoreIOT vẫn là 1.1.0).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\linewidth]{do_dac/ota_sai_sha256}
+\caption{Log bridge: lần OTA thành công (trên) và ca sai SHA-256 bị hủy (dưới)}\label{fig:ota-sai-sha256}
+\end{figure}
 
 \paragraph{Nhận xét}
-\todo{1-3 câu: đạt hay chưa đạt mục tiêu, vì sao}
+Thời gian trung bình 16.85 s, lớn nhất 18.57 s, thấp hơn nhiều so với mục tiêu 120 s; 5/5 lần thành công; firmware sai checksum bị từ chối. Phép đo \textbf{đạt} mục tiêu 5. Phần lớn thời gian là tải file firmware (khoảng 970 KB, \texttt{fw\_size} 970560 byte trong log Hình \ref{fig:ota-sai-sha256}) và khởi động lại Node B. Lần 2 lâu hơn các lần khác khoảng 2 s, nhưng log không lưu chi tiết từng đoạn của lần này nên chưa xác định được đoạn nào chậm.
+
+Firmware sai bị chặn ở hai lớp: bridge so SHA-256 của file với \texttt{fw\_checksum} của CoreIOT (lớp đã thử ở phép đo này), và Node B so SHA-256 sau khi tải xong, sai thì không cài và giữ bản cũ (đã kiểm ở lab 25/11, PR \#71, Mục \ref{sec:t14}).
+
+Giới hạn: Node B đặt gần hotspot nên tốc độ tải là trường hợp thuận lợi; ở xa hơn hoặc mạng yếu thì thời gian tải sẽ tăng. Thời gian chưa gồm đoạn CoreIOT gửi thuộc tính xuống Gateway, và mới đo 5 lần.
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: <cong cu> - <dung cho viec gi trong phan nay>
+% AI: Claude - soan nhap doan van phan nay tu CSV, log va anh lab 5/12; Minh kiem lai so lieu.
