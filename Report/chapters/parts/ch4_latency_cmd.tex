@@ -37,53 +37,47 @@ Bố trí:
 \begin{itemize}
 \item Node B (YoloUNO) chạy firmware đã merge, nối hotspot điện thoại.
 \item Laptop nối cùng hotspot, chạy Mosquitto, \texttt{bridge.py} (chỉ 1 bridge) và công cụ đo \path{App/IOT/tools/measure.py}. Phép đo chỉ lấy hiệu hai mốc trên cùng đồng hồ laptop nên không cần đồng bộ giờ.
-\item Lệnh chạy: \texttt{python App/IOT/tools/measure.py latency\_cmd --n 5}, số liệu thô lưu ở \path{Report/data/latency_cmd.csv}.
+\item Lệnh chạy: \texttt{python App/IOT/tools/measure.py latency\_cmd --n 10}, số liệu thô lưu ở \path{Report/data/latency_cmd.csv}.
 \end{itemize}
 
 Mỗi lần đo, script làm các bước sau:
 \begin{enumerate}
-\item Gửi RPC hai chiều \texttt{setFan} tới \texttt{room1-node-b} qua REST API của CoreIOT (\path{/api/plugins/rpc/twoway/<id>}), xen kẽ mức 2 và mức 1 để lần nào quạt cũng thật sự đổi. Lệnh REST này giống lệnh widget nút bấm trên dashboard gửi đi.
+\item Gửi RPC hai chiều \texttt{setFan} tới \texttt{room1-node-b} qua REST API của CoreIOT (\path{/api/plugins/rpc/twoway/<id>}), xen kẽ mức 2 và mức 1 để lần nào quạt cũng thật sự đổi. Lệnh REST này giống lệnh widget nút bấm trên dashboard gửi đi. Script giữ một kết nối HTTPS mở cho cả lần đo và gửi một request làm nóng trước lệnh đầu, giống dashboard trên trình duyệt giữ kết nối; nhờ vậy thời gian bắt tay TLS không bị cộng vào từng lệnh (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/94}{PR \#94}).
 \item Bấm giờ từ lúc gửi tới lúc REST trả về kết quả. RPC hai chiều chỉ trả về khi Node B đã gửi \texttt{room1/cmd/resp}, nên đây là \textbf{độ trễ tổng} (cột \texttt{total\_latency\_ms}).
 \item Song song, script nghe broker local. Bản tin \texttt{room1/cmd} có \texttt{method} là \texttt{setFan} đầu tiên xuất hiện sau lúc gửi là lệnh vừa phát (bridge đặt id dạng \texttt{tb-<id CoreIOT>}). Script lấy id đó để chờ \texttt{room1/cmd/resp} cùng id. Khoảng thời gian giữa hai bản tin là \textbf{đoạn local}: Node B nhận lệnh, đổi quạt và trả lời qua Wi-Fi.
 \item Phần còn lại, \textbf{đoạn cloud} = tổng - local, gồm Internet từ laptop lên CoreIOT, xử lý RPC trên CoreIOT và bridge chuyển lệnh.
 \end{enumerate}
 
-Lần nào REST báo lỗi, quá thời gian chờ hoặc Node B không trả \texttt{ok: true} thì ghi \texttt{error} và không tính độ trễ. Đo hai bộ ngày 1/12/2026 (10:13 và 10:17), mỗi bộ 5 lệnh, nghỉ 1 giây giữa hai lệnh, cùng firmware và cùng mạng. Nhóm báo cáo cả 10 lệnh; \path{latency_cmd.csv} gộp từ \path{latency_cmd_bo1.csv} và \path{latency_cmd_bo2.csv}. Đăng nhập CoreIOT bằng JWT lấy từ trình duyệt (biến \texttt{COREIOT\_JWT} trong \path{.env}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/89}{PR \#89}), vì tài khoản nhóm đăng nhập bằng GitHub nên không có mật khẩu.
+Lần nào REST báo lỗi, quá thời gian chờ hoặc Node B không trả \texttt{ok: true} thì ghi \texttt{error} và không tính độ trễ. Đo 10 lệnh liên tiếp ngày 2/12/2026 lúc 13:54, nghỉ 1 giây giữa hai lệnh; ping từ laptop tới CoreIOT ngay sau đó trung bình 140 ms. Đăng nhập CoreIOT bằng JWT lấy từ trình duyệt (biến \texttt{COREIOT\_JWT} trong \path{.env}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/89}{PR \#89}), vì tài khoản nhóm đăng nhập bằng GitHub nên không có mật khẩu.
 
 \paragraph{Kết quả}
 \begin{table}[H]\centering\caption{Kết quả đo độ trễ lệnh điều khiển -> quạt đổi trạng thái}\label{tab:latency_cmd}
 \begin{tabular}{|c|c|c|c|c|}
 \hline Lần & Id lệnh & Tổng (ms) & Đoạn local (ms) & Đoạn cloud (ms) \\ \hline
-1 & \texttt{tb-59} & 4216 & 81 & 4135 \\ \hline
-2 & \texttt{tb-60} & 2214 & 40 & 2174 \\ \hline
-3 & \texttt{tb-61} & 2981 & 23 & 2958 \\ \hline
-4 & \texttt{tb-62} & 3138 & 58 & 3079 \\ \hline
-5 & \texttt{tb-63} & 11152 & 83 & 11069 \\ \hline
-6 & \texttt{tb-64} & 3536 & 21 & 3515 \\ \hline
-7 & \texttt{tb-65} & 2548 & 40 & 2508 \\ \hline
-8 & \texttt{tb-66} & 2214 & 56 & 2159 \\ \hline
-9 & \texttt{tb-67} & 1862 & 26 & 1836 \\ \hline
-10 & \texttt{tb-68} & 2036 & 26 & 2010 \\ \hline
-\multicolumn{2}{|c|}{Trung bình} & 3590 & 45 & 3544 \\ \hline
-\multicolumn{2}{|c|}{Nhỏ nhất / lớn nhất} & 1862 / 11152 & 21 / 83 & 1836 / 11069 \\ \hline
+1 & \texttt{tb-138} & 1067 & 32 & 1035 \\ \hline
+2 & \texttt{tb-139} & 1137 & 43 & 1094 \\ \hline
+3 & \texttt{tb-140} & 828 & 47 & 781 \\ \hline
+4 & \texttt{tb-141} & 1247 & 24 & 1223 \\ \hline
+5 & \texttt{tb-142} & 442 & 28 & 415 \\ \hline
+6 & \texttt{tb-143} & 525 & 35 & 490 \\ \hline
+7 & \texttt{tb-144} & 379 & 24 & 355 \\ \hline
+8 & \texttt{tb-145} & 1311 & 20 & 1291 \\ \hline
+9 & \texttt{tb-146} & 800 & 28 & 772 \\ \hline
+10 & \texttt{tb-147} & 2141 & 23 & 2118 \\ \hline
+\multicolumn{2}{|c|}{Trung bình} & 988 & 30 & 957 \\ \hline
+\multicolumn{2}{|c|}{Nhỏ nhất / lớn nhất} & 379 / 2141 & 20 / 47 & 355 / 2118 \\ \hline
 \end{tabular}
 \end{table}
 
-% Bieu do (neu co), bo comment khi da co anh:
-% \begin{figure}[H]\centering
-% \includegraphics[width=0.8\linewidth]{do_dac/latency_cmd}
-% \caption{...}\label{fig:latency_cmd}
-% \end{figure}
-
 \begin{figure}[H]\centering
 \includegraphics[width=0.9\linewidth]{do_dac/latency_cmd}
-\caption{Độ trễ 10 lệnh setFan (lệnh 1-5 là bộ 1, 6-10 là bộ 2) so với mục tiêu}\label{fig:latency-cmd}
+\caption{Độ trễ 10 lệnh setFan so với mục tiêu}\label{fig:latency-cmd}
 \end{figure}
 
 \paragraph{Nhận xét}
-10/10 lệnh thành công nhưng độ trễ trung bình 3590 ms, \textbf{chưa đạt} mục tiêu dưới 3000 ms (Mục \ref{sec:muc-tieu}). Trung vị là 2764 ms; 4/10 lệnh vượt 3000 ms. Hai bộ chênh nhau nhiều: 4740 ms và 2439 ms, không có lý do kỹ thuật để bỏ bộ nào nên nhóm gộp cả hai.
+10/10 lệnh thành công, độ trễ trung bình 988 ms, \textbf{đạt} mục tiêu dưới 3000 ms (Mục \ref{sec:muc-tieu}); lệnh chậm nhất 2141 ms cũng dưới 3000 ms. Đoạn local chỉ 20-47 ms, nên gần hết thời gian nằm ở đoạn cloud (Internet qua 4G và CoreIOT xử lý RPC), và dao động của đoạn này làm độ trễ thay đổi giữa các lệnh.
 
-Đoạn local chỉ 21-83 ms, nên phần chậm nằm ở đoạn cloud. Mạng 4G lúc đo có ping tới CoreIOT trung bình 368-440 ms. Ngoài ra script mở một kết nối HTTPS mới cho mỗi lệnh, thử riêng bước này mất khoảng 0.7-1.5 giây; dashboard thường dùng lại kết nối nên độ trễ thật khi bấm nút có thể thấp hơn, nhưng nhóm chưa đo. Lệnh 5 mất 11152 ms, chưa xác định được nguyên nhân.
+Ngày 1/12 nhóm đã đo 10 lệnh với cách đo cũ (mở kết nối HTTPS mới cho mỗi lệnh) được trung bình 3590 ms, chưa đạt; số liệu thô giữ ở \path{latency_cmd_bo1.csv}, \path{latency_cmd_bo2.csv}. Hai lần đo khác nhau ở hai điểm: cách đo (giữ kết nối) và mạng hôm 2/12 tốt hơn (ping 140 ms so với 368-440 ms hôm 1/12), nên không tách riêng được phần cải thiện nhờ từng điểm.
 % Ghi chu cho Khoa: chay thu 30/11 voi fake_node_b (khong dung lam so lieu) ra tong khoang 2.8-3.1 s,
 % doan local 0-1 ms (fake node cung may voi broker). Voi board that doan local se lon hon (Wi-Fi hotspot).
 
