@@ -1,0 +1,7 @@
+lan,nguon,accuracy_pct,inference_ms,ghi_chu
+1,check_model.py tap test mqtt_20261119_sang2.csv (363 mau),99.45,,"CM [[144 0][2 217]], recall nhan 1 0.991, bao nham 0.000; model 22f8a28"
+2,Node A lab 29/11 10:55:22 log [ML],,0.136,model 22f8a28 (mean T 27.972)
+3,Node A lab 29/11 10:55:24 log [ML],,0.136,model 22f8a28
+4,Node A lab 29/11 10:55:26 log [ML],,0.136,model 22f8a28
+5,Node A lab 29/11 10:55:28 log [ML],,0.145,model 22f8a28
+6,Node A lab 29/11 10:55:30 log [ML],,0.136,"model 22f8a28; dong thong ke n=5 tb=137 us max=145 us"
