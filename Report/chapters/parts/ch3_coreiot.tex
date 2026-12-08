@@ -25,7 +25,7 @@ Kết quả test trên board ngày 23/11 (Node B nối hotspot, Mosquitto và \t
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.38\linewidth]{coreiot/web_dien_thoai.png}
-\caption{Trang điều khiển webserver Node B trên điện thoại sau khi bấm Quạt 0 (board thật, 2/12): Node B chuyển \texttt{manual}}
+\caption{Trang điều khiển webserver Node B trên điện thoại sau khi bấm Quạt 0 (board thật, 2/12): Node B chuyển \texttt{manual}}\label{fig:web-dien-thoai}
 \end{figure}
 
 \subsubsection{Màn hình LCD}
@@ -59,8 +59,9 @@ AI & Nhật ký sự kiện AI & \texttt{event\_type}, \texttt{event\_level}, \t
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{coreiot/dashboard_board_that.png}
-\caption{Dashboard Room 1 khi chạy board thật (2/12): ô số liệu, biểu đồ nhiệt độ, độ ẩm và ô OTA sau khi cập nhật lên 1.0.1}
+\caption{Dashboard Room 1 khi chạy board thật (2/12): ô số liệu, biểu đồ nhiệt độ, độ ẩm và ô OTA sau khi cập nhật lên 1.0.1 (ô Lỗi OTA là lỗi cũ, xem ghi chú dưới hình)}
 \end{figure}
+Ô Lỗi OTA trên hình vẫn ghi \texttt{checksum\_mismatch} (5d ago). Đây là lỗi của lần thử cố ý sai checksum ngày 26/11, không phải lỗi của lần cập nhật lên 1.0.1: gateway chỉ ghi \texttt{fw\_error} khi OTA lỗi và không xoá khi OTA thành công, nên ô giữ giá trị cũ. Lần cập nhật 1.0.1 thành công, thể hiện ở ô Trạng thái OTA là \texttt{UPDATED}.
 % Anh cu figures/coreiot/dashboard_tong_quan.jpg chup voi fake_node_b (30/11), KHONG dung lam minh chung.
 
 \begin{figure}[H]\centering
@@ -105,8 +106,8 @@ Kết quả test ngày 2/12/2026 với Node A, Node B thật, \texttt{bridge.py}
 \begin{tabularx}{\linewidth}{|c|l|X|}
 \hline Ca & Kịch bản & Kết quả \\ \hline
 1 & Nóng thì bật quạt & 12:17:13 nhiệt độ chạm 30.0 độ C, RuleChain gửi \texttt{autoFan 1}, Node B trả \texttt{ok: true} sau 22 ms; 12:18:15 về 29.5 độ C thì \texttt{autoFan 0}. Lặp lại đúng 3 lần \\ \hline
-2 & Đang \texttt{manual} & 12:31-12:34 nhiệt độ 30.5-31.0 độ C nhưng Node B đang \texttt{manual}, không có \texttt{autoFan} nào. Lặp lại sau khi bấm Quạt 0 trên dashboard (12:35:54-12:37:45) \\ \hline
-3 & Về \texttt{auto} & 12:35:15 dashboard gửi \texttt{setMode auto}, 2 giây sau RuleChain gửi \texttt{autoFan 1} và \texttt{autoLight true} \\ \hline
+2 & Đang \texttt{manual} & 12:23 bấm Quạt 0 trên webserver Node B bằng điện thoại (Hình \ref{fig:web-dien-thoai}), Node B chuyển \texttt{manual}; lệnh webserver chạy thẳng trên Node B nên log MQTT chỉ thấy \texttt{mode} = manual trong telemetry. 12:31-12:34 nhiệt độ 30.5-31.0 độ C, vượt \texttt{fan\_on\_1}, nhưng không có \texttt{autoFan} nào \\ \hline
+3 & Về \texttt{auto} & 12:35:15 dashboard gửi \texttt{setMode auto}, 2 giây sau RuleChain gửi \texttt{autoFan 1} và \texttt{autoLight true}. Sau đó 12:35:54 bấm Quạt 0 trên dashboard, Node B về \texttt{manual} lần nữa: tới 12:37:45 nhiệt độ còn 30.0-30.6 độ C mà RuleChain không gửi \texttt{autoFan}, đúng như ca 2 \\ \hline
 4 & Đèn theo ánh sáng & 12:53:46 rọi đèn pin, ánh sáng 3212 thì \texttt{autoLight false}; 12:53:58 che tay, ánh sáng 434 thì \texttt{autoLight true} \\ \hline
 5 & Phòng trống & 12:58:27 \texttt{presence} = false, Node B tự tắt đèn; lúc tối (ánh sáng 1493) và lúc nóng (30.1 độ C) RuleChain không gửi gì. 13:01:00 có người lại thì gửi ngay \texttt{autoFan 1}, \texttt{autoLight true} \\ \hline
 \end{tabularx}
@@ -142,6 +143,7 @@ Notification dùng tính năng Notification center của CoreIOT: rule \texttt{R
 \includegraphics[width=0.55\linewidth]{coreiot/notification_high_temp.png}
 \caption{Chuông CoreIOT báo alarm High Temperature khi làm nóng DHT20 tới 37.7 độ C (board thật, 2/12)}
 \end{figure}
+Thông báo trên hình có thêm câu ``Room Empty: phòng trống, Node B đã tự tắt quạt và đèn'' dù alarm là High Temperature. Lý do là template \texttt{Room1 canh bao quan trong} dùng chung cho cả 3 alarm quan trọng mà câu về Room Empty lại viết cứng trong template. Phần đầu thông báo vẫn đúng loại alarm (High Temperature, mức critical, thiết bị \texttt{room1-node-a}), và giờ tạo alarm khớp Bảng \ref{tab:t13-test}. Cách sửa là bỏ câu viết cứng, chỉ giữ tên thiết bị, loại alarm và mức để dùng được cho cả 3 alarm.
 
 Kết quả test ngày 2/12/2026 với board thật, giờ tạo và xoá lấy từ API alarm của CoreIOT:
 \begin{table}[H]\centering\caption{Kết quả test alarm và notification trên board thật}\label{tab:t13-test}
