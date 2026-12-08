@@ -79,10 +79,12 @@ Tắt bridge & 5 & 13.32 \\ \hline
 \end{tabular}
 \end{table}
 
+Hai log gốc để đối chiếu bảng trên: \path{Report/data/recovery_hotspot_wifi.txt} (sự kiện WLAN-AutoConfig của Windows, mốc ``Laptop có Wi-Fi'' là sự kiện 8001) và \path{Report/data/recovery_hotspot_bridge.txt} (log bridge, mốc ``Bridge nối lại CoreIOT'' là dòng ``Đã kết nối tới CoreIOT Cloud''). Log bridge chỉ ghi tới giây nên cột này sai lệch tối đa khoảng 1 s.
+
 \paragraph{Nhận xét}
 \textbf{Tắt bridge: đạt.} 5/5 lần tự phục hồi, trung bình 7.07 s, dưới mục tiêu 60 s (Mục \ref{sec:muc-tieu}). Lần 5 chậm nhất (13.32 s) vì bridge mất 10 giây mới kết nối được CoreIOT; sau khi nối lại bridge gửi bù đủ các bản tin lưu tạm trong lúc tắt.
 
-\textbf{Tắt hotspot: đạt theo trung bình.} 5/5 lần tự phục hồi, không cần ai can thiệp, trung bình 44.36 s, dưới 60 s; riêng lần 1 (61.57 s) vượt 60 s. Bảng \ref{tab:recovery-moc} cho thấy phần lớn thời gian là chờ laptop có Wi-Fi lại (18.8-48.7 s, trung bình 30.2 s): log Windows cho thấy lần nối đầu tiên báo không thấy điểm phát, máy chờ một lúc mới thử lại. Sau khi có Wi-Fi, bridge còn mất khoảng 12-14 s mới nối lại CoreIOT, dù đã giới hạn thời gian chờ nối lại tối đa 5 s (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/94}{PR \#94}); nhóm chưa xác định được phần thời gian này nằm ở đâu. Mỗi lần nối lại, bridge gửi bù 7-8 bản tin lưu tạm.
+\textbf{Tắt hotspot: đạt theo trung bình.} 5/5 lần tự phục hồi, không cần ai can thiệp, trung bình 44.36 s, dưới 60 s; riêng lần 1 (61.57 s) vượt 60 s. Bảng \ref{tab:recovery-moc} cho thấy phần lớn thời gian là chờ laptop có Wi-Fi lại (18.8-48.7 s, trung bình 30.2 s): log Windows cho thấy lần nối đầu tiên báo không thấy điểm phát, máy chờ một lúc mới thử lại. Sau khi có Wi-Fi, bridge còn mất 11.6-13.5 s mới nối lại CoreIOT, dù đã giới hạn thời gian chờ nối lại tối đa 5 s (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/94}{PR \#94}); nhóm chưa xác định được phần thời gian này nằm ở đâu. Mỗi lần nối lại, bridge gửi bù 7-8 bản tin lưu tạm.
 
 Số liệu các lần đo trước giữ trong \path{Report/data/} nhưng không dùng: tắt bridge ngày 1/12 (trung bình 6.78 s, cách hỏi telemetry cũ); tắt hotspot ngày 1/12 gồm bộ 1 (18.73 s, laptop nhảy sang Wi-Fi khác), bộ 2 (38.00 s, thời gian tắt không đều) và bộ 3 (67.31 s, trước khi bridge giới hạn thời gian chờ nối lại). Bộ ngày 2/12 được chốt là số chính thức trước khi đo. Gateway nối mạng dây hoặc không dùng chung hotspot với Node B có thể bớt được phần chờ Wi-Fi.
 % Ghi chu cho Khoa: chay thu 30/11 tat/bat bridge voi fake_node_b (khong dung lam so lieu) ra 2.11 / 1.74 s.
