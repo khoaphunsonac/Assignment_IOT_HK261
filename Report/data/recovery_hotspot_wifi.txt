@@ -1,0 +1,88 @@
+# Log Wi-Fi Windows (Microsoft-Windows-WLAN-AutoConfig/Operational), may laptop do, 2/12/2026 14:10-14:30
+# Xuat bang Get-WinEvent ngay 8/12. Ten SSID thay bang 'hotspot'.
+# Cot: gio<TAB>event_id<TAB>noi dung. 8001 = da noi Wi-Fi (moc 'Laptop co Wi-Fi' trong bang tab:recovery-moc); 8002 = noi that bai.
+14:15:25.805	11004	Wireless security stopped.
+14:15:27.215	8003	WLAN AutoConfig service has successfully disconnected from a wireless network.
+14:15:31.888	8011	Connect to last good network
+14:15:31.896	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:15:31.919	11000	Wireless network association started.
+14:15:32.568	8002	WLAN AutoConfig service failed to connect to a wireless network.
+14:16:38.852	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:16:38.896	11000	Wireless network association started.
+14:16:38.954	11001	Wireless network association succeeded.
+14:16:38.954	11010	Wireless security started.
+14:16:39.000	11005	Wireless security succeeded.
+14:16:39.105	8001	WLAN AutoConfig service has successfully connected to a wireless network.
+14:16:57.094	11004	Wireless security stopped.
+14:16:57.254	11010	Wireless security started.
+14:16:57.273	11005	Wireless security succeeded.
+14:17:13.252	11004	Wireless security stopped.
+14:17:13.299	8003	WLAN AutoConfig service has successfully disconnected from a wireless network.
+14:17:18.361	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:17:18.374	11000	Wireless network association started.
+14:17:18.439	11001	Wireless network association succeeded.
+14:17:18.445	11010	Wireless security started.
+14:17:18.465	11005	Wireless security succeeded.
+14:17:18.519	8001	WLAN AutoConfig service has successfully connected to a wireless network.
+14:18:21.599	11004	Wireless security stopped.
+14:18:24.094	8003	WLAN AutoConfig service has successfully disconnected from a wireless network.
+14:18:28.048	8011	Connect to last good network
+14:18:28.051	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:18:28.063	11000	Wireless network association started.
+14:18:28.490	8002	WLAN AutoConfig service failed to connect to a wireless network.
+14:19:07.665	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:19:07.678	11000	Wireless network association started.
+14:19:07.701	11001	Wireless network association succeeded.
+14:19:07.701	11010	Wireless security started.
+14:19:07.730	11005	Wireless security succeeded.
+14:19:07.763	8001	WLAN AutoConfig service has successfully connected to a wireless network.
+14:19:25.819	11004	Wireless security stopped.
+14:19:28.876	11010	Wireless security started.
+14:19:28.910	11005	Wireless security succeeded.
+14:19:41.984	11004	Wireless security stopped.
+14:19:42.040	8003	WLAN AutoConfig service has successfully disconnected from a wireless network.
+14:19:51.757	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:19:51.799	11000	Wireless network association started.
+14:19:51.906	11001	Wireless network association succeeded.
+14:19:51.906	11010	Wireless security started.
+14:19:51.918	11005	Wireless security succeeded.
+14:19:51.984	8001	WLAN AutoConfig service has successfully connected to a wireless network.
+14:20:50.938	11004	Wireless security stopped.
+14:20:53.410	8003	WLAN AutoConfig service has successfully disconnected from a wireless network.
+14:20:57.383	8011	Connect to last good network
+14:20:57.388	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:20:57.410	11000	Wireless network association started.
+14:20:57.864	8002	WLAN AutoConfig service failed to connect to a wireless network.
+14:21:48.502	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:21:48.524	11000	Wireless network association started.
+14:21:48.551	11001	Wireless network association succeeded.
+14:21:48.551	11010	Wireless security started.
+14:21:48.580	11005	Wireless security succeeded.
+14:21:48.597	8001	WLAN AutoConfig service has successfully connected to a wireless network.
+14:22:20.718	11004	Wireless security stopped.
+14:22:21.202	11010	Wireless security started.
+14:22:21.230	11005	Wireless security succeeded.
+14:22:40.214	11004	Wireless security stopped.
+14:22:41.760	8003	WLAN AutoConfig service has successfully disconnected from a wireless network.
+14:22:46.017	8011	Connect to last good network
+14:22:46.019	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:22:46.034	11000	Wireless network association started.
+14:22:46.675	8002	WLAN AutoConfig service failed to connect to a wireless network.
+14:23:38.385	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:23:38.412	11000	Wireless network association started.
+14:23:38.438	11001	Wireless network association succeeded.
+14:23:38.438	11010	Wireless security started.
+14:23:38.483	11005	Wireless security succeeded.
+14:23:38.491	8001	WLAN AutoConfig service has successfully connected to a wireless network.
+14:24:26.069	11004	Wireless security stopped.
+14:24:27.232	8003	WLAN AutoConfig service has successfully disconnected from a wireless network.
+14:24:29.977	8011	Connect to last good network
+14:24:29.979	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:24:29.996	11000	Wireless network association started.
+14:24:31.902	8002	WLAN AutoConfig service failed to connect to a wireless network.
+14:25:13.044	8000	WLAN AutoConfig service started a connection to a wireless network.
+14:25:13.059	11000	Wireless network association started.
+14:25:13.089	11001	Wireless network association succeeded.
+14:25:13.089	11010	Wireless security started.
+14:25:13.115	11005	Wireless security succeeded.
+14:25:13.128	8001	WLAN AutoConfig service has successfully connected to a wireless network.

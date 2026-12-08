@@ -34,44 +34,34 @@
 \paragraph{Cách đo}
 Phép đo này kiểm tra hệ thống có tự nối lại sau sự cố mạng mà không cần ai can thiệp hay không, và mất bao lâu. Thời gian phục hồi tính từ lúc nguồn sự cố được bật lại tới lúc CoreIOT nhận được telemetry mới của \texttt{room1-node-b}.
 
-Bố trí giống phép đo độ trễ lệnh (Mục \ref{sec:do-latency-cmd}): Node B thật nối hotspot điện thoại; laptop cùng hotspot chạy Mosquitto, \texttt{bridge.py} (chỉ 1 bridge) và \path{App/IOT/tools/measure.py}. Không ai reset board hay khởi động lại script trong lúc đo.
+Bố trí giống phép đo độ trễ lệnh (Mục \ref{sec:do-latency-cmd}): Node B thật nối hotspot điện thoại; laptop cùng hotspot chạy Mosquitto, \texttt{bridge.py} (chỉ 1 bridge). Không ai reset board trong lúc đo. Để các lần đo giống nhau, nhóm dùng \path{App/IOT/tools/measure_recovery_auto.py}: trước mỗi lần chờ hệ thống ổn định 30 giây, giữ sự cố khoảng 20 giây, phần bấm giờ vẫn là hàm \texttt{run\_recovery} của \path{measure.py}.
 
-Đo hai loại sự cố, mỗi loại 5 lần:
+Đo hai loại sự cố ngày 2/12/2026, mỗi loại 5 lần:
 \begin{itemize}
-\item \textbf{Tắt hotspot}: tắt điểm phát Wi-Fi trên điện thoại, chờ khoảng 22 giây kể từ lúc laptop mất Wi-Fi rồi bật lại. Một script phụ giữ quy trình giống nhau cho cả 5 lần: chờ hệ thống ổn định 30 giây, tự phát hiện mất Wi-Fi, đếm giờ và báo lúc bật lại; người đo chỉ gạt công tắc hotspot và nhấn Enter cùng lúc. Phần bấm giờ vẫn là \texttt{measure.py}. Cả Node B và laptop cùng mất mạng. Khi hotspot có lại, Node B phải tự nối lại Wi-Fi và MQTT; bridge phải tự nối lại CoreIOT. Lệnh: \path{measure.py recovery --n 5 --output Report/data/recovery_hotspot.csv}.
-\item \textbf{Tắt bridge}: dừng hẳn tiến trình \texttt{bridge.py} khoảng 20 giây rồi chạy lại. Một script phụ tự tắt, bật bridge thay cho việc bấm tay (gọi đúng hàm đo của \texttt{measure.py}); lần nào cũng kiểm là không còn tiến trình bridge và CoreIOT không nhận thêm dữ liệu trước khi bật lại. Node B vẫn gửi lên broker local nhưng CoreIOT không nhận được gì. Khi bridge chạy lại, nó phải tự kết nối CoreIOT và chuyển tiếp telemetry. Lệnh như trên với \path{--output Report/data/recovery_bridge.csv}.
+\item \textbf{Tắt bridge} (13:55-14:00): script tự dừng hẳn tiến trình \texttt{bridge.py} 20 giây rồi chạy lại. Trước khi bật lại, lần nào script cũng kiểm là không còn tiến trình bridge và CoreIOT không nhận thêm dữ liệu. Trong lúc đó Node B vẫn gửi lên broker local. Lệnh: \path{measure_recovery_auto.py bridge --output Report/data/recovery_bridge.csv}.
+\item \textbf{Tắt hotspot} (14:15-14:25): người đo tắt điểm phát Wi-Fi trên điện thoại; script tự phát hiện laptop mất Wi-Fi, đếm khoảng 20 giây rồi báo bật lại, người đo gạt công tắc và nhấn Enter cùng lúc. Cả Node B và laptop cùng mất mạng; khi hotspot có lại, Node B phải tự nối lại Wi-Fi và MQTT, bridge phải tự nối lại CoreIOT. Lệnh: \path{measure_recovery_auto.py hotspot --output Report/data/recovery_hotspot.csv}.
 \end{itemize}
 
-Từ lúc hotspot hoặc bridge được bật lại, \texttt{measure.py} đọc thời điểm \texttt{ts} của telemetry mới nhất của \texttt{room1-node-b} qua REST API telemetry của CoreIOT (key \texttt{fan\_level}, bỏ qua giá trị null), hỏi xong nghỉ 200 ms rồi hỏi lại. Mỗi lần hỏi mở một kết nối HTTPS mới, trên mạng hotspot lúc thử 1/12 mất khoảng 1.2-3.5 giây, nên kết quả chỉ chính xác tới cỡ đó. Thấy \texttt{ts} lớn hơn thời điểm bắt đầu bấm giờ (bản tin được tạo sau khi bật lại, không phải bản tin cũ hay bản tin gửi bù) thì dừng, kết quả ghi vào cột \texttt{recovery\_time\_s}. Vì so giờ của Node B với giờ laptop nên cả hai phải đồng bộ giờ Internet. Quá 180 giây không thấy thì lần đó ghi \texttt{timeout}, không tính vào trung bình nhưng vẫn thể hiện ở cột Số lần (ví dụ 4/5).
-
-Node B gửi telemetry khoảng 2 giây một lần khi có Node A, nên kết quả còn lệch thêm tối đa khoảng 2 giây tuỳ lúc bật lại rơi vào đâu trong chu kỳ gửi.
-
-Với tắt hotspot nhóm đã đo 3 bộ ngày 1/12/2026 và chỉ dùng bộ 3. Bộ 1 (trung bình 18.73 s) bị laptop nhảy sang mạng Wi-Fi khác ở 3 lần. Bộ 2 (trung bình 38.00 s) có thời gian tắt không đều, 7-16 giây. Bộ 3 được chốt là số chính thức trước khi đo, dù kết quả thế nào. Cả 3 bộ đều lưu trong \path{Report/data/}.
+Từ lúc bật lại, \texttt{measure.py} đóng kết nối HTTPS cũ (có thể đã chết khi mất mạng) rồi đọc thời điểm \texttt{ts} của telemetry mới nhất của \texttt{room1-node-b} qua REST API (key \texttt{fan\_level}, bỏ qua giá trị null), hỏi xong nghỉ 200 ms rồi hỏi lại trên cùng một kết nối. Thấy \texttt{ts} lớn hơn thời điểm bắt đầu bấm giờ (bản tin được tạo sau khi bật lại, không phải bản tin cũ hay bản tin gửi bù) thì dừng. Vì so giờ của Node B với giờ laptop nên laptop đồng bộ giờ Internet trước khi đo (lệch khoảng 0.11-0.15 giây lúc đo). Quá 180 giây không thấy thì lần đó ghi \texttt{timeout}. Node B gửi telemetry khoảng 2 giây một lần, nên kết quả còn lệch thêm tối đa khoảng 2 giây.
 
 \paragraph{Kết quả}
 \begin{table}[H]\centering\caption{Kết quả đo thời gian tự phục hồi sau mất kết nối}\label{tab:recovery}
 \begin{tabular}{|c|c|c|}
 \hline Loại sự cố & Lần & Thời gian phục hồi (s) \\ \hline
-Tắt hotspot & 1 & 68.84 \\ \hline
-Tắt hotspot & 2 & 67.11 \\ \hline
-Tắt hotspot & 3 & 69.24 \\ \hline
-Tắt hotspot & 4 & 66.57 \\ \hline
-Tắt hotspot & 5 & 64.78 \\ \hline
-\multicolumn{2}{|c|}{Trung bình (nhỏ nhất / lớn nhất)} & 67.31 (64.78 / 69.24) \\ \hline
-Tắt bridge & 1 & 7.93 \\ \hline
-Tắt bridge & 2 & 5.14 \\ \hline
-Tắt bridge & 3 & 7.11 \\ \hline
-Tắt bridge & 4 & 7.08 \\ \hline
-Tắt bridge & 5 & 6.64 \\ \hline
-\multicolumn{2}{|c|}{Trung bình (nhỏ nhất / lớn nhất)} & 6.78 (5.14 / 7.93) \\ \hline
+Tắt hotspot & 1 & 61.57 \\ \hline
+Tắt hotspot & 2 & 32.36 \\ \hline
+Tắt hotspot & 3 & 48.59 \\ \hline
+Tắt hotspot & 4 & 42.20 \\ \hline
+Tắt hotspot & 5 & 37.08 \\ \hline
+\multicolumn{2}{|c|}{Trung bình (nhỏ nhất / lớn nhất)} & 44.36 (32.36 / 61.57) \\ \hline
+Tắt bridge & 1 & 7.71 \\ \hline
+Tắt bridge & 2 & 5.29 \\ \hline
+Tắt bridge & 3 & 3.80 \\ \hline
+Tắt bridge & 4 & 5.24 \\ \hline
+Tắt bridge & 5 & 13.32 \\ \hline
+\multicolumn{2}{|c|}{Trung bình (nhỏ nhất / lớn nhất)} & 7.07 (3.80 / 13.32) \\ \hline
 \end{tabular}
 \end{table}
-
-% Bieu do (neu co), bo comment khi da co anh:
-% \begin{figure}[H]\centering
-% \includegraphics[width=0.8\linewidth]{do_dac/recovery}
-% \caption{...}\label{fig:recovery}
-% \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.9\linewidth]{do_dac/recovery}
@@ -81,23 +71,22 @@ Tắt bridge & 5 & 6.64 \\ \hline
 \begin{table}[H]\centering\caption{Các mốc khi tắt hotspot, tính bằng giây từ lúc bật lại (lấy từ log Wi-Fi của Windows và log bridge)}\label{tab:recovery-moc}
 \begin{tabular}{|c|c|c|c|}
 \hline Lần & Laptop có Wi-Fi & Bridge nối lại CoreIOT & Có telemetry mới \\ \hline
-1 & 46.3 & 66 & 68.8 \\ \hline
-2 & 48.2 & 60 & 67.1 \\ \hline
-3 & 51.0 & 68 & 69.2 \\ \hline
-4 & 48.0 & 60 & 66.6 \\ \hline
-5 & 48.3 & 61 & 64.8 \\ \hline
+1 & 48.7 & 60.6 & 61.6 \\ \hline
+2 & 18.8 & 31.1 & 32.4 \\ \hline
+3 & 32.0 & 45.5 & 48.6 \\ \hline
+4 & 29.2 & 40.8 & 42.2 \\ \hline
+5 & 22.5 & 34.4 & 37.1 \\ \hline
 \end{tabular}
 \end{table}
 
-\paragraph{Nhận xét}
-\textbf{Tắt bridge: đạt.} 5/5 lần tự phục hồi, trung bình 6.78 s, dưới mục tiêu 60 s (Mục \ref{sec:muc-tieu}).
+Hai log gốc để đối chiếu bảng trên: \path{Report/data/recovery_hotspot_wifi.txt} (sự kiện WLAN-AutoConfig của Windows, mốc ``Laptop có Wi-Fi'' là sự kiện 8001) và \path{Report/data/recovery_hotspot_bridge.txt} (log bridge, mốc ``Bridge nối lại CoreIOT'' là dòng ``Đã kết nối tới CoreIOT Cloud''). Log bridge chỉ ghi tới giây nên cột này sai lệch tối đa khoảng 1 s.
 
-\textbf{Tắt hotspot: chưa đạt.} 5/5 lần tự phục hồi, không cần ai can thiệp, nhưng trung bình 67.31 s và cả 5 lần đều trên 60 s. Bảng \ref{tab:recovery-moc} cho thấy hai nguyên nhân:
-\begin{itemize}
-\item Laptop mất trung bình 48.4 s mới có Wi-Fi lại. Log Windows cho thấy sau lần nối lỗi, cả 5 lần máy đều đợi khoảng 66 giây rồi mới thử lại, nên phần này nhiều khả năng do cách Windows tự nối lại Wi-Fi.
-\item Sau khi có Wi-Fi, bridge còn chậm thêm trung bình 15 s. Bridge dùng thời gian chờ nối lại mặc định của paho-mqtt, tăng gấp đôi sau mỗi lần lỗi (1, 2, 4... tối đa 120 s). Có thể giảm bằng \texttt{reconnect\_delay\_set} với mức tối đa nhỏ, nhóm chưa thử.
-\end{itemize}
-Trong lúc laptop mất mạng, bridge lưu tạm và gửi bù 7-10 bản ghi sau mỗi lần nối lại. Gateway nối mạng dây hoặc không dùng chung hotspot với Node B có thể tránh được phần chờ Wi-Fi.
+\paragraph{Nhận xét}
+\textbf{Tắt bridge: đạt.} 5/5 lần tự phục hồi, trung bình 7.07 s, dưới mục tiêu 60 s (Mục \ref{sec:muc-tieu}). Lần 5 chậm nhất (13.32 s) vì bridge mất 10 giây mới kết nối được CoreIOT; sau khi nối lại bridge gửi bù đủ các bản tin lưu tạm trong lúc tắt.
+
+\textbf{Tắt hotspot: đạt theo trung bình.} 5/5 lần tự phục hồi, không cần ai can thiệp, trung bình 44.36 s, dưới 60 s; riêng lần 1 (61.57 s) vượt 60 s. Bảng \ref{tab:recovery-moc} cho thấy phần lớn thời gian là chờ laptop có Wi-Fi lại (18.8-48.7 s, trung bình 30.2 s): log Windows cho thấy lần nối đầu tiên báo không thấy điểm phát, máy chờ một lúc mới thử lại. Sau khi có Wi-Fi, bridge còn mất 11.6-13.5 s mới nối lại CoreIOT, dù đã giới hạn thời gian chờ nối lại tối đa 5 s (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/94}{PR \#94}); nhóm chưa xác định được phần thời gian này nằm ở đâu. Mỗi lần nối lại, bridge gửi bù 7-8 bản tin lưu tạm.
+
+Số liệu các lần đo trước giữ trong \path{Report/data/} nhưng không dùng: tắt bridge ngày 1/12 (trung bình 6.78 s, cách hỏi telemetry cũ); tắt hotspot ngày 1/12 gồm bộ 1 (18.73 s, laptop nhảy sang Wi-Fi khác), bộ 2 (38.00 s, thời gian tắt không đều) và bộ 3 (67.31 s, trước khi bridge giới hạn thời gian chờ nối lại). Bộ ngày 2/12 được chốt là số chính thức trước khi đo. Gateway nối mạng dây hoặc không dùng chung hotspot với Node B có thể bớt được phần chờ Wi-Fi.
 % Ghi chu cho Khoa: chay thu 30/11 tat/bat bridge voi fake_node_b (khong dung lam so lieu) ra 2.11 / 1.74 s.
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
