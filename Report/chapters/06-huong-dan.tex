@@ -17,33 +17,105 @@ Kho mã nguồn: \url{https://github.com/khoaphunsonac/Assignment_IOT_HK261}
 % ASCII: |-- va `-- thay cho ky tu ve khung.
 \begin{lstlisting}
 Assignment_IOT_HK261/
-|-- App/IOT/firmware/node_a/   # TODO: chep cay thu muc that
-|-- App/IOT/firmware/node_b/
-|-- App/IOT/gateway/
-|-- App/IOT/ai/
+|-- README.md                  # gioi thieu, thanh vien, cau truc
 |-- docs/
-|-- Report/
-`-- README.md
+|   |-- CONTRACT.md            # topic MQTT, lenh, goi ESP-NOW dung chung
+|   |-- HUONG_DAN_CHAY_HE_THONG.md   # huong dan chay ca he thong
+|   |-- huong_dan/             # firmware.md, gateway.md, coreiot_web.md
+|   |-- THU_DU_LIEU_TINYML.md, LOI_THUONG_GAP.md
+|-- App/IOT/
+|   |-- firmware/
+|   |   |-- common/            # espnow_packet.h, secrets.example.h
+|   |   |-- node_a/            # PlatformIO Node A (cam bien, ESP-NOW, TinyML)
+|   |   `-- node_b/            # PlatformIO Node B (quat, den, MQTT, OTA, web, LCD)
+|   |-- gateway/               # bridge.py, ai_events.py, ai_ml.py, ota_publish.py,
+|   |   |                      # store_forward.py, fake_node_b.py, mosquitto.conf
+|   |   `-- ui/app.py          # giao dien local (Streamlit)
+|   |-- ai/
+|   |   |-- data/              # log MQTT va CSV co nhan
+|   |   |-- train/             # train_tinyml.py, check_model.py, train_iforest.py
+|   |   |-- tools/             # mqtt_to_csv.py, serial_to_csv.py
+|   |   `-- models/            # tinyml_model.h/.tflite, iforest.joblib
+|   |-- coreiot/               # dashboard, 2 RuleChain (.json), SETUP_COREIOT.md
+|   `-- tools/                 # script do dac chuong 4
+`-- Report/                    # bao cao LaTeX, Report/data: so lieu tho
 \end{lstlisting}
+
+Hướng dẫn chi tiết từng bước, kèm log mong đợi và lỗi hay gặp, nằm ở \path{docs/HUONG_DAN_CHAY_HE_THONG.md} và các file trong \path{docs/huong_dan/}. Chương này tóm tắt các bước chính theo đúng các file đó.
 
 % Huong dan: phan cung can thiet; phan mem va phien ban (PlatformIO,
 % Python, thu vien...).
 \subsection{Yêu cầu môi trường}
-\todo{Phần cứng, phần mềm, phiên bản}
+\textbf{Phần cứng:} 2 board YoloUNO (ESP32-S3), cảm biến DHT20, PIR, cảm biến ánh sáng, quạt mini, LED RGB, LCD 16x2 I2C (cắm theo Bảng \ref{tab:chan-gpio}); 2 cáp USB-C có dây dữ liệu; một laptop làm Gateway; một điện thoại phát hotspot 2.4 GHz (Wi-Fi trường cần đăng nhập nên ESP32 không dùng được).
+
+\textbf{Phần mềm} (nhóm chạy trên Windows, PowerShell):
+\begin{itemize}
+\item Git; VS Code và extension PlatformIO. PlatformIO tự tải \texttt{espressif32@6.9.0} (Arduino core 2.0.17) và các thư viện trong \texttt{platformio.ini} lần build đầu.
+\item Mosquitto 2.x (broker MQTT local, kèm \texttt{mosquitto\_sub}, \texttt{mosquitto\_pub}).
+\item Python 3.10 trở lên, thư viện \texttt{paho-mqtt==1.6.1}; thêm \texttt{streamlit>=1.37} cho giao diện local; huấn luyện mô hình cần các gói trong \path{App/IOT/ai/requirements.txt} (TensorFlow, pandas, scikit-learn).
+\item Chạy testcase firmware trên máy tính cần \texttt{gcc}/\texttt{g++} (MSYS2 hoặc MinGW).
+\item Tài khoản CoreIOT (\url{https://app.coreiot.io}).
+\end{itemize}
+Đường dẫn thư mục repo không được có dấu tiếng Việt, nếu không toolchain ESP32 báo \texttt{Invalid argument}.
 
 % Huong dan: cac buoc clone, cai thu vien, cau hinh Wi-Fi, access token
 % thiet bi tren CoreIOT, import dashboard va RuleChain.
 % KHONG dua mat khau, token that len GitHub - dung file mau (.env.example).
 \subsection{Cài đặt và cấu hình}
-\todo{Clone, thư viện, Wi-Fi, .env.example, import dashboard và RuleChain}
+\begin{enumerate}
+\item Lấy mã nguồn và tạo môi trường Python ở thư mục gốc repo:
+\begin{lstlisting}
+git clone https://github.com/khoaphunsonac/Assignment_IOT_HK261.git
+cd Assignment_IOT_HK261
+python -m venv .venv
+.venv\Scripts\activate
+pip install paho-mqtt==1.6.1 "streamlit>=1.37"
+pip install -r App/IOT/ai/requirements.txt
+\end{lstlisting}
+\item Cho phép \texttt{mosquitto.exe} qua Windows Firewall (mạng Private và Public), nếu không Node B không nối được broker.
+\item \textbf{Wi-Fi cho firmware:} chép \path{App/IOT/firmware/common/secrets.example.h} thành \texttt{secrets.h} cùng thư mục, điền \texttt{WIFI\_SSID}, \texttt{WIFI\_PASS} của hotspot và \texttt{MQTT\_HOST} là địa chỉ IPv4 của laptop (xem bằng \texttt{ipconfig}).
+\item \textbf{Cấu hình Gateway:} chép \path{App/IOT/gateway/.env.example} thành \texttt{.env}, điền \texttt{COREIOT\_TOKEN} (access token của thiết bị gateway \texttt{room1-gateway} trên CoreIOT) và \texttt{GATEWAY\_IP} (IP laptop, dùng cho OTA). Hai file \texttt{secrets.h} và \texttt{.env} đã có trong \texttt{.gitignore}, không commit lên GitHub.
+\item \textbf{CoreIOT} (làm theo \path{App/IOT/coreiot/SETUP_COREIOT.md}): tạo thiết bị \texttt{room1-gateway} có đánh dấu \emph{Is gateway}; chạy bridge một lần để tự tạo \texttt{room1-node-a}, \texttt{room1-node-b}; đặt 8 shared attribute ngưỡng cho \texttt{room1-node-b}; import hai RuleChain \path{rulechain_room1_auto.json} và \path{rulechain_room1_alarms.json} rồi nối vào Root Rule Chain; import dashboard \texttt{dashboard\_room1.json}.
+\end{enumerate}
 
 % Huong dan: lenh bien dich/nap firmware, khoi chay Gateway, thu tu bat
 % thiet bi, cach kiem tra he thong hoat dong dung.
 \subsection{Biên dịch, nạp và vận hành}
-\todo{Lệnh, thứ tự bật thiết bị, cách kiểm tra}
-
+Mỗi buổi chạy theo thứ tự dưới đây, mỗi việc một cửa sổ terminal, đều ở thư mục gốc repo:
+\begin{enumerate}
+\item Bật hotspot 2.4 GHz, laptop nối vào hotspot. Kiểm IP laptop, đổi thì sửa \texttt{MQTT\_HOST} trong \texttt{secrets.h} và nạp lại Node B.
+\item Chạy broker và mở một cửa sổ theo dõi MQTT:
 \begin{lstlisting}
-# Vi du (TODO: thay bang lenh that)
-pio run -e node_b -t upload
-python App/IOT/gateway/bridge.py
+mosquitto -c App\IOT\gateway\mosquitto.conf -v
+mosquitto_sub -h localhost -t "room1/#" -v
 \end{lstlisting}
+\item Nạp Node B trước (chỉ cắm một board khi nạp), xong rút ra cắm củ sạc; rồi nạp Node A:
+\begin{lstlisting}
+cd App\IOT\firmware\node_b
+pio run -t upload
+pio device monitor
+cd ..\node_a
+pio run -t upload
+\end{lstlisting}
+\item Chạy Gateway (chỉ một máy trong nhóm chạy \texttt{bridge.py}, hai máy cùng chạy thì CoreIOT ngắt cả hai), module AI và giao diện local:
+\begin{lstlisting}
+python App/IOT/gateway/bridge.py
+python App/IOT/gateway/ai_events.py
+streamlit run App/IOT/gateway/ui/app.py
+\end{lstlisting}
+\item Mở dashboard \texttt{Room 1} trên CoreIOT.
+\end{enumerate}
+
+\textbf{Kiểm tra hệ thống chạy đúng:}
+\begin{itemize}
+\item Monitor Node B có \texttt{[WIFI] OK} và \texttt{[MQTT] Ket noi ... OK}; Node A in \texttt{GHEP CAP OK voi Node B} và \texttt{[ML] tu kiem: PASS}.
+\item Cửa sổ MQTT thấy \texttt{room1/telemetry} khoảng 2 giây một lần với \texttt{"node\_a\_online":true}; log bridge có \texttt{Đã kết nối tới CoreIOT Cloud}.
+\item Dashboard cập nhật số đo; bấm \emph{Quạt 2} thì quạt quay, MQTT có \texttt{room1/cmd/resp} với \texttt{"ok":true}.
+\end{itemize}
+
+\textbf{Chạy testcase không cần board:} \texttt{pio test -e native} trong thư mục \texttt{node\_a} (24 test) và \texttt{node\_b} (92 test); Gateway chạy các file \texttt{test\_*.py} trong \path{App/IOT/gateway}. Không có board thì thay Node A, Node B bằng \texttt{python App/IOT/gateway/fake\_node\_b.py} để thử Gateway và CoreIOT.
+
+\textbf{OTA:} build bản mới của Node B (đổi \texttt{src/version.h}), chép file \texttt{.bin} vào \path{App/IOT/gateway/fw/} với tên \texttt{node\_b\_<version>.bin}, tạo gói firmware cùng phiên bản trên CoreIOT và gán cho \texttt{room1-node-b}; bridge tự kiểm SHA-256 và phát lệnh. Chi tiết trong \path{docs/huong_dan/gateway.md} và \path{docs/huong_dan/firmware.md}.
+
+\textbf{Huấn luyện lại TinyML:} thu dữ liệu theo \path{docs/THU_DU_LIEU_TINYML.md}, chạy \texttt{python App/IOT/ai/train/train\_tinyml.py} rồi \texttt{check\_model.py}; script ghi đè \texttt{tinyml\_model.h}, chỉ cần nạp lại Node A.
+% AI: Claude - tom tat chuong 6 tu docs/HUONG_DAN_CHAY_HE_THONG.md va docs/huong_dan/*.md; Minh doc lai va sua.

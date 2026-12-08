@@ -26,7 +26,28 @@
 % dieu kien mang; liet ke cac kich ban (van hanh lien tuc, mat ket noi
 % Wi-Fi, mo phong gia tri vuot nguong...).
 \subsection{Môi trường và kịch bản thử nghiệm}
-\todo{Phòng lab, 2 node, laptop Gateway, hotspot, đồng bộ giờ; danh sách kịch bản}
+Mọi phép đo làm ở phòng lab của trường từ ngày 29/11 đến 5/12/2026, trên phần cứng thật và firmware đã merge vào nhánh \texttt{main} (trừ khi ghi khác):
+\begin{itemize}
+\item \textbf{Thiết bị:} Node A, Node B là hai board YoloUNO (ESP32-S3) với các module ở Bảng \ref{tab:chan-gpio}. Node A cấp nguồn bằng củ sạc, Node B cắm laptop hoặc củ sạc tùy phép đo.
+\item \textbf{Gateway:} một laptop Windows chạy Mosquitto, \texttt{bridge.py} (chỉ một bridge cho cả nhóm) và các script đo trong \path{App/IOT/tools}.
+\item \textbf{Mạng:} hotspot điện thoại 2.4 GHz (dữ liệu di động 4G) dùng chung cho Node B và laptop; CoreIOT ở \texttt{app.coreiot.io}. Node A không nối Wi-Fi, chỉ dùng channel của hotspot cho ESP-NOW.
+\item \textbf{Đồng hồ:} phép đo nào so giờ giữa hai máy thì laptop đồng bộ giờ Internet trước khi đo, Node B lấy giờ NTP. Phép đo chỉ lấy hiệu hai mốc trên cùng một máy thì không cần.
+\item \textbf{Số liệu thô:} mỗi phép đo ghi CSV vào \path{Report/data/} (kèm log gốc nếu có). Bảng \ref{tab:kich-ban-do} sinh từ các file này bằng script \texttt{summarize\_measure.py}; các file \texttt{*\_fake.csv} (đo với Node B giả) chỉ để thử script, không dùng làm kết quả.
+\end{itemize}
+
+\begin{table}[H]\centering\caption{Các kịch bản thử nghiệm}\label{tab:kich-ban-do}
+\begin{tabularx}{\linewidth}{|c|X|X|l|}
+\hline Mục tiêu & Kịch bản & Cách đo & Mục \\ \hline
+1 & Vận hành liên tục, đặt Node A ở 3 khoảng cách (0.3 m, 5 m, khoảng 10 m) & Đếm \texttt{seq} nhảy cóc trên log Node B, \texttt{espnow\_loss.py} & \ref{sec:do-espnow} \\ \hline
+2 & Vận hành bình thường & So \texttt{ts} của Node B với thời điểm CoreIOT nhận, \texttt{measure.py latency\_up} & \ref{sec:do-latency-up} \\ \hline
+3 & Gửi lệnh \texttt{setFan} từ CoreIOT & Thời gian RPC hai chiều, \texttt{measure.py latency\_cmd} & \ref{sec:do-latency-cmd} \\ \hline
+4 & Mất kết nối: tắt hotspot, tắt \texttt{bridge.py} khoảng 20 giây rồi bật lại & Thời gian tới khi CoreIOT có telemetry mới, \texttt{measure\_recovery\_auto.py} & \ref{sec:do-recovery} \\ \hline
+5 & Cập nhật OTA qua CoreIOT 5 lần, thêm 1 ca firmware sai SHA-256 & Nghe broker local, \texttt{ota\_time.py} & \ref{sec:do-ota} \\ \hline
+6 & Chạy mô hình trên tập test; Node A chạy liên tục khoảng 11 phút & \texttt{check\_model.py}; thời gian \texttt{Invoke()} in trên log Node A & \ref{sec:do-tinyml} \\ \hline
+\end{tabularx}
+\end{table}
+
+Các kịch bản giá trị vượt ngưỡng (nóng thì bật quạt, phòng trống, cảnh báo nhiệt độ cao, mất thiết bị) được kiểm theo kiểu đạt/không đạt ở Mục \ref{sec:t12} và Mục \ref{sec:t13}; chế độ \texttt{offline} và watchdog ở Mục \ref{sec:node-b}.
 
 % Huong dan: goi y chi so: do tre dau-cuoi (cam bien -> dashboard), do tre
 % dieu khien (dashboard -> thiet bi), ti le mat goi, tam xa, do chinh xac
@@ -46,4 +67,31 @@
 % truong hop chua dat, cac loi phat sinh trong qua trinh thu nghiem va
 % cach khac phuc.
 \subsection{Đánh giá}
-\todo{So sánh với mục tiêu ở Mục \ref{sec:muc-tieu}, giải thích trường hợp chưa đạt, lỗi gặp và cách sửa}
+\begin{table}[H]\centering\caption{So sánh kết quả đo với mục tiêu}\label{tab:danh-gia}
+\begin{tabularx}{\linewidth}{|c|X|l|l|c|}
+\hline & Chỉ số & Mục tiêu & Kết quả & Đánh giá \\ \hline
+1 & Mất gói ESP-NOW & < 1\% & 0\% (956 gói, đến khoảng 10 m) & Đạt \\ \hline
+2 & Độ trễ Node B -> CoreIOT & TB < 2 s & \todo{chờ số đo lại \#82} & \todo{...} \\ \hline
+3 & Độ trễ lệnh -> quạt đổi & TB < 3 s & TB 0.99 s, lớn nhất 2.14 s & Đạt \\ \hline
+4 & Phục hồi sau mất kết nối & TB < 60 s & Hotspot TB 44.4 s; bridge TB 7.1 s & Đạt \\ \hline
+5 & OTA & < 2 phút, 5/5 & TB 16.9 s, 5/5, sai SHA-256 bị từ chối & Đạt \\ \hline
+6 & TinyML & >= 90\%, < 10 ms & 99.45\%, TB 0.148 ms & Đạt \\ \hline
+\end{tabularx}
+\end{table}
+
+Theo Bảng \ref{tab:danh-gia}, các mục tiêu đo xong đều đạt, nhưng có mấy điểm em thấy cần nói rõ:
+\begin{itemize}
+\item \textbf{Phục hồi khi tắt hotspot} chỉ đạt theo trung bình: lần 1 mất 61.57 s, vượt 60 s. Phần lớn thời gian là chờ laptop có Wi-Fi lại (18.8-48.7 s), phần này do Windows, không do code của nhóm. Bridge còn mất thêm khoảng 12 s mới nối lại CoreIOT, nhóm chưa tìm ra nguyên nhân.
+\item \textbf{Độ trễ lệnh} phụ thuộc mạng 4G: lần đo ngày 1/12 (mở kết nối HTTPS mới cho mỗi lệnh, ping 368-440 ms) được trung bình 3590 ms, chưa đạt. Sau khi script đo giữ kết nối như trình duyệt (PR \#94) và mạng ngày 2/12 tốt hơn thì đạt, nhưng không tách được phần cải thiện của từng nguyên nhân. Đoạn trong mạng local chỉ 20-47 ms.
+\item \textbf{TinyML} đạt trên tập test, nhưng ở phòng nóng gần 30 °C mô hình báo bất thường liên tục (330/330 lần trong log ngày 5/12) vì dữ liệu nhãn 0 chưa có mẫu phòng nóng. Độ chính xác trên tập test vì vậy chưa nói được mô hình đúng ở mọi điều kiện phòng.
+\item \textbf{Quy mô đo nhỏ:} phần lớn phép đo lặp 5-10 lần trong một buổi, ESP-NOW mỗi mức chỉ khoảng 300 gói (một gói mất ứng với khoảng 0.34\%). Kết quả cho biết hệ thống đáp ứng mục tiêu trong điều kiện lab, chưa đủ cho việc chạy nhiều ngày.
+\end{itemize}
+
+Các lỗi gặp trong lúc thử nghiệm và cách nhóm đã sửa:
+\begin{itemize}
+\item Script đo tính telemetry rỗng (\texttt{null}) của CoreIOT là bản tin mới, làm sai số liệu phục hồi và độ trễ; đã sửa ở PR \#93 và đo lại toàn bộ sau đó. Số độ trễ Node B -> CoreIOT đo trước bản sửa này bị loại và đang đo lại.
+\item Bridge chờ nối lại CoreIOT quá lâu sau khi mất mạng (một bộ đo phục hồi trung bình 67.31 s); đã giới hạn thời gian chờ nối lại tối đa 5 s (PR \#94).
+\item Mô hình TinyML đầu tiên báo nhầm 58.4\% mẫu ở phòng máy lạnh 25 °C; nhóm thu thêm 1044 mẫu nhãn 0 ở 25 °C và huấn luyện lại ngay tại lab ngày 29/11 (Mục \ref{sec:do-tinyml}).
+\item Lần đo TinyML đầu không ghi log Node A ra file nên chỉ có số từ ảnh chụp; nhóm đo lại ngày 5/12 có ghi log (\texttt{log2file}) để có số liệu thô. Từ đó mọi phép đo đều ghi log ra file cho mọi node liên quan.
+\end{itemize}
+% AI: Claude - soan nhap Muc 4.1, 4.3 tu CSV, cac file ch4 cua nhom va ghi chu lab; Minh kiem lai so lieu.

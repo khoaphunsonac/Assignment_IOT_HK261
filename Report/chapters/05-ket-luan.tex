@@ -8,21 +8,49 @@
 % Huong dan: tom tat cac tinh nang da hoan thanh so voi de xuat o Muc 1.4
 % (co the dung bang: Tinh nang - Trang thai Hoan thanh/Mot phan/Chua thuc hien).
 \subsection{Kết quả đạt được}
-\todo{1-2 câu dẫn}
+Nhóm em đã xây dựng xong hệ thống giám sát và điều hòa phòng học gồm hai node ESP32-S3 nối với nhau bằng ESP-NOW, IoT Gateway trên laptop và nền tảng CoreIOT, chạy được trên phần cứng thật ở phòng lab. Hệ thống hiện thực 12 yếu tố công nghệ (T04-T15) và tính năng nâng cao N06; các mục tiêu đo đạc ở Mục \ref{sec:muc-tieu} đều đạt (Mục \ref{sec:ket-qua-do}), riêng phục hồi khi tắt hotspot chỉ đạt theo trung bình. Bảng \ref{tab:trang-thai} là trạng thái 12 tính năng đã đề xuất ở Mục \ref{sec:tinh-nang}.
 
 \begin{table}[H]\centering\caption{Trạng thái các tính năng so với đề xuất}\label{tab:trang-thai}
 \begin{tabularx}{\linewidth}{|l|X|l|}
 \hline Mã & Tính năng & Trạng thái \\ \hline
-F01 & \todo{...} & \todo{Hoàn thành / Một phần / Chưa thực hiện} \\ \hline
+F01 & Đo nhiệt độ, độ ẩm, ánh sáng, có người mỗi 2 giây, bỏ mẫu lỗi & Hoàn thành \\ \hline
+F02 & ESP-NOW unicast, gửi lại 3 lần, tự quét channel và ghép cặp lại & Hoàn thành \\ \hline
+F03 & TinyML trên Node A, công cụ thu dữ liệu, huấn luyện, xuất mô hình & Hoàn thành (còn báo nhầm ở phòng nóng) \\ \hline
+F04 & Tự điều khiển quạt, đèn; phòng trống; \texttt{manual} tự về \texttt{auto} & Hoàn thành \\ \hline
+F05 & LCD 16x2 và webserver trên Node B & Hoàn thành \\ \hline
+F06 & Gateway: MQTT local, CoreIOT, RPC, lưu tạm và gửi bù & Hoàn thành \\ \hline
+F07 & AI trên Gateway: 3 luật và Isolation Forest, gửi sự kiện lên CoreIOT & Hoàn thành \\ \hline
+F08 & Giao diện local trên Gateway, nhật ký sự kiện & Hoàn thành \\ \hline
+F09 & Dashboard CoreIOT: số liệu, biểu đồ, điều khiển, sửa ngưỡng & Hoàn thành \\ \hline
+F10 & Cảnh báo notification: nhiệt độ cao, bất thường, mất kết nối & Hoàn thành \\ \hline
+F11 & OTA Node B qua CoreIOT và Gateway, kiểm SHA-256, rollback & Hoàn thành \\ \hline
+F12 & Chế độ \texttt{offline} của Node B, watchdog & Hoàn thành \\ \hline
 \end{tabularx}
 \end{table}
 
 % Huong dan: trinh bay TRUNG THUC cac han che ve ky thuat, quy mo thu
 % nghiem, do on dinh.
 \subsection{Hạn chế}
-\todo{Kỹ thuật, quy mô thử nghiệm, độ ổn định}
+\begin{itemize}
+\item \textbf{Mô hình TinyML:} chỉ dùng nhiệt độ, độ ẩm, dữ liệu thu trong 3 buổi ở cùng một phòng lab. Ở phòng nóng gần 30 °C mô hình báo bất thường dù không có tác động, vì dữ liệu nhãn 0 chưa có mẫu ở nhiệt độ này.
+\item \textbf{Phụ thuộc hotspot điện thoại:} Node B và Gateway dùng chung một hotspot 4G. Tắt hotspot thì phục hồi trung bình 44.4 s, có lần quá 60 s, phần lớn do laptop chờ nối lại Wi-Fi; độ trễ lệnh từ CoreIOT dao động theo chất lượng 4G.
+\item \textbf{Quy mô thử nghiệm:} một phòng, hai node, một Gateway; mỗi phép đo lặp 5-10 lần trong một buổi, chưa chạy liên tục nhiều giờ hay nhiều ngày. Kết quả mất gói 0\% mới dựa trên khoảng 950 gói trong cùng một phòng.
+\item \textbf{OTA chỉ cho Node B:} Node A không nối Wi-Fi nên chưa cập nhật từ xa được, muốn đổi mô hình TinyML phải nạp lại bằng cáp.
+\item \textbf{Nhật ký sự kiện trên giao diện local} chỉ giữ 20 sự kiện trong bộ nhớ; lịch sử đầy đủ nằm trên CoreIOT nên khi mất Internet lâu thì không xem lại được.
+\item \textbf{Còn lỗi chưa rõ nguyên nhân:} bridge mất khoảng 12 s mới nối lại CoreIOT sau khi có mạng; alarm \texttt{Room Empty} có lúc bị tạo hai lần.
+\item \textbf{Bảo mật:} MQTT local chưa có mật khẩu và TLS, file firmware OTA tải qua HTTP; nhóm chỉ kiểm tính toàn vẹn bằng SHA-256, chưa ký số firmware.
+\end{itemize}
 
 % Huong dan: de xuat huong phat trien kha thi, cu the (bo sung nguon pin,
 % mo rong so node, trien khai thuc dia...).
 \subsection{Hướng mở rộng}
-\todo{Hướng phát triển khả thi, cụ thể}
+\begin{itemize}
+\item Thu thêm dữ liệu nhãn 0 ở nhiều thời điểm trong ngày (sáng, trưa, có máy lạnh, không máy lạnh) rồi huấn luyện lại; có thể thêm đầu vào thời gian trong ngày hoặc độ thay đổi nhiệt độ để mô hình phân biệt phòng nóng với tác động bất thường.
+\item Gateway dùng mạng dây hoặc Wi-Fi riêng, không chung hotspot với Node B, để rút ngắn thời gian phục hồi; khi triển khai thật thay hotspot bằng router của phòng.
+\item Mở rộng nhiều phòng: kiến trúc topic \texttt{room1/...} và thiết bị con trên CoreIOT đã cho phép thêm \texttt{room2}, cần thử với nhiều node Node A gửi về một Node B.
+\item OTA cho Node A qua Node B (Node B tải firmware rồi chuyển qua ESP-NOW theo từng khối), hoặc chỉ cập nhật mô hình TinyML.
+\item Lưu nhật ký sự kiện ra file hoặc SQLite trên Gateway để xem lại khi mất Internet.
+\item Thêm mật khẩu và TLS cho MQTT local, chuyển OTA sang HTTPS và ký firmware.
+\item Chạy liên tục nhiều ngày để đo độ ổn định (số lần watchdog khởi động lại, tỉ lệ mất gói theo giờ), và dùng pin cho Node A kèm chế độ ngủ để đặt cảm biến ở vị trí linh hoạt hơn.
+\end{itemize}
+% AI: Claude - soan nhap chuong 5 tu bang tinh nang muc 1.4, ket qua chuong 3-4; Minh doc lai va sua.

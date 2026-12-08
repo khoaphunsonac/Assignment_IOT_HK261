@@ -17,8 +17,19 @@
 \subsection*{Khai báo sử dụng công cụ AI}
 \begin{itemize}
 \item Chương 1 và phần chung của Chương 2 (Mục 2.1, 2.2, 2.3.1, 2.3.2, 2.3.4, 2.4-2.6): bản nháp do công cụ AI (Claude) soạn dựa trên tài liệu dự án và mã nguồn của nhóm, Trần Lê Minh đọc lại, kiểm tra số liệu và chỉnh sửa.
-\item \todo{Gom từ dòng cuối file parts của từng người}
+\item Chương 3 phần phần cứng, firmware, ESP-NOW, TinyML, OTA phía Node B và N06; Mục 4.1, 4.3, Chương 5, Chương 6: bản nháp do Claude soạn từ mã nguồn, PR, ảnh và ghi chú lab của nhóm; Trần Lê Minh đọc lại, kiểm số liệu và sửa.
+\item Mục 4.2 phần đo mất gói ESP-NOW, OTA, TinyML: Claude soạn nháp đoạn văn từ file CSV, log và ảnh lab; Trần Lê Minh kiểm lại số liệu.
+\item Phần CoreIOT, Webserver, LCD (Mục 2.3.5, 3.6): Trần Đăng Khoa dùng Claude (Claude Code) soạn nháp từ \texttt{SETUP\_COREIOT.md}, \texttt{coreiot\_web.md}, mã \texttt{web.cpp}, \texttt{lcd.cpp} và log test trong PR; ảnh CoreIOT do Claude chụp qua trình duyệt theo yêu cầu của Khoa; Khoa đọc lại và sửa.
+\item Mục 4.2 phần độ trễ lệnh và thời gian phục hồi: Trần Đăng Khoa dùng Claude (Claude Code) sửa \texttt{measure.py}, chạy lệnh đo, đối chiếu log, vẽ biểu đồ và soạn nháp; Khoa thao tác hotspot, đọc lại và sửa.
+\item \todo{Tuấn: dòng khai báo AI cho ch2\_gateway, ch3\_gateway, ch4\_latency\_up}
+\item \todo{Phú: dòng khai báo AI cho ch2\_ai\_ui, ch3\_ai\_ui}
+% MINH CHOT: phạm vi dùng AI khi viết mã nguồn của từng người (Claude không tự ghi điều chưa xác nhận).
+\item \todo{Mã nguồn: ai dùng công cụ AI cho phần code nào, ở mức nào}
 \end{itemize}
 
+\textbf{Ghi chú:} mọi số liệu trong báo cáo lấy từ file CSV, log và ảnh có trong \path{Report/data/}, \path{Report/figures/} và các PR; công cụ AI không tạo số liệu đo.
+
 \subsection*{Dữ liệu và cấu hình bổ sung}
-\todo{Bảng dữ liệu chi tiết, cấu hình đầy đủ, ảnh bổ sung (nếu có)}
+Số liệu thô của Chương 4 nằm trong thư mục \path{Report/data/} của kho mã nguồn: \texttt{espnow\_loss.csv} (kèm log Node B trong \texttt{espnow\_loss\_log}), \texttt{latency\_up.csv}, \texttt{latency\_cmd.csv}, \texttt{recovery\_hotspot.csv}, \texttt{recovery\_bridge.csv} (kèm log Wi-Fi Windows và log bridge), \texttt{ota.csv}, \texttt{ota\_sai\_sha256.csv}, \texttt{tinyml.csv} (kèm log Node A trong \texttt{tinyml\_log}). Các file có hậu tố \texttt{\_bo1}, \texttt{\_bo2}, \texttt{\_bo3} là các lần đo trước không dùng (lý do ở từng mục Chương 4).
+
+Cấu hình đầy đủ: quy ước topic, lệnh, gói tin trong \path{docs/CONTRACT.md}; dashboard và RuleChain xuất JSON trong \path{App/IOT/coreiot/}; ngưỡng mặc định trong \path{docs/HUONG_DAN_CHAY_HE_THONG.md} mục 9.
