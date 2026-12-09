@@ -71,7 +71,7 @@ Các kịch bản giá trị vượt ngưỡng (nóng thì bật quạt, phòng 
 \begin{tabularx}{\linewidth}{|c|X|l|l|c|}
 \hline & Chỉ số & Mục tiêu & Kết quả & Đánh giá \\ \hline
 1 & Mất gói ESP-NOW & < 1\% & 0\% (956 gói, đến khoảng 10 m) & Đạt \\ \hline
-2 & Độ trễ Node B -> CoreIOT & TB < 2 s & \todo{chờ số đo lại \#82} & \todo{...} \\ \hline
+2 & Độ trễ Node B -> CoreIOT & TB < 2 s & TB 1.97 s (1.90 / 2.09) & Đạt (sát ngưỡng) \\ \hline
 3 & Độ trễ lệnh -> quạt đổi & TB < 3 s & TB 0.99 s, lớn nhất 2.14 s & Đạt \\ \hline
 4 & Phục hồi sau mất kết nối & TB < 60 s & Hotspot TB 44.4 s; bridge TB 7.1 s & Đạt \\ \hline
 5 & OTA & < 2 phút, 5/5 & TB 16.9 s, 5/5, sai SHA-256 bị từ chối & Đạt \\ \hline
@@ -79,8 +79,9 @@ Các kịch bản giá trị vượt ngưỡng (nóng thì bật quạt, phòng 
 \end{tabularx}
 \end{table}
 
-Theo Bảng \ref{tab:danh-gia}, các mục tiêu đo xong đều đạt, nhưng có mấy điểm em thấy cần nói rõ:
+Theo Bảng \ref{tab:danh-gia}, cả 6 mục tiêu đều đạt, nhưng có mấy điểm em thấy cần nói rõ:
 \begin{itemize}
+\item \textbf{Độ trễ Node B -> CoreIOT} chỉ vừa đạt: trung bình 1971 ms so với mục tiêu 2000 ms, lần chậm nhất 2086 ms vượt 2 s; mới đo 5 lần trong một buổi (9/12), nên với mạng 4G kém hơn thì có thể không đạt. Chi tiết các đoạn thời gian ở Mục \ref{sec:do-latency-up}.
 \item \textbf{Phục hồi khi tắt hotspot} chỉ đạt theo trung bình: lần 1 mất 61.57 s, vượt 60 s. Phần lớn thời gian là chờ laptop có Wi-Fi lại (18.8-48.7 s), phần này do Windows, không do code của nhóm. Bridge còn mất thêm khoảng 12 s mới nối lại CoreIOT, nhóm chưa tìm ra nguyên nhân.
 \item \textbf{Độ trễ lệnh} phụ thuộc mạng 4G: lần đo ngày 1/12 (mở kết nối HTTPS mới cho mỗi lệnh, ping 368-440 ms) được trung bình 3590 ms, chưa đạt. Sau khi script đo giữ kết nối như trình duyệt (PR \#94) và mạng ngày 2/12 tốt hơn thì đạt, nhưng không tách được phần cải thiện của từng nguyên nhân. Đoạn trong mạng local chỉ 20-47 ms.
 \item \textbf{TinyML} đạt trên tập test, nhưng ở phòng nóng gần 30 °C mô hình báo bất thường liên tục (330/330 lần trong log ngày 5/12) vì dữ liệu nhãn 0 chưa có mẫu phòng nóng. Độ chính xác trên tập test vì vậy chưa nói được mô hình đúng ở mọi điều kiện phòng.
@@ -89,7 +90,7 @@ Theo Bảng \ref{tab:danh-gia}, các mục tiêu đo xong đều đạt, nhưng 
 
 Các lỗi gặp trong lúc thử nghiệm và cách nhóm đã sửa:
 \begin{itemize}
-\item Script đo tính telemetry rỗng (\texttt{null}) của CoreIOT là bản tin mới, làm sai số liệu phục hồi và độ trễ; đã sửa ở PR \#93 và đo lại toàn bộ sau đó. Số độ trễ Node B -> CoreIOT đo trước bản sửa này bị loại và đang đo lại.
+\item Script đo tính telemetry rỗng (\texttt{null}) của CoreIOT là bản tin mới, làm sai số liệu phục hồi và độ trễ; đã sửa ở PR \#93 và đo lại toàn bộ sau đó. Số độ trễ Node B -> CoreIOT đo trước bản sửa này bị loại và đã đo lại ngày 9/12 (PR \#101).
 \item Bridge chờ nối lại CoreIOT quá lâu sau khi mất mạng (một bộ đo phục hồi trung bình 67.31 s); đã giới hạn thời gian chờ nối lại tối đa 5 s (PR \#94).
 \item Mô hình TinyML đầu tiên báo nhầm 58.4\% mẫu ở phòng máy lạnh 25 °C; nhóm thu thêm 1044 mẫu nhãn 0 ở 25 °C và huấn luyện lại ngay tại lab ngày 29/11 (Mục \ref{sec:do-tinyml}).
 \item Lần đo TinyML đầu không ghi log Node A ra file nên chỉ có số từ ảnh chụp; nhóm đo lại ngày 5/12 có ghi log (\texttt{log2file}) để có số liệu thô. Từ đó mọi phép đo đều ghi log ra file cho mọi node liên quan.
