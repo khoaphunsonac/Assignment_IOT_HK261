@@ -44,7 +44,7 @@ Mỗi lần đo, script thực hiện các bước sau:
 \begin{enumerate}
 \item Đọc cấu hình từ file \path{.env} (gồm \texttt{COREIOT\_HOST}, \texttt{COREIOT\_NODE\_B\_ID} và token xác thực \texttt{COREIOT\_JWT}).
 \item Lấy mốc thời gian telemetry mới nhất hiện có trên CoreIOT trước khi bắt đầu (\texttt{last\_seen\_ts}).
-\item Poll liên tục REST API telemetry của CoreIOT (\path{/api/plugins/telemetry/DEVICE/<id>/values/timeseries?keys=temperature,humidity,fan_level}) với chu kỳ 200 ms.
+\item Poll liên tục REST API telemetry của CoreIOT (\path{/api/plugins/telemetry/DEVICE/<id>/values/timeseries?keys=fan_level}) với chu kỳ 200 ms, giữ một kết nối HTTPS cho cả lần đo. Key không có dữ liệu (CoreIOT trả \texttt{value} rỗng kèm giờ server) bị bỏ qua (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/93}{PR \#93}, \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/94}{PR \#94}).
 \item Khi phát hiện telemetry có \texttt{current\_ts} mới hơn \texttt{last\_seen\_ts}, script ghi lại thời điểm nhận trên Cloud (\texttt{ts\_seen}) và tính độ trễ:
 \begin{equation}
 \text{latency\_ms} = \max(0, \text{ts\_seen} - \text{current\_ts})
@@ -52,21 +52,21 @@ Mỗi lần đo, script thực hiện các bước sau:
 \item Cập nhật lại mốc \texttt{last\_seen\_ts = current\_ts}, lưu kết quả vào bảng và nghỉ 1 giây trước khi chuyển sang vòng đo tiếp theo.
 \end{enumerate}
 
-Đo 5 lần liên tiếp. Đăng nhập CoreIOT bằng JWT lấy từ trình duyệt (biến \texttt{COREIOT\_JWT} trong \path{.env}, theo \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/89}{PR \#89}) do tài khoản nhóm đăng nhập qua GitHub không dùng mật khẩu.
+Đo 5 lần liên tiếp ngày 9/12/2026 lúc 14:25 trên lab, code \texttt{main} (commit 27c07f8), Node A và Node B thật (Node B firmware 1.0.0). Trước khi đo, kiểm giờ: laptop lệch 17-27 ms so với \texttt{time.google.com}; \texttt{ts} trong \texttt{room1/telemetry} chậm hơn giờ laptop lúc broker nhận 37-50 ms, tức Node B có giờ NTP và đoạn Node B -> broker chỉ khoảng 40 ms. Đăng nhập CoreIOT bằng JWT lấy từ trình duyệt (biến \texttt{COREIOT\_JWT} trong \path{.env}, theo \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/89}{PR \#89}) do tài khoản nhóm đăng nhập qua GitHub không dùng mật khẩu.
 
 \paragraph{Kết quả}
 \begin{table}[H]\centering\caption{Kết quả đo độ trễ Node B -> CoreIOT}\label{tab:latency_up}
 \begin{tabular}{|c|c|}
 \hline Lần đo & Độ trễ Cloud (ms) \\ \hline
-1 & 90 \\ \hline
-2 & 104 \\ \hline
-3 & 91 \\ \hline
-4 & 93 \\ \hline
-5 & 103 \\ \hline
+1 & 2086 \\ \hline
+2 & 1999 \\ \hline
+3 & 1929 \\ \hline
+4 & 1947 \\ \hline
+5 & 1895 \\ \hline
 \end{tabular}
 \end{table}
 
-Năm lần đo mới nhất có độ trễ trung bình 96,2 ms, nhỏ nhất 90 ms và lớn nhất 104 ms.
+Độ trễ trung bình 1971 ms, nhỏ nhất 1895 ms, lớn nhất 2086 ms. Năm giá trị \texttt{ts\_device} trong CSV cách nhau khoảng 2,05 s, đúng chu kỳ Node B gửi telemetry, nên đây là 5 bản tin liên tiếp của Node B.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.82\linewidth]{do_dac/latency_up.png}
@@ -74,7 +74,10 @@ Năm lần đo mới nhất có độ trễ trung bình 96,2 ms, nhỏ nhất 90
 \end{figure}
 
 \paragraph{Nhận xét}
-Độ trễ trung bình là 96,2 ms, thấp hơn mục tiêu dưới 2.000 ms tại Mục \ref{sec:muc-tieu}; cả năm lần đo đều nằm trong khoảng 90-104 ms. Kết quả phản ánh thời gian từ timestamp của Node B tới khi telemetry được CoreIOT ghi nhận, bao gồm truyền qua mạng và xử lý Gateway; thời gian hiển thị thực tế trên trình duyệt chưa được đo riêng.
+\textbf{Đạt theo trung bình, sát ngưỡng.} Trung bình 1971 ms, dưới mục tiêu 2000 ms tại Mục \ref{sec:muc-tieu}; riêng lần 1 (2086 ms) vượt mục tiêu. Đoạn Node B -> broker chỉ khoảng 40 ms, nên gần như toàn bộ độ trễ nằm ở phía sau: bridge gửi lên CoreIOT, CoreIOT lưu telemetry, và cách đo (mỗi vòng nghỉ 200 ms, mỗi lần gọi REST mất 190-310 ms, nên số đo có thể cao hơn thực tế tới khoảng 0,5 s). Nhóm chưa đo riêng từng đoạn bridge -> CoreIOT và CoreIOT lưu dữ liệu. Thời gian trình duyệt vẽ widget cũng chưa được đo.
+
+Bộ số trước (ngày 1/12 và 5/12, 90-104 ms) không dùng: bộ 1/12 đo bằng \texttt{measure.py} cũ, hỏi các key \texttt{temperature}, \texttt{humidity} không có dữ liệu của \texttt{room1-node-b} nên CoreIOT trả giờ server, số đo chỉ là thời gian server trả lời; bộ 5/12 chưa có ảnh terminal chạy đúng lệnh trong repo nên không xác minh được. Bộ 9/12 được đo lại đúng lệnh, ảnh terminal và CSV ở \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/101}{PR \#101}.
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
 % AI: Tuấn dùng Antigravity để soạn thảo nháp mục Cách đo từ code measure.py; Tuấn đọc lại và sửa.
+% AI: Khoa dung Claude (Claude Code) chay lenh do lai 9/12 cung Khoa, kiem gio, ve bieu do, sua Ket qua va Nhan xet theo so moi; can doc lai.
