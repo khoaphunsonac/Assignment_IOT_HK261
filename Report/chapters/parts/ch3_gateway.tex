@@ -18,18 +18,17 @@ Gateway khởi tạo đồng thời hai MQTT client độc lập:
 \item \texttt{cloud\_client}: Kết nối tới máy chủ CoreIOT Cloud (\path{app.coreiot.io:1883}) bằng Access Token của Gateway, sử dụng giao thức ThingsBoard Gateway MQTT API.
 \end{enumerate}
 
-Khi nhận được bản tin telemetry từ Node B, hàm \texttt{\_on\_local\_telemetry} phân tích chuỗi JSON, kiểm tra tính hợp lệ của timestamp (\texttt{ts}) và các giá trị cảm biến, sau đó ánh xạ vào cấu trúc Gateway của CoreIOT:
+Khi nhận được bản tin telemetry từ Node B, hàm \texttt{\_handle\_local\_telemetry} phân tích chuỗi JSON và gọi hàm \texttt{split\_telemetry} để tách dữ liệu cho hai thiết bị con:
 \begin{lstlisting}[language=Python]
-# Chuyen doi va publish telemetry len CoreIOT Cloud
-gateway_payload = {
-    "room1-node-b": [{
-        "ts": payload["ts"],
-        "values": {
-            k: v for k, v in payload.items() if k != "ts"
-        }
-    }]
-}
-cloud_client.publish("v1/gateway/telemetry", json.dumps(gateway_payload), qos=1)
+# Tach key telemetry theo thiet bi con
+ts = payload.get("ts", int(time.time() * 1000))
+values_a = {k: payload[k] for k in NODE_A_KEYS if k in payload}
+values_b = {k: payload[k] for k in NODE_B_KEYS if k in payload}
+gateway_payload = {}
+if values_a:
+    gateway_payload["room1-node-a"] = [{"ts": ts, "values": values_a}]
+if values_b:
+    gateway_payload["room1-node-b"] = [{"ts": ts, "values": values_b}]
 \end{lstlisting}
 
 Đối với chiều điều khiển, khi người dùng thao tác trên CoreIOT Dashboard hoặc khi RuleChain kích hoạt RPC hai chiều, CoreIOT sẽ gửi bản tin xuống topic \path{v1/gateway/rpc}. Gateway lắng nghe, trích xuất mã định danh lệnh (\texttt{id}), tên phương thức (\texttt{method}) và tham số (\texttt{params}), chuyển tiếp xuống topic \path{room1/cmd} dưới dạng:
@@ -49,7 +48,7 @@ Khi Node B thực thi xong (bật/tắt quạt hoặc đèn) và phản hồi v�
 \caption{Log khởi động Gateway, kết nối broker local/CoreIOT và đồng bộ Shared Attributes}\label{fig:bridge-log}
 \end{figure}
 
-Minh chứng hiện thực thành phần đã được kiểm thử tự động với 34 test cases và hợp nhất tại \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/40}{PR \#40} và \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/72}{PR \#72}.
+Minh chứng hiện thực thành phần đã được kiểm thử tự động với 9 test trong \path{test_bridge.py} và 6 test trong \path{test_store_forward.py}; các thay đổi được hợp nhất tại \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/40}{PR \#40} và \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/72}{PR \#72}.
 
 \subsubsection{Đồng bộ với Gateway trên CoreIOT (T15)}
 \label{sec:t15}
@@ -61,8 +60,8 @@ Ngay khi kết nối thành công tới Cloud, Gateway gửi bản tin \path{v1/
 \paragraph{Cơ chế lưu tạm khi mất mạng và gửi bù theo lô (Store-and-Forward)}
 Để giải quyết bài toán mất kết nối Internet (mất mạng Wi-Fi/Hotspot hoặc đứt cáp Gateway), nhóm em xây dựng hệ thống đệm dựa trên tệp tin JSON Lines (\path{buffer.jsonl}) với dung lượng tối đa 1.800 bản ghi (tương ứng 1 giờ gửi liên tục).
 \begin{itemize}
-\item Khi cờ kết nối \texttt{\_cloud\_connected = False}, toàn bộ telemetry mới nhận từ \path{room1/telemetry} sẽ được đưa vào hàm \texttt{\_buffer\_append} để ghi nối tiếp xuống ổ đĩa, đảm bảo an toàn dữ liệu kể cả khi ứng dụng bị dừng đột ngột.
-\item Khi kết nối mạng Internet phục hồi (\texttt{\_on\_cloud\_connect}), Gateway kích hoạt tiến trình gửi bù ngầm (\texttt{\_flush\_buffer}): dữ liệu được trích xuất thành từng lô (\texttt{peek\_batch}, kích thước 50 bản ghi/lô), đóng gói gửi lên Cloud với QoS 1. Sau khi nhận được xác nhận PUBACK thành công từ CoreIOT, Gateway mới tiến hành xóa lô dữ liệu đó khỏi bộ đệm (\texttt{commit\_batch}), loại bỏ hoàn toàn hiện tượng gửi trùng lặp hoặc mất mát dữ liệu.
+\item Khi thuộc tính \texttt{self.cloud\_connected} là \texttt{False}, toàn bộ telemetry mới nhận từ \path{room1/telemetry} được đưa vào \texttt{self.buffer.append}. Hàng đợi FIFO tối đa 1.800 bản ghi được đồng bộ lại vào \path{buffer.jsonl} bằng tệp tạm rồi đổi tên thay thế, tránh làm hỏng tệp chính khi ứng dụng dừng giữa chừng.
+\item Khi kết nối mạng Internet phục hồi (\texttt{\_on\_cloud\_connect}), Gateway kích hoạt tiến trình gửi bù ngầm (\texttt{\_flush\_buffer\_worker}): dữ liệu được lấy thành từng lô (\texttt{peek\_batch}, kích thước 50 bản ghi/lô), đóng gói và gửi lên Cloud với QoS 1. Gateway chờ gửi xong tối đa 5 giây rồi mới gọi \texttt{commit\_batch} để xóa lô khỏi buffer; hết thời gian chờ vẫn tiếp tục commit theo logic hiện tại.
 \end{itemize}
 
 \begin{figure}[H]\centering
@@ -72,10 +71,10 @@ Ngay khi kết nối thành công tới Cloud, Gateway gửi bản tin \path{v1/
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.95\linewidth]{gateway/store_forward_history}
-\caption{Biểu đồ nhiệt độ và độ ẩm trên Dashboard CoreIOT liền mạch qua giai đoạn mất mạng 11:42--11:43 nhờ cơ chế gửi bù}\label{fig:store-forward-chart}
+\caption{Hai bản ghi lưu tạm được gửi bù lúc 11:42:51 sau giai đoạn mất mạng}\label{fig:store-forward-chart}
 \end{figure}
 
-Minh chứng tính năng lưu tạm và gửi bù đã vượt qua kiểm thử tích hợp 34/34 ca kiểm thử và được merge tại \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/72}{PR \#72}.
+Minh chứng tính năng lưu tạm và gửi bù đã vượt qua 6/6 test trong \path{test_store_forward.py} và được merge tại \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/72}{PR \#72}.
 
 \subsubsection{OTA phía Gateway}
 \label{sec:ota-gateway}

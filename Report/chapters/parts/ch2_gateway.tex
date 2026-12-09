@@ -22,15 +22,15 @@ Lớp IoT Gateway đóng vai trò làm cầu nối trung gian then chốt giữa
 \begin{itemize}
 \item \textbf{Phương án 1 (Vi điều khiển ESP32)}: Giá thành rẻ nhưng tài nguyên bộ nhớ RAM và Flash rất nhỏ, không thể lưu đệm dữ liệu dài ngày và không có khả năng chạy các thuật toán học máy phân tích dữ liệu.
 \item \textbf{Phương án 2 (Máy tính nhúng Raspberry Pi)}: Chạy hệ điều hành Linux hoàn chỉnh, tiết kiệm điện năng, nhưng chi phí trang bị cao và không có sẵn trong phòng thí nghiệm.
-\item \textbf{Phương án 3 (Máy tính cá nhân PC/Laptop)}: Tận dụng phần cứng sẵn có của nhóm, cấu hình vi xử lý và RAM mạnh mẽ, hỗ trợ đầy đủ môi trường Python 3.10+, dễ dàng tích hợp broker MQTT cục bộ, hệ thống tệp tin lưu đệm và các thư viện học máy phổ biến.
+\item \textbf{Phương án 3 (Máy tính cá nhân PC/Laptop)}: Tận dụng phần cứng sẵn có của nhóm, có đủ tài nguyên để chạy môi trường Python 3.10+, broker MQTT cục bộ, hệ thống tệp tin lưu đệm và các thư viện học máy phổ biến.
 \end{itemize}
 
 \begin{table}[H]\centering\caption{So sánh các phương án nền tảng IoT Gateway}\label{tab:pa-gateway}
 \begin{tabularx}{\linewidth}{|l|X|X|X|}
 \hline \textbf{Tiêu chí} & \textbf{ESP32} & \textbf{Raspberry Pi} & \textbf{PC / Laptop (Chọn)} \\ \hline
-Chi phí trang bị & Rất thấp (< 150.000 đ) & Cao (> 1.500.000 đ) & Tận dụng máy sẵn có (0 đ) \\ \hline
+Chi phí trang bị & Rất thấp & Cao & Tận dụng máy sẵn có \\ \hline
 Khả năng lưu đệm & Rất hạn chế (vài KB) & Tốt (thẻ SD/SSD) & Rất lớn (ổ cứng máy tính) \\ \hline
-Chạy AI/ML Gateway & Không thể & Tốt & Rất mạnh mẽ, tốc độ cao \\ \hline
+Chạy AI/ML Gateway & Không thể & Tốt & Tốt, phù hợp với mô hình của nhóm \\ \hline
 Độ phức tạp triển khai & Trung bình (C/C++) & Thấp (Python/Node-RED) & Thấp (Python, đa luồng) \\ \hline
 \end{tabularx}
 \end{table}
@@ -46,14 +46,14 @@ Nhằm đảm bảo dữ liệu giám sát phòng học không bị gián đoạ
 \begin{itemize}
 \item \textbf{Đồng bộ thiết bị con}: Gateway tự động gửi bản tin \path{v1/gateway/connect} lên CoreIOT để định danh hai thực thể \texttt{room1-node-a} và \texttt{room1-node-b}, giúp CoreIOT nhận diện tách biệt nguồn dữ liệu của từng node.
 \item \textbf{Đồng bộ cấu hình Shared Attributes}: Khi khởi động hoặc khi người quản trị đổi ngưỡng trên Dashboard, CoreIOT phát sinh sự kiện cập nhật thuộc tính chia sẻ. Gateway lập tức nhận thông tin, chuẩn hóa và gửi retained message xuống topic \texttt{room1/config} để Node B cập nhật vào bộ nhớ NVS.
-\item \textbf{Lưu tạm và gửi bù (Store-and-Forward)}: Nhóm em chọn phương án lưu trữ đệm bằng tệp tin cấu trúc dòng JSON Lines (\path{buffer.jsonl}) ngay trên Gateway. Định dạng này cho phép ghi nối tiếp tốc độ cao ($O(1)$) mà không cần nạp toàn bộ dữ liệu vào RAM, chịu lỗi tốt nếu máy mất nguồn đột ngột. Khi phát hiện mất kết nối Cloud, toàn bộ bản tin telemetry mới được lưu vào hàng đợi; khi mạng có lại, Gateway gửi bù theo từng lô (batch 50 bản ghi) với QoS 1 để bảo toàn tính toàn vẹn và thứ tự dữ liệu trên biểu đồ CoreIOT.
+\item \textbf{Lưu tạm và gửi bù (Store-and-Forward)}: Nhóm em chọn tệp JSON Lines (\path{buffer.jsonl}) làm bản lưu trên đĩa, đồng thời giữ hàng đợi FIFO tối đa 1.800 bản ghi trong RAM. Mỗi lần thêm bản ghi, Gateway ghi lại toàn bộ hàng đợi vào tệp tạm rồi đổi tên thay thế tệp cũ, nhờ đó tệp chính không bị hỏng nếu ứng dụng dừng giữa chừng. Khi phát hiện mất kết nối Cloud, telemetry mới được đưa vào hàng đợi; khi mạng có lại, Gateway gửi bù theo từng lô 50 bản ghi với QoS 1.
 \end{itemize}
 
 \paragraph{OTA phía Gateway}
 Để cập nhật firmware cho các vi điều khiển trong phòng học một cách linh hoạt, nhóm em phân tích phương án phát hành phần mềm từ xa:
 \begin{itemize}
 \item \textbf{Không chọn phương án Node B tải trực tiếp từ Internet}: Do Node B nằm trong mạng con sau Gateway, việc thiết lập phiên tải HTTPS từ xa tốn nhiều tài nguyên xử lý TLS của ESP32, dễ gây cạn kiệt bộ nhớ và tiềm ẩn nguy cơ gián đoạn nạp mã nguồn nếu mạng Internet chập chờn.
-\item \textbf{Chọn phương án Gateway làm trạm OTA trung chuyển nội bộ}: Gateway chịu trách nhiệm tiếp nhận chỉ thị phát hành từ CoreIOT hoặc script quản trị, lưu trữ các tệp nhị phân (\texttt{.bin}) trong thư mục \path{fw/}, đồng thời chạy một HTTP File Server nội bộ tại cổng 8000. Gateway kiểm tra tính toàn vẹn bằng thuật toán SHA-256, sinh URL mạng nội bộ và gửi lệnh nâng cấp xuống Node B qua topic \path{room1/ota}. Phương án này đảm bảo quá trình tải firmware diễn ra qua mạng nội bộ ổn định và an toàn tuyệt đối.
+\item \textbf{Chọn phương án Gateway làm trạm OTA trung chuyển nội bộ}: Gateway chịu trách nhiệm tiếp nhận chỉ thị phát hành từ CoreIOT hoặc script quản trị, lưu trữ các tệp nhị phân (\texttt{.bin}) trong thư mục \path{fw/}, đồng thời chạy một HTTP File Server nội bộ tại cổng 8000. Gateway kiểm tra tính toàn vẹn bằng thuật toán SHA-256, sinh URL mạng nội bộ và gửi lệnh nâng cấp xuống Node B qua topic \path{room1/ota}. Phương án này giúp quá trình tải firmware diễn ra qua mạng nội bộ và có bước kiểm tra toàn vẹn trước khi cập nhật.
 \end{itemize}
 
 \paragraph{Phát hiện bất thường bằng Isolation Forest (một phần T09)}
