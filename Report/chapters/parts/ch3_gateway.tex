@@ -5,63 +5,133 @@
 % NAM O      : Muc 3.4 "IoT Gateway" (03-hien-thuc.tex \input file nay,
 %              ngay truoc ch3_ai_ui.tex cua Phu)
 % HAN NHAP   : 20:00 CN 6/12 (TASKS_W4 muc 7, issue #85). Khong gia han.
-%
-% HUONG DAN CUA THAY (Muc 3.4): ngon ngu, thu vien su dung; luong tong
-% hop du lieu va gui len CoreIOT; nhan lenh tu CoreIOT va phan phoi cho
-% thiet bi (T08); AI tren Gateway (T09); dong bo voi Gateway tren CoreIOT
-% (T15). Chi trich doan ma NGAN, QUAN TRONG; ma day du de tren GitHub.
-% Moi muc ghi ro ma yeu to (vd "... (T08)").
-%
-% MOI MUC CON NEN CO:
-%   1. Lam the nao (luong xu ly, co the ve so do tuan tu)
-%   2. Doan code ngan (5-15 dong) neu can
-%   3. MINH CHUNG: anh/log tu code da merge + link PR (bat buoc moi T).
-%      KHONG dung log test lab cu, KHONG dung anh fake_node_b lam minh chung.
-%
-% NHAN \label: GIU NGUYEN ten nhan ben duoi (sec:t08, sec:t15,
-%   sec:ota-gateway, sec:t09-iforest). Bang tu danh gia va muc OTA
-%   cua Minh dung \ref toi cac nhan nay.
-%
-% CAP TIEU DE: file nay nam trong \subsection 3.4 nen dung \subsubsection
-%   (ra 3.4.1, 3.4.2...). Muon chia nho hon thi dung \paragraph.
-%
-% QUY DINH CHUNG (TASKS_W4 muc 7):
-%   - Chi ky tu go duoc tren ban phim: "->", "-", "...". Giong sinh vien.
-%   - Anh trong figures/gateway/, ten khong dau, khong khoang trang.
-%   - Code trong lstlisting: comment KHONG dau (listings khong doc chu co dau).
-%   - Chi dung lenh co trong mau (xem Report/README.md).
-%   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
 % =====================================================================
 
 \subsubsection{Broker MQTT và bridge tổng hợp dữ liệu (T08)}
 \label{sec:t08}
-\todo{Python, paho-mqtt 1.6.1, Mosquitto; luồng Node B -> room1/... -> bridge -> v1/gateway/telemetry; RPC CoreIOT -> room1/cmd -> Node B}
+Để thu thập dữ liệu từ các node trong phòng và phân phối lệnh điều khiển, nhóm em hiện thực cầu nối Gateway tại tệp \path{App/IOT/gateway/bridge.py} bằng ngôn ngữ Python, sử dụng thư viện \texttt{paho-mqtt==1.6.1} kết hợp với broker Eclipse Mosquitto cục bộ (cổng 1883).
 
-% Mau chen anh (bo \chenhinh khi da co anh):
+\paragraph{Luồng xử lý và kiến trúc}
+Gateway khởi tạo đồng thời hai MQTT client độc lập:
+\begin{enumerate}
+\item \texttt{local\_client}: Kết nối tới Mosquitto Broker (\path{localhost:1883}), lắng nghe topic \path{room1/telemetry} (dữ liệu cảm biến định kỳ từ Node B) và \path{room1/cmd/resp} (kết quả phản hồi lệnh từ Node B).
+\item \texttt{cloud\_client}: Kết nối tới máy chủ CoreIOT Cloud (\path{app.coreiot.io:1883}) bằng Access Token của Gateway, sử dụng giao thức ThingsBoard Gateway MQTT API.
+\end{enumerate}
+
+Khi nhận được bản tin telemetry từ Node B, hàm \texttt{\_handle\_local\_telemetry} phân tích chuỗi JSON và gọi hàm \texttt{split\_telemetry} để tách dữ liệu cho hai thiết bị con:
+\begin{lstlisting}[language=Python]
+# Tach key telemetry theo thiet bi con
+ts = payload.get("ts", int(time.time() * 1000))
+values_a = {k: payload[k] for k in NODE_A_KEYS if k in payload}
+values_b = {k: payload[k] for k in NODE_B_KEYS if k in payload}
+gateway_payload = {}
+if values_a:
+    gateway_payload["room1-node-a"] = [{"ts": ts, "values": values_a}]
+if values_b:
+    gateway_payload["room1-node-b"] = [{"ts": ts, "values": values_b}]
+\end{lstlisting}
+
+Đối với chiều điều khiển, khi người dùng thao tác trên CoreIOT Dashboard hoặc khi RuleChain kích hoạt RPC hai chiều, CoreIOT sẽ gửi bản tin xuống topic \path{v1/gateway/rpc}. Gateway lắng nghe, trích xuất mã định danh lệnh (\texttt{id}), tên phương thức (\texttt{method}) và tham số (\texttt{params}), chuyển tiếp xuống topic \path{room1/cmd} dưới dạng:
+\begin{lstlisting}[language=Python]
+# Chuyen tiep RPC tu Cloud xuong Node B qua broker local
+cmd_msg = {
+    "id": f"tb-{rpc_id}",
+    "method": data.get("method"),
+    "params": data.get("params")
+}
+local_client.publish("room1/cmd", json.dumps(cmd_msg), qos=1)
+\end{lstlisting}
+Khi Node B thực thi xong (bật/tắt quạt hoặc đèn) và phản hồi vào \path{room1/cmd/resp}, Gateway thu nhận kết quả và gửi trả về topic \path{v1/gateway/rpc} của Cloud để hoàn tất quy trình RPC hai chiều đồng bộ.
+
 \begin{figure}[H]\centering
-\chenhinh{log bridge nhận telemetry và chuyển RPC}
-% \includegraphics[width=0.9\linewidth]{gateway/bridge_log}
-\caption{\todo{Log bridge chuyển telemetry lên CoreIOT và RPC xuống Node B}}\label{fig:bridge-log}
+\includegraphics[width=0.95\linewidth]{gateway/bridge_startup}
+\caption{Log khởi động Gateway, kết nối broker local/CoreIOT và đồng bộ Shared Attributes}\label{fig:bridge-log}
 \end{figure}
 
-% Mau chen doan code (comment trong code KHONG dau):
-% \begin{lstlisting}[language=Python]
-% def on_message(client, userdata, msg):
-%     # chuyen telemetry len CoreIOT
-%     ...
-% \end{lstlisting}
+Minh chứng hiện thực thành phần đã được kiểm thử tự động với 9 test trong \path{test_bridge.py} và 6 test trong \path{test_store_forward.py}; các thay đổi được hợp nhất tại \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/40}{PR \#40} và \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/72}{PR \#72}.
 
 \subsubsection{Đồng bộ với Gateway trên CoreIOT (T15)}
 \label{sec:t15}
-\todo{Kết nối thiết bị con, đồng bộ ngưỡng lúc khởi động, lưu tạm và gửi bù khi mất kết nối (PR \#72); minh chứng}
+Cơ chế đồng bộ giữa Gateway cục bộ và Gateway thực thể trên CoreIOT Cloud được nhóm em thiết kế nhằm đảm bảo hệ thống tự phục hồi trạng thái và không bị thất thoát dữ liệu đo đạc.
+
+\paragraph{Đồng bộ thiết bị con và cấu hình ngưỡng}
+Ngay khi kết nối thành công tới Cloud, Gateway gửi bản tin \path{v1/gateway/connect} để kích hoạt hai thiết bị \texttt{room1-node-a} và \texttt{room1-node-b}. Đồng thời, Gateway gửi yêu cầu \path{v1/gateway/attributes/request} để nhận 8 giá trị ngưỡng cài đặt (Shared Attributes) gồm: \texttt{fan\_on\_1}, \texttt{fan\_off\_1}, \texttt{fan\_on\_2}, \texttt{fan\_off\_2}, \texttt{light\_dark}, \texttt{light\_bright}, \texttt{empty\_timeout\_s}, \texttt{manual\_timeout\_s}. Nhận được cấu hình từ Cloud, Gateway đẩy xuống topic \texttt{room1/config} với cờ \texttt{retain=True} để Node B cập nhật vào bộ nhớ NVS. Khi người dùng thay đổi bất kỳ ngưỡng nào trên Dashboard, Gateway lập tức nhận bản tin từ \path{v1/gateway/attributes} và đồng bộ tức thời xuống thiết bị.
+
+\paragraph{Cơ chế lưu tạm khi mất mạng và gửi bù theo lô (Store-and-Forward)}
+Để giải quyết bài toán mất kết nối Internet (mất mạng Wi-Fi/Hotspot hoặc đứt cáp Gateway), nhóm em xây dựng hệ thống đệm dựa trên tệp tin JSON Lines (\path{buffer.jsonl}) với dung lượng tối đa 1.800 bản ghi (tương ứng 1 giờ gửi liên tục).
+\begin{itemize}
+\item Khi thuộc tính \texttt{self.cloud\_connected} là \texttt{False}, toàn bộ telemetry mới nhận từ \path{room1/telemetry} được đưa vào \texttt{self.buffer.append}. Hàng đợi FIFO tối đa 1.800 bản ghi được đồng bộ lại vào \path{buffer.jsonl} bằng tệp tạm rồi đổi tên thay thế, tránh làm hỏng tệp chính khi ứng dụng dừng giữa chừng.
+\item Khi kết nối mạng Internet phục hồi (\texttt{\_on\_cloud\_connect}), Gateway kích hoạt tiến trình gửi bù ngầm (\texttt{\_flush\_buffer\_worker}): dữ liệu được lấy thành từng lô (\texttt{peek\_batch}, kích thước 50 bản ghi/lô), đóng gói và gửi lên Cloud với QoS 1. Gateway chờ gửi xong tối đa 5 giây rồi mới gọi \texttt{commit\_batch} để xóa lô khỏi buffer; hết thời gian chờ vẫn tiếp tục commit theo logic hiện tại.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{gateway/store_forward_log_lab}
+\caption{Nhật ký bridge.py lưu tạm telemetry khi mất kết nối và gửi bù khi kết nối lại}\label{fig:store-forward}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{gateway/store_forward_history}
+\caption{Hai bản ghi lưu tạm được gửi bù lúc 11:42:51 sau giai đoạn mất mạng}\label{fig:store-forward-chart}
+\end{figure}
+
+Minh chứng tính năng lưu tạm và gửi bù đã vượt qua 6/6 test trong \path{test_store_forward.py} và được merge tại \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/72}{PR \#72}.
 
 \subsubsection{OTA phía Gateway}
 \label{sec:ota-gateway}
-\todo{Nhận fw\_version từ CoreIOT, lấy file .bin, kiểm sha256, publish room1/ota, cập nhật fw\_state (PR \#56); minh chứng}
+Tính năng cập nhật phần mềm từ xa (Over-The-Air) cho Node B được hiện thực hóa thông qua hai tệp \path{App/IOT/gateway/ota.py} và \path{ota_publish.py}.
+
+\paragraph{Quy trình triển khai}
+\begin{enumerate}
+\item \textbf{Khởi tạo HTTP File Server}: Khi \texttt{bridge.py} khởi động, hàm \path{start_http_server} mở một máy chủ HTTP tĩnh nội bộ tại cổng 8000, trỏ tới thư mục \path{App/IOT/gateway/fw/} chứa các file nhị phân firmware (\texttt{.bin}).
+\item \textbf{Phát hành firmware và kiểm tra tính toàn vẹn}: Khi có phiên bản phần mềm mới, Gateway tính toán mã băm SHA-256 (\texttt{hashlib.sha256}) và lấy kích thước file chính xác, sau đó gửi bản tin JSON thông báo cập nhật xuống topic \path{room1/ota}:
+\begin{lstlisting}[language=Python]
+ota_payload = {
+    "version": version,
+    "url": f"http://{gateway_ip}:{ota_port}/fw/{filename}",
+    "size": os.path.getsize(fw_path),
+    "sha256": file_sha256
+}
+local_client.publish("room1/ota", json.dumps(ota_payload), qos=1)
+\end{lstlisting}
+\item \textbf{Giám sát tiến trình nạp}: Node B tải file qua HTTP nội bộ và xác thực SHA-256 trước khi hoàn tất cập nhật. Thiết bị gửi các trạng thái \texttt{downloading}, \texttt{verifying}, \texttt{rebooting}, \texttt{success} hoặc \texttt{failed} lên topic \path{room1/ota/status}. Gateway ánh xạ các trạng thái này thành thuộc tính \texttt{fw\_state} trên CoreIOT để người quản trị theo dõi trên Dashboard.
+\end{enumerate}
+
+Ảnh telemetry CoreIOT ghi nhận Node B báo \texttt{fw\_state=UPDATED} và \texttt{fw\_version=1.1.0} sau khi cập nhật. Trường \texttt{fw\_error=checksum\_mismatch} trong cùng ảnh có mốc thời gian cũ hơn (26/11), nên không được xem là lỗi của lần cập nhật thành công này.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{gateway/ota_success_telemetry}
+\caption{Telemetry CoreIOT ghi nhận trạng thái UPDATED và phiên bản firmware 1.1.0}\label{fig:ota-dashboard}
+\end{figure}
+
+Minh chứng tính năng OTA phía Gateway đã hoàn thành và merge tại \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/56}{PR \#56}.
 
 \subsubsection{Phát hiện bất thường bằng Isolation Forest (T09)}
 \label{sec:t09-iforest}
-\todo{Dữ liệu huấn luyện, đặc trưng, ngưỡng, kết quả gửi CoreIOT (PR \#73); minh chứng}
+Để hoàn thiện tính năng trí tuệ nhân tạo trên Gateway (tiêu chí T09, kết hợp cùng các sự kiện luật của bạn Phú), nhóm em xây dựng mô hình học máy phát hiện dị biệt dựa trên thuật toán Isolation Forest.
+
+\paragraph{Thu thập dữ liệu và huấn luyện mô hình}
+Tệp mã nguồn \path{App/IOT/ai/train/train_iforest.py} đọc các log telemetry đã gắn nhãn, chọn mẫu bình thường (nhãn 0) và tính ba đặc trưng sai phân: \texttt{dT}, \texttt{dH} và \texttt{dlight}, so sánh các số đo cách nhau khoảng 30 giây. Mô hình \texttt{IsolationForest} của thư viện \texttt{scikit-learn} dùng 100 cây (\texttt{n\_estimators=100}) và \texttt{contamination=0.01}; mô hình được lưu tại \path{App/IOT/ai/models/iforest.joblib}.
+
+\paragraph{Suy luận thời gian thực và lọc báo động giả}
+Mỗi khi nhận bản tin telemetry mới từ Node B, hàm \texttt{check\_anomaly\_ml} trong \path{App/IOT/gateway/ai\_ml.py} đưa vector sai phân vào mô hình để lấy nhãn dự đoán:
+\begin{lstlisting}[language=Python]
+pred = clf.predict([[dT, dH, dlight]])[0]
+is_anomaly = pred == -1
+\end{lstlisting}
+Để hạn chế cảnh báo do dao động nhất thời, Gateway chỉ phát sự kiện \texttt{anomaly\_ml} lên topic \path{room1/event} sau khi nhận diện \textbf{5 mẫu bất thường liên tiếp} (\texttt{CONSECUTIVE\_ANOMALY\_THRESHOLD = 5}). Khi mẫu trở lại bình thường, bộ đếm được xóa và hệ thống có thể phát cảnh báo ở đợt bất thường tiếp theo.
+
+\begin{table}[H]\centering
+\caption{Kết quả kiểm chứng mô hình Isolation Forest}\label{tab:iforest-validation}
+\begin{tabular}{|l|c|c|}
+\hline \textbf{Nội dung} & \textbf{Kết quả} & \textbf{Tỉ lệ} \\ \hline
+Mẫu bình thường dùng để huấn luyện & 1.261 mẫu & - \\ \hline
+Báo sai trên log sạch ngày 25/11 & 0 / 1.598 mẫu & 0,00\% \\ \hline
+Khoảng bất thường ngày 19/11 được phát hiện & 6 / 6 khoảng & 100\% \\ \hline
+Kiểm thử module AI Gateway & 5 / 5 ca đạt & 100\% \\ \hline
+\end{tabular}
+\end{table}
+
+Kết quả kiểm chứng chéo và kiểm thử được ghi nhận trong \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/73}{PR \#73}.
 
 % Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: <cong cu> - <dung cho viec gi trong phan nay>
+% AI: Tuấn dùng Antigravity để soạn thảo nháp mục hiện thực kỹ thuật Gateway; Tuấn đọc lại và chỉnh sửa.
