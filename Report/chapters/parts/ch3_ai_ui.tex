@@ -63,8 +63,8 @@ if not is_dup_seq:
 \textbf{Kết quả kiểm thử:} file \path{App/IOT/gateway/test_ai_events.py} chạy đạt 7/7 unit test (kiểm tra ca bắn, ca không bắn, chống gửi lặp cho cả 3 luật và ca nhiệt độ đứng yên nhưng độ ẩm đổi thì không báo). Khi chạy tích hợp với \texttt{bridge.py}, sự kiện trên \texttt{room1/event} xuất hiện đầy đủ trên telemetry của \texttt{room1-gateway} và kích hoạt alarm \texttt{AI Event} trên CoreIOT.
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.9\linewidth]{ai_ui/ai_events_coreiot}
-\caption{Minh chứng sự kiện từ \texttt{ai\_events.py} đẩy lên CoreIOT (PR \#77)}\label{fig:ai-events}
+\includegraphics[width=0.9\linewidth]{ai_ui/coreiot_nhat_ky_su_kien}
+\caption{Sự kiện từ \texttt{ai\_events.py} trên bảng Nhật ký sự kiện AI của dashboard CoreIOT (PR \#77)}\label{fig:ai-events}
 \end{figure}
 
 \subsubsection{Giao diện giám sát - điều khiển local (T10)}
@@ -90,7 +90,7 @@ def send_cmd(method: str, params):
 \end{lstlisting}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.9\linewidth]{ai_ui/giao_dien_tong_quan}
+\includegraphics[width=0.9\linewidth]{ai_ui/giao_dien_local_su_kien}
 \caption{Giao diện giám sát - điều khiển local trên Gateway (PR \#52, \#78)}\label{fig:giao-dien}
 \end{figure}
 

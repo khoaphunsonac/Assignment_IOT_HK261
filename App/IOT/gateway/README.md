@@ -147,3 +147,9 @@ Script sẽ:
 - Tính sha256, dung lượng file.
 - Tạo link download `http://<GATEWAY_IP>:<OTA_PORT>/fw/node_b_1.0.1.bin`.
 - Publish bản tin đúng CONTRACT mục 9 lên topic `room1/ota`. Node B sẽ tải và tự động cập nhật!
+
+---
+
+## 5. AI phát hiện sự kiện và giao diện local
+
+`ai_events.py` (luật phát hiện sự kiện + Isolation Forest trong `ai_ml.py`) và giao diện `ui/app.py`: xem [`ui/README.md`](ui/README.md). Thu dữ liệu và train model: [`../ai/README.md`](../ai/README.md).

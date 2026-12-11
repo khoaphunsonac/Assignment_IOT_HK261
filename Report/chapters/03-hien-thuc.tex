@@ -27,26 +27,85 @@
 % Nhom: chan chot Light 1, PIR 6, Fan 8, RGB 10, I2C 11/12 (DHT20 0x38,
 % LCD 0x21) - xem docs/huong_dan/firmware.md.
 \subsection{Phần cứng và sơ đồ kết nối}
-\todo{Bảng chân GPIO 2 node, ảnh thực tế}
+Hai node đều dùng board YoloUNO (ESP32-S3) của bộ kit môn học, các module cắm qua cổng Grove nên không phải hàn hay đi dây rời. Mỗi node cấp nguồn 5 V qua cổng USB-C, từ laptop (lúc nạp code, xem log) hoặc từ củ sạc điện thoại (lúc chạy thật). Bảng \ref{tab:chan-gpio} là các chân nhóm em chốt sau buổi test phần cứng ngày 10/11, dùng cho cả firmware chính thức.
+
+\begin{table}[H]\centering\caption{Các module và chân GPIO trên hai node}\label{tab:chan-gpio}
+\begin{tabular}{|c|l|c|c|}
+\hline Node & Module & Cổng Grove & Chân GPIO \\ \hline
+A & Cảm biến ánh sáng (analog) & A1-A0 & GPIO 1 (ADC1) \\ \hline
+A & Cảm biến chuyển động PIR & D4-D3 & GPIO 6 \\ \hline
+A & DHT20 (nhiệt độ, độ ẩm, I2C địa chỉ 0x38) & I2C & SDA 11, SCL 12 \\ \hline
+A, B & LED trên board (nháy khi gửi/nhận gói) & - & GPIO 48 \\ \hline
+B & Quạt mini (PWM) & D6-D5 & GPIO 8 \\ \hline
+B & LED RGB (NeoPixel) & D8-D7 & GPIO 10 \\ \hline
+B & LCD 16x2 (I2C địa chỉ 0x21) & I2C & SDA 11, SCL 12 \\ \hline
+\end{tabular}
+\end{table}
+
+Cảm biến ánh sáng dùng chân ADC1 vì ADC2 của ESP32-S3 không đọc được khi Wi-Fi đang chạy (Node A bật radio Wi-Fi cho ESP-NOW). Board mượn ở phòng lab mỗi buổi một khác, nên firmware không ghi cứng địa chỉ MAC: Node A tự tìm Node B lúc khởi động (Mục \ref{sec:t06}).
 
 \begin{figure}[H]\centering
-\chenhinh{sơ đồ đấu nối và ảnh thực tế Node A, Node B}
-\caption{Sơ đồ đấu nối và hình ảnh thực tế của Node A và Node B}\label{fig:dau-noi}
+\includegraphics[width=0.75\linewidth]{firmware/phan_cung_thuc_te}
+\caption{Hình ảnh thực tế: Node A (trái, DHT20, PIR, cảm biến ánh sáng), Node B (phải, LCD 16x2, LED RGB, quạt mini), dashboard CoreIOT trên laptop Gateway}\label{fig:dau-noi}
 \end{figure}
 
 % Huong dan: moi node 1 muc con: moi truong phat trien (PlatformIO...),
 % so do luong hoat dong hoac may trang thai, cac tac vu chinh (FreeRTOS
 % task), cach ket noi CoreIOT hoac Gateway.
 \subsection{Firmware trên thiết bị}
-\todo{PlatformIO, espressif32@6.9.0, cấu trúc thư mục firmware, unit test native}
+Firmware viết bằng Arduino framework trên PlatformIO. Cả hai node dùng chung bản platform \texttt{espressif32@6.9.0} (Arduino core 2.0.17), vì thư viện \texttt{TensorFlowLite\_ESP32} dùng cho TinyML không biên dịch được với core 3.x. Mỗi node là một project PlatformIO riêng trong \path{App/IOT/firmware/}, chung thư mục \texttt{common}:
+\begin{lstlisting}
+App/IOT/firmware/
+|-- common/espnow_packet.h     # cau truc goi ESP-NOW, dung chung 2 node
+|-- common/secrets.example.h   # mau Wi-Fi, IP broker (secrets.h khong commit)
+|-- node_a/
+|   |-- src/        # main.cpp, sensors, espnow_link, tinyml
+|   |-- lib/        # node_a_logic (logic thuan), DHT20 (thu vien cua mon)
+|   `-- test/       # testcase chay tren PC
+`-- node_b/
+    |-- src/        # main.cpp, espnow_rx, net, control, config_store, ota, web, lcd
+    |-- lib/        # node_b_logic, ota_logic (logic thuan)
+    `-- test/       # test_logic, test_ota
+\end{lstlisting}
+
+Phần quyết định (luật điều khiển, đếm mất gói, kiểm gói tin, kiểm lệnh OTA...) được tách ra thư viện \texttt{lib/*\_logic} không gọi hàm Arduino nào, nên chạy được trên máy tính bằng môi trường \texttt{native} của PlatformIO và framework test Unity (\texttt{pio test -e native}). Nhờ vậy phần lớn lỗi logic được bắt trước khi lên lab. Hiện tại Node A có 24 testcase, Node B có 92 testcase (60 cho logic điều khiển, 32 cho OTA), tất cả PASS. Phần \texttt{src/} chỉ đọc phần cứng, gọi các hàm logic này rồi xuất kết quả.
 
 \subsubsection{Node A - cảm biến (T06, T04)}
 \label{sec:node-a}
-\todo{Task FreeRTOS, luồng đọc cảm biến, gửi ESP-NOW, TinyML, watchdog}
+Node A chỉ đo và gửi, không kết nối Wi-Fi. Firmware gồm hai task FreeRTOS nối với nhau bằng một queue một phần tử:
+\begin{itemize}
+\item \texttt{task\_sensor} (stack 8192 byte): mỗi 2 giây đọc DHT20, PIR, cảm biến ánh sáng. Mẫu có nhiệt độ ngoài -10..60 °C hoặc độ ẩm ngoài 0..100\% bị đánh dấu lỗi và cộng vào bộ đếm \texttt{dht\_fail}. Với mẫu hợp lệ, task chạy luôn mô hình TinyML (Mục \ref{sec:t04}) rồi ghi mẫu vào queue bằng \texttt{xQueueOverwrite}. PIR được giữ ``có người'' thêm một khoảng \texttt{empty\_timeout\_s} sau lần chuyển động cuối, khoảng này Node B gửi xuống qua gói \texttt{PKT\_CONFIG}.
+\item \texttt{task\_espnow\_tx} (stack 4096 byte): ghép cặp với Node B, lấy mẫu mới nhất trong queue, đóng gói \texttt{PKT\_DATA} và gửi, gửi lại khi lỗi (Mục \ref{sec:t06}). Cứ khoảng 10 giây in một dòng thống kê (\texttt{seq}, \texttt{sent\_ok}, \texttt{resend}, \texttt{give\_up}).
+\end{itemize}
+
+Em tách hai task vì việc gửi có lúc phải chờ lâu (quét channel khi hotspot đổi, chờ Node B bật lại), trong lúc đó việc đọc cảm biến vẫn phải đều 2 giây. Queue chỉ một phần tử và luôn ghi đè, nên khi task gửi đang bận thì mẫu cũ bị thay bằng mẫu mới, Node B không nhận một loạt số đo đã cũ sau khi nối lại.
+
+\texttt{task\_sensor} được gắn Task Watchdog của ESP-IDF với thời gian chờ 30 giây: task treo quá 30 giây thì chip tự khởi động lại, lúc boot in lý do khởi động (\texttt{reset\_reason}). \texttt{task\_espnow\_tx} không gắn watchdog vì khi tắt hotspot task này chờ quét channel lâu hơn 30 giây mà vẫn là hoạt động đúng.
 
 \subsubsection{Node B - chấp hành (T06, T14)}
 \label{sec:node-b}
-\todo{Task FreeRTOS, luật điều khiển, MQTT tới Gateway, chế độ offline, watchdog}
+Node B nhận dữ liệu từ Node A, điều khiển quạt, đèn và nói chuyện với Gateway qua MQTT (broker Mosquitto trên laptop). Firmware có 6 task:
+
+\begin{table}[H]\centering\caption{Các task FreeRTOS trên Node B}\label{tab:task-node-b}
+\begin{tabularx}{\linewidth}{|l|c|c|X|}
+\hline Task & Ưu tiên & Watchdog & Việc chính \\ \hline
+\texttt{task\_espnow} & 3 & Có & Lấy gói từ queue 20 phần tử do callback ESP-NOW đẩy vào, kiểm gói, đếm mất gói theo \texttt{seq}, tính nhiệt độ trung bình 2 mẫu, cập nhật trạng thái điều khiển, gửi \texttt{PKT\_CONFIG} cho Node A \\ \hline
+\texttt{task\_net} & 2 & Có & Giữ Wi-Fi và MQTT, nhận lệnh \texttt{room1/cmd} và ngưỡng \texttt{room1/config}, gửi \texttt{room1/telemetry}, \texttt{room1/cmd/resp}. Chỉ task này được gọi thư viện PubSubClient \\ \hline
+\texttt{task\_control} & 2 & Có & Mỗi 200 ms kiểm Node A còn gửi không (quá 10 giây là mất), phòng trống, hết giờ \texttt{manual}, chế độ \texttt{offline} \\ \hline
+\texttt{task\_ota} & 1 & Không & Tải và cài firmware mới (Mục \ref{sec:t14}) \\ \hline
+\texttt{task\_web}, \texttt{task\_lcd} & 1 & Không & Webserver cổng 80 và LCD 16x2 (Mục \ref{sec:t07}) \\ \hline
+\end{tabularx}
+\end{table}
+
+\texttt{task\_espnow} có ưu tiên cao nhất vì callback ESP-NOW chỉ đẩy gói vào queue, nếu xử lý chậm thì queue đầy và mất gói (bộ đếm \texttt{qfull}). Trạng thái quạt, đèn, chế độ dùng chung giữa các task nên được bảo vệ bằng mutex.
+
+\textbf{Telemetry và lệnh.} Mỗi gói hợp lệ từ Node A làm Node B gửi một bản tin \texttt{room1/telemetry} (khoảng 2 giây một lần), gồm số đo, \texttt{fan\_level}, \texttt{light\_on}, \texttt{mode}, \texttt{fw\_version}, \texttt{espnow\_loss}. Mất Node A thì Node B vẫn gửi 5 giây một lần với \texttt{node\_a\_online = false} và bỏ các key cảm biến. Lệnh \texttt{setFan}, \texttt{setLight}, \texttt{setMode} (người bấm) chuyển Node B sang \texttt{manual}, giữ \texttt{manual\_timeout\_s} rồi tự về \texttt{auto}; lệnh \texttt{autoFan}, \texttt{autoLight} (RuleChain gửi, Mục \ref{sec:t12}) chỉ chạy khi đang \texttt{auto}. Mỗi lệnh đều có phản hồi trên \texttt{room1/cmd/resp} cùng \texttt{id}. Định dạng topic và lệnh theo file \path{docs/CONTRACT.md} của nhóm. Node B đăng ký Last Will \texttt{\{"state":"offline"\}} trên \texttt{room1/status}, nên broker tự báo khi Node B mất điện.
+
+\textbf{Ngưỡng lưu NVS.} Tám ngưỡng (\texttt{fan\_on\_1}, \texttt{fan\_off\_1}, \texttt{fan\_on\_2}, \texttt{fan\_off\_2}, \texttt{light\_dark}, \texttt{light\_bright}, \texttt{empty\_timeout\_s}, \texttt{manual\_timeout\_s}) sửa trên dashboard, Gateway đẩy xuống \texttt{room1/config}. Node B kiểm ràng buộc (ví dụ \texttt{fan\_off\_1 < fan\_on\_1}), hợp lệ thì lưu vào NVS bằng thư viện Preferences, nên rút điện vẫn giữ.
+
+\textbf{Chế độ offline.} Khi mất broker hoặc Gateway báo offline liên tục từ 30 giây trở lên, Node B chuyển sang \texttt{offline} và tự chạy luật quạt, đèn với ngưỡng trong NVS (cùng luật với RuleChain T12: quạt mức 1 từ \texttt{fan\_on\_1}, mức 2 từ \texttt{fan\_on\_2}, có trễ để không bật tắt liên tục). Có lại kết nối thì về chế độ trước đó. Ở lab 29/11 em tắt \texttt{bridge.py} lúc 10:30:21, Node B vào \texttt{offline} lúc 10:30:51 (đúng 30 giây) và tự bật quạt mức 1 theo ngưỡng; bật lại bridge thì Node B về chế độ cũ (PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/88}{\#88}).
+
+\textbf{Watchdog.} Ba task \texttt{task\_espnow}, \texttt{task\_net}, \texttt{task\_control} gắn Task Watchdog 30 giây. Em chọn 30 giây thay vì 5 giây mặc định của core vì lúc broker tắt, lệnh nối MQTT có thể chặn \texttt{task\_net} khoảng 18 giây (chờ CONNACK 15 giây và nối TCP khoảng 3 giây), 5 giây sẽ làm board khởi động lại oan. Khi thử bằng bản build giả treo \texttt{task\_control} ở lab 29/11, watchdog bắt sau 30 giây và board khởi động lại với \texttt{reset\_reason=TASK\_WDT}.
 
 % Webserver tren thiet bi (T07) va LCD: Khoa viet o muc 3.6 (ch3_coreiot.tex).
 % Nhan sec:t07 dat trong file cua Khoa.
@@ -55,7 +114,49 @@
 % xac nhan/gui lai. Minh chung bang log gui - nhan.
 \subsection{Truyền thông giữa các thiết bị (T06)}
 \label{sec:t06}
-\todo{Ghép cặp PAIR\_REQ/RESP, struct gói tin, gửi lại tối đa 3 lần, PKT\_CONFIG; log gửi - nhận}
+\textbf{Cấu trúc gói tin.} Hai node dùng chung file \path{common/espnow_packet.h}. Mọi gói đều mở đầu bằng header 6 byte gồm \texttt{magic} (\texttt{0x31544C42}, chuỗi ``BTL1''), \texttt{version} và \texttt{type}. Phòng lab có nhiều nhóm cùng dùng ESP-NOW, nên gói sai độ dài, sai \texttt{magic} hoặc \texttt{version} bị bỏ và đếm vào \texttt{bad}. Các struct khai báo \texttt{packed} và có \texttt{static\_assert} kiểm kích thước lúc biên dịch:
+
+\begin{table}[H]\centering\caption{Các loại gói ESP-NOW}\label{tab:goi-espnow}
+\begin{tabularx}{\linewidth}{|l|c|c|X|}
+\hline Gói & Chiều & Kích thước & Nội dung \\ \hline
+\texttt{PKT\_PAIR\_REQ} & A -> B (broadcast) & 6 byte & Chỉ header: xin ghép cặp \\ \hline
+\texttt{PKT\_PAIR\_RESP} & B -> A (unicast) & 7 byte & Channel Wi-Fi Node B đang dùng \\ \hline
+\texttt{PKT\_DATA} & A -> B (unicast) & 28 byte & \texttt{seq}, nhiệt độ, độ ẩm, ánh sáng, \texttt{presence}, \texttt{anomaly}, \texttt{anomaly\_score}, \texttt{dht\_fail} \\ \hline
+\texttt{PKT\_CONFIG} & B -> A (unicast) & 8 byte & \texttt{empty\_timeout\_s} cho Node A \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[language=C]
+typedef struct __attribute__((packed)) {
+  PktHeader hdr;           // magic, version, type
+  uint32_t seq;            // tang 1 moi mau, ve 0 khi Node A khoi dong lai
+  float    temperature;    // do C, da kiem hop le
+  float    humidity;       // %
+  uint16_t light;          // ADC tho 0..4095
+  uint8_t  presence;       // 0/1, da tinh thoi gian cho phong trong
+  uint8_t  anomaly;        // 0/1, ket qua TinyML
+  float    anomaly_score;  // 0..1; model loi thi gui -1
+  uint16_t dht_fail;       // so lan doc DHT20 loi tu luc khoi dong
+} PktData;                 // 28 byte
+\end{lstlisting}
+
+\textbf{Ghép cặp.} Node B nối hotspot nên radio của nó đứng ở channel của hotspot; ESP-NOW chỉ nhận được khi hai bên cùng channel. Lúc khởi động Node A quét Wi-Fi tìm đúng tên hotspot để biết channel, đặt radio về channel đó rồi gửi \texttt{PKT\_PAIR\_REQ} broadcast. Node B trả \texttt{PKT\_PAIR\_RESP} unicast kèm channel, Node A lấy MAC người trả lời làm địa chỉ gửi. Ghép hụt 5 lần liền (mỗi lần chờ 1 giây) thì Node A quét lại channel, nên khi hotspot bật lại và đổi channel, Node A tự tìm lại Node B sau khoảng 11 giây (đã thử ở lab 11/11).
+
+\textbf{Gửi và gửi lại.} Nhóm chọn unicast thay cho broadcast vì unicast có ACK ở tầng MAC: callback gửi của ESP-NOW báo gói tới được Node B hay chưa. Mỗi mẫu gửi tối đa 4 lần (1 lần đầu và gửi lại tối đa 3 lần); hết lượt thì bỏ mẫu đó. Lỗi liên tục 10 giây thì Node A coi như mất Node B, xóa peer và quay lại bước ghép cặp. Gói bị bỏ vẫn làm \texttt{seq} tăng, nên phía Node B thấy \texttt{seq} nhảy cóc và đếm được số gói mất thật (\texttt{mat}); gói nhận hai lần (ACK bị mất) được đếm riêng (\texttt{trung}). Tỉ lệ mất gói đo được ở Mục \ref{sec:do-espnow}.
+
+\textbf{Gói cấu hình.} Sau khi ghép cặp, khi ngưỡng đổi, và định kỳ 30 giây, Node B gửi \texttt{PKT\_CONFIG} để Node A dùng đúng \texttt{empty\_timeout\_s} người dùng đặt trên dashboard (PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/54}{\#54}). Node A chỉ nhận \texttt{PKT\_CONFIG} từ đúng MAC Node B đã ghép.
+
+Hình \ref{fig:espnow-ab} là log hai node chạy song song ở lab 13/11: Node A gửi \texttt{seq} 37 gói, \texttt{sent\_ok} 37, \texttt{resend} 0; Node B nhận đủ, \texttt{mat=0}. Hình \ref{fig:espnow-ghep-cap} là log Node B khi Node A khởi động lại: Node B trả lời ghép cặp ở channel 11, gửi \texttt{PKT\_CONFIG} rồi nhận lại từ \texttt{seq=0} và tăng \texttt{A\_reset} thay vì đếm là mất gói.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{firmware/espnow_a_b_song_song}
+\caption{Log Node A (trái) và Node B (phải) chạy song song, lab 13/11 (PR \#38)}\label{fig:espnow-ab}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{firmware/espnow_ghep_cap_b}
+\caption{Log Node B khi Node A khởi động lại: ghép cặp, gửi \texttt{PKT\_CONFIG}, \texttt{seq} về 0}\label{fig:espnow-ghep-cap}
+\end{figure}
 
 % Huong dan: ngon ngu, thu vien; luong tong hop du lieu va gui len CoreIOT;
 % nhan lenh tu CoreIOT va phan phoi cho thiet bi (T08); AI tren Gateway
@@ -73,17 +174,60 @@
 % Phan nay chi TinyML Node A; AI tren Gateway (T09) o muc 3.4.
 \subsection{Trí tuệ nhân tạo (T04, T05)}
 \label{sec:t05}
-\todo{1 đoạn tóm tắt quy trình}
+Node A chạy một mô hình nhỏ báo mẫu nhiệt độ, độ ẩm bất thường so với phòng bình thường (ví dụ có người nắm tay, thổi vào cảm biến, hay cảm biến bị đặt sai chỗ). Quy trình gồm bốn bước: thu dữ liệu có nhãn từ hệ thống thật, huấn luyện trên máy tính bằng TensorFlow/Keras, chuyển sang TensorFlow Lite và xuất thành mảng byte C, rồi nạp vào Node A chạy bằng TensorFlow Lite Micro. Cấu trúc mô hình và các bước huấn luyện giữ giống tài liệu TinyML của môn học, nhóm chỉ thêm phần chuẩn hóa đầu vào và cách chia tập test.
 
 \subsubsection{Thu thập và chuẩn bị dữ liệu}
-\todo{Số mẫu nhãn 0/1, số buổi, cách gán nhãn (docs/THU\_DU\_LIEU\_TINYML.md), công cụ serial/MQTT -> CSV}
+Dữ liệu thu từ chính hệ thống đang chạy, theo quy trình trong \path{docs/THU_DU_LIEU_TINYML.md}:
+\begin{itemize}
+\item Nhãn 0 (bình thường): để Node A yên trong phòng ít nhất 30 phút, không chạm vào cảm biến.
+\item Nhãn 1 (bất thường): nắm tay quanh DHT20 hoặc thổi vào cảm biến, mỗi lần 3-5 phút. Người thu ghi giờ bắt đầu, giờ kết thúc theo đồng hồ laptop vào một file \texttt{.txt}. Bỏ 5 phút sau mỗi lần tác động vì cảm biến còn đang nguội.
+\end{itemize}
+
+Có hai công cụ đổi log thành CSV (thư mục \path{App/IOT/ai/tools}): \texttt{mqtt\_to\_csv.py} đọc log \texttt{room1/telemetry} ghi bằng \texttt{mosquitto\_sub}, \texttt{serial\_to\_csv.py} đọc log Serial của Node A khi không có Node B. Cả hai so giờ từng mẫu với file \texttt{.txt} để gán nhãn và ghi ra \path{App/IOT/ai/data/raw/*.csv}, mỗi dòng \texttt{temperature,humidity,label}. Giao diện Gateway cũng có nút ghi dữ liệu có nhãn (Mục \ref{sec:t10}, PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/57}{\#57}).
+
+\begin{table}[H]\centering\caption{Dữ liệu TinyML đã thu}\label{tab:du-lieu-tinyml}
+\begin{tabular}{|l|l|c|c|l|}
+\hline Buổi & File & Nhãn 0 & Nhãn 1 & Dùng cho \\ \hline
+19/11 sáng & \texttt{mqtt\_20261119\_sang} & 89 & 531 & Huấn luyện \\ \hline
+19/11 sáng & \texttt{mqtt\_20261119\_sang2} & 144 & 219 & Test \\ \hline
+25/11 chiều & \texttt{mqtt\_20261125\_chieu} & 1614 & 0 & Huấn luyện \\ \hline
+29/11 sáng & \texttt{mqtt\_20261129\_sang} & 1044 & 0 & Huấn luyện \\ \hline
+\multicolumn{2}{|c|}{Tổng} & 2891 & 750 & \\ \hline
+\end{tabular}
+\end{table}
+
+Tập huấn luyện có 3278 mẫu (2747 nhãn 0, 531 nhãn 1), tập test 363 mẫu. Hai buổi 25/11 và 29/11 chỉ thu nhãn 0 để bù cho buổi 19/11 vốn thiếu mẫu phòng bình thường; buổi 29/11 thu ở phòng máy lạnh khoảng 25 °C sau khi mô hình cũ báo nhầm ở nhiệt độ này (Mục \ref{sec:do-tinyml}).
 
 \subsubsection{Huấn luyện và đánh giá mô hình}
-\todo{Công cụ, kiến trúc, độ chính xác, ma trận nhầm lẫn}
+Script \path{App/IOT/ai/train/train_tinyml.py} (Python, TensorFlow/Keras, pandas) đọc mọi file trong \texttt{data/raw}. Mô hình giống script mẫu của môn: đầu vào 2 giá trị (nhiệt độ, độ ẩm), một lớp Dense 8 nơ-ron ReLU, một lớp Dense 1 nơ-ron sigmoid, tổng 33 tham số; hàm mất mát \texttt{binary\_crossentropy}, tối ưu Adam, 100 epoch, batch 32. Score từ 0.5 trở lên là bất thường. So với script mẫu, nhóm em đổi ba điểm:
+\begin{itemize}
+\item \textbf{Chia tập test theo buổi thu}, không chia ngẫu nhiên từng dòng: hai mẫu liền nhau cách 2 giây gần như giống hệt, chia ngẫu nhiên thì tập test đã ``thấy'' gần hết dữ liệu và độ chính xác không còn ý nghĩa. File \texttt{mqtt\_20261119\_sang2} được giữ riêng làm tập test.
+\item \textbf{Chuẩn hóa đầu vào} $(x - mean)/std$, tính trên tập huấn luyện (nhiệt độ: mean 27.972, std 2.190; độ ẩm: mean 48.233, std 20.129). Hai đại lượng có thang đo khác nhau, không chuẩn hóa thì mô hình nhỏ học chậm và lệch theo độ ẩm.
+\item \textbf{Trọng số lớp} (\texttt{class\_weight}, cách tính giống \texttt{balanced} của scikit-learn) vì số mẫu hai nhãn chênh nhau nhiều.
+\end{itemize}
+
+Script \texttt{check\_model.py} chạy đúng file \texttt{.tflite} sẽ nạp lên board trên tập test, được độ chính xác 99.45\% (361/363), chỉ 2 mẫu nhãn 1 bị đoán thành 0, không có mẫu nhãn 0 nào bị báo nhầm. Ma trận nhầm lẫn đầy đủ ở Bảng \ref{tab:tinyml-cm}.
 
 \subsubsection{Triển khai mô hình}
 \label{sec:t04}
-\todo{Export, kích thước model, RAM/Flash, thời gian suy luận, log [ML] trên Node A}
+Mô hình được chuyển bằng \texttt{TFLiteConverter} với \texttt{Optimize.DEFAULT} như tài liệu môn học, ra file \texttt{tinyml\_model.tflite} 1848 byte (mô hình quá nhỏ nên converter không lượng tử hóa, đầu vào và đầu ra vẫn là float32). Script ghi luôn file \path{App/IOT/ai/models/tinyml_model.h} gồm mảng byte của mô hình và các hằng số chuẩn hóa. Node A include thẳng file này (\texttt{-I ../../ai/models} trong \texttt{platformio.ini}), nên huấn luyện lại xong chỉ cần nạp lại Node A, không phải chép tay.
+
+Trên Node A, \texttt{tinyml.cpp} dùng thư viện \texttt{TensorFlowLite\_ESP32} (TensorFlow Lite Micro), bộ nhớ làm việc (tensor arena) 8192 byte, thực tế dùng 688 byte. Lúc khởi động Node A chạy thử hai mẫu cố định và so với kết quả trên máy tính, in \texttt{[ML] tu kiem: PASS}. Mỗi mẫu hợp lệ được chuẩn hóa rồi gọi \texttt{Invoke()}, kết quả gửi kèm trong \texttt{PKT\_DATA} (\texttt{anomaly}, \texttt{anomaly\_score}), đi tiếp lên dashboard và RuleChain cảnh báo (Mục \ref{sec:t13}). Mô hình không nạp được hoặc DHT20 lỗi thì Node A gửi score -1 và vẫn chạy bình thường.
+
+\begin{lstlisting}[language=C]
+// tinyml_run (node_a/src/tinyml.cpp), rut gon
+float x[2];
+ml_make_input(&s_params, t, h, x);   // (x - mean) / std, giong luc train
+s_in->data.f[0] = x[0];
+s_in->data.f[1] = x[1];
+uint32_t t0 = micros();               // chi do rieng phan Invoke
+TfLiteStatus status = s_itp->Invoke();
+*us = micros() - t0;
+if (status != kTfLiteOk) return false;
+*score = s_out->data.f[0];            // >= 0.5 -> anomaly = 1
+\end{lstlisting}
+
+Thêm TinyML làm firmware Node A dùng RAM 17.8\% (58224 byte) và Flash 28.4\% (947729 byte), so với 13.4\% và 21.3\% trước đó. Thời gian một lần suy luận đo trên board trung bình 0.148 ms (Mục \ref{sec:do-tinyml}), không ảnh hưởng chu kỳ đọc 2 giây. Log \texttt{[ML]} lúc khởi động và lúc chạy ở Hình \ref{fig:tinyml-boot}, Hình \ref{fig:tinyml-thong-ke}. Ở lab 29/11, nắm tay quanh DHT20 lúc 10:57:04 thì score lên 0.952, \texttt{anomaly 1}; bỏ tay ra thì về 0 lúc 10:58:42 (PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/87}{\#87}).
 
 % Huong dan: moi muc con can co anh chup man hinh cau hinh va ket qua
 % hoat dong thuc te.
@@ -98,7 +242,27 @@
 % muc nay chi tham chieu (\ref{sec:ota-gateway}).
 \subsubsection{Cập nhật firmware OTA (T14)}
 \label{sec:t14}
-\todo{Package trên CoreIOT, Node B tải HTTP, kiểm sha256, rollback; log phiên bản trước/sau}
+Phần CoreIOT và Gateway (tạo gói firmware, nhận \texttt{fw\_version}, kiểm SHA-256 của file, phát lệnh) ở Mục \ref{sec:ota-gateway}. Mục này trình bày phía Node B (PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/71}{\#71}).
+
+Bộ nhớ flash 8 MB của board chia theo bảng phân vùng mặc định của core: hai phân vùng ứng dụng \texttt{app0}, \texttt{app1} (mỗi cái 3.3 MB) và \texttt{otadata}. Node B luôn chạy ở một phân vùng và ghi bản mới vào phân vùng còn lại, nên khi tải lỗi bản đang chạy vẫn còn nguyên. Các bước:
+\begin{enumerate}
+\item Gateway gửi lệnh trên \texttt{room1/ota}: \texttt{\{"version", "url", "size", "sha256"\}}. Callback MQTT chỉ kiểm lệnh (đủ trường, \texttt{url} là \texttt{http://}, \texttt{size} vừa phân vùng, không trùng bản đang chạy) rồi đánh thức \texttt{task\_ota}. Em không tải trong callback vì tải gần 1 MB mất vài giây, \texttt{task\_net} bị chặn sẽ làm broker ngắt kết nối và lệnh điều khiển không ai xử lý.
+\item \texttt{task\_ota} tải file qua HTTP từng khối 1 KB, vừa ghi vào phân vùng trống bằng thư viện \texttt{Update} vừa tính SHA-256, gửi \texttt{downloading} kèm phần trăm mỗi 10\% lên \texttt{room1/ota/status}.
+\item Tải xong gửi \texttt{verifying} và so SHA-256. Sai thì hủy (\texttt{Update.abort()}), không đổi phân vùng khởi động, báo \texttt{failed} với lỗi \texttt{checksum\_mismatch}. Đúng thì đặt phân vùng mới làm phân vùng khởi động, ghi phiên bản ``chờ xác nhận'' vào NVS, gửi \texttt{rebooting} rồi khởi động lại.
+\item Bản mới chạy lên có 60 giây để nối được Wi-Fi và MQTT. Được thì đánh dấu bản mới là tốt và gửi \texttt{success}. Không được thì yêu cầu bootloader quay về bản cũ (rollback, core 2.0.17 bật sẵn \texttt{CONFIG\_BOOTLOADER\_APP\_ROLLBACK\_ENABLE}); bản cũ chạy lên thấy phiên bản chờ xác nhận khác bản đang chạy thì báo \texttt{failed} với lỗi \texttt{rolled\_back}.
+\end{enumerate}
+
+Phần kiểm lệnh và các trạng thái nằm trong thư viện \texttt{ota\_logic} có 32 testcase chạy trên máy tính. Trên board, ở lab 25/11 em thử bốn ca và đều PASS: cập nhật 1.0.0 lên 1.0.1 (Hình \ref{fig:ota-101}: tải và ghi mất 6169 ms, bản mới chạy ở \texttt{app1}, xác nhận sau 2534 ms); gửi lại lệnh trùng bản đang chạy thì bỏ qua; SHA-256 sai thì tải tới 100\% rồi báo \texttt{checksum\_mismatch}, không khởi động lại; bản 1.0.2 cố ý đặt sai IP broker thì sau khoảng 70 giây tự quay về 1.0.1 và báo \texttt{rolled\_back} (Hình \ref{fig:ota-rollback}). Trong lúc OTA, telemetry vẫn gửi đều. Thời gian OTA qua CoreIOT đo ở Mục \ref{sec:do-ota}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{firmware/ota_101_serial}
+\caption{Log Node B khi cập nhật 1.0.0 lên 1.0.1: tải, kiểm, khởi động lại, xác nhận \texttt{success}}\label{fig:ota-101}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{firmware/ota_rollback_mqtt}
+\caption{Log MQTT ca rollback: bản 1.0.2 không nối được broker, Node B quay về 1.0.1 và báo \texttt{rolled\_back}}\label{fig:ota-rollback}
+\end{figure}
 
 % Huong dan: trinh bay cac tinh nang N01-N07 nhom da hien thuc (neu co).
 % Neu khong co, ghi "Không thực hiện".
@@ -108,4 +272,23 @@
 % phat hien (detect) va ghi nhan (record) su kien.
 \subsubsection{Giao diện ghi nhận sự kiện (N06)}
 \label{sec:n06}
-\todo{Các sự kiện được phát hiện, cách ghi nhận (lưu file, lọc, xem lại), ảnh trang nhật ký; chi tiết giao diện ở Mục \ref{sec:t10}}
+Nhóm đăng ký tính năng N06: giao diện tự thiết kế có khả năng phát hiện và ghi nhận sự kiện. Phần phát hiện do module AI trên Gateway (\texttt{ai\_events.py}, PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/77}{\#77}, Mục \ref{sec:t09}) làm, gồm ba sự kiện theo luật:
+\begin{itemize}
+\item \texttt{waste\_energy}: phòng không có người mà quạt hoặc đèn vẫn bật liên tục quá 120 giây.
+\item \texttt{sensor\_stuck}: nhiệt độ, độ ẩm hoặc ánh sáng giữ nguyên qua nhiều mẫu liên tiếp (cảm biến có thể bị treo).
+\item \texttt{node\_offline}: Node A mất kết nối hoặc không có telemetry quá 30 giây (mặc định, đổi bằng tham số \texttt{-{}-offline-s}; khi quay demo em đặt 15 giây cho nhanh).
+\end{itemize}
+và sự kiện bất thường từ mô hình Isolation Forest (Mục \ref{sec:t09-iforest}). Mỗi sự kiện chỉ báo một lần lúc bắt đầu, hết điều kiện mới cho báo lại, và được gửi lên topic \texttt{room1/event} dạng \texttt{\{"ts", "type", "level", "msg"\}}.
+
+Phần ghi nhận gồm hai nơi:
+\begin{itemize}
+\item Giao diện local trên Gateway (Streamlit, PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/78}{\#78}) nghe \texttt{room1/event} và hiện bảng \emph{Nhật ký sự kiện AI} gồm giờ, loại, mức, nội dung; giữ 20 sự kiện gần nhất, mới nhất ở trên. Cùng trang có trạng thái kết nối của Node A, Node B và Gateway. Bảng này nằm trong bộ nhớ của giao diện, khởi động lại giao diện thì mất.
+\item Bridge đẩy mỗi sự kiện lên CoreIOT thành telemetry \texttt{event\_type}, \texttt{event\_level}, \texttt{event\_msg} của \texttt{room1-gateway}, nên lịch sử sự kiện được CoreIOT lưu lâu dài và xem lại được ở bảng nhật ký sự kiện trên dashboard (PR \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/76}{\#76}); sự kiện mức \texttt{warning} còn tạo alarm \texttt{AI Event} (Mục \ref{sec:t13}).
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{firmware/n06_giao_dien}\\[2mm]
+\includegraphics[width=\linewidth]{firmware/n06_dashboard}
+\caption{Nhật ký sự kiện AI ngày 11/12: trên giao diện Gateway (trên) và trên dashboard CoreIOT (dưới)}\label{fig:n06}
+\end{figure}
+% AI: Claude - soan nhap phan firmware, ESP-NOW, TinyML, OTA, N06 tu ma nguon, PR va anh lab; Minh doc lai, kiem so lieu va sua.

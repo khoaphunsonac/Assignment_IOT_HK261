@@ -1,4 +1,4 @@
-# Report - Báo cáo BTL IoT nhóm 4
+# Report - Báo cáo BTL IoT
 
 Báo cáo LaTeX theo đúng thứ tự và tên mục của file mẫu của thầy (`BaoCaoMau_BaiTapLon_IoT.docx`).
 Mỗi người chỉ sửa file của mình trong `chapters/parts/`, push thẳng `main` (TASKS_W4 mục 7).

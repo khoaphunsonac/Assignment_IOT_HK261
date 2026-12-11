@@ -1,4 +1,4 @@
-# CONTRACT – Dữ liệu và giao thức dùng chung (BTL IoT nhóm 4)
+# CONTRACT – Dữ liệu và giao thức dùng chung (BTL IoT)
 
 > **Phiên bản 1.0 – 10/11/2026.** Nguồn gốc: mục 6, 7, 8, 9, 11 tài liệu dự án.
 > Đây là "hợp đồng" giữa 4 người. Code của ai cũng phải khớp file này.

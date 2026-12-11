@@ -9,10 +9,13 @@ Quy ước dữ liệu giữa các phần: [docs/CONTRACT.md](../../docs/CONTRAC
 | `firmware/node_a/` | Node A: DHT20, PIR, ánh sáng, TinyML, gửi ESP-NOW | TV1 |
 | `firmware/espnow_rx_test/` | Node B giả chỉ nhận ESP-NOW, để test Node A (không phải firmware Node B thật) | TV1 |
 | `firmware/node_b/` | Node B: quạt, LED RGB, LCD, MQTT, webserver, OTA | TV1 (webserver: TV4) |
-| `gateway/` | Python: bridge CoreIOT, OTA server, AI, giao diện local, `fake_node_b.py` | TV2, TV3 |
-| `ai/` | Dữ liệu, script train, model TinyML đã xuất | TV3 |
+| `gateway/` | Python: bridge CoreIOT, lưu tạm và gửi bù, OTA server, AI, `fake_node_b.py` | TV2, TV3 |
+| `gateway/ui/` | Giao diện local Streamlit | TV3 |
+| `ai/` | Dữ liệu, script train TinyML và Isolation Forest, model đã xuất | TV1, TV2, TV3 |
 | `coreiot/` | Export JSON dashboard, RuleChain | TV4 |
-| `docs/` | Sơ đồ đấu nối, hình ảnh phần cứng | TV1 |
+| `tools/` | Script đo đạc cho chương 4 báo cáo | TV2, TV4 |
+
+Mỗi thư mục có README riêng: [firmware](firmware/README.md), [gateway](gateway/README.md), [gateway/ui](gateway/ui/README.md), [ai](ai/README.md), [coreiot](coreiot/README.md), [tools](tools/README.md).
 
 ## Phần cứng
 
@@ -41,7 +44,26 @@ Cảm biến analog chỉ dùng ADC1 (GPIO 1–10), vì ADC2 không đọc đư�
 
 ## Gateway: chạy
 
-[TV2 điền khi có code: cài Mosquitto, `pip install -r requirements.txt`, chạy lệnh gì.]
+Cài Mosquitto 2.x và Python 3.10+, rồi ở thư mục gốc repo:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install paho-mqtt==1.6.1 "streamlit>=1.37"
+pip install -r App/IOT/ai/requirements.txt
+copy App\IOT\gateway\.env.example App\IOT\gateway\.env   # điền COREIOT_TOKEN, GATEWAY_IP
+```
+
+Mỗi lệnh một terminal:
+
+```powershell
+mosquitto -c App\IOT\gateway\mosquitto.conf -v
+python App/IOT/gateway/bridge.py
+python App/IOT/gateway/ai_events.py
+streamlit run App/IOT/gateway/ui/app.py
+```
+
+Chỉ một máy trong nhóm chạy `bridge.py`: hai máy cùng chạy thì CoreIOT ngắt cả hai. Chi tiết: [`gateway/README.md`](gateway/README.md), [`docs/huong_dan/gateway.md`](../../docs/huong_dan/gateway.md), giao diện và AI: [`gateway/ui/README.md`](gateway/ui/README.md).
 
 ## CoreIOT
 

@@ -280,14 +280,14 @@ Ràng buộc: `fan_off_1 < fan_on_1 <= fan_off_2 < fan_on_2` và `light_dark < l
 
 ---
 
-## 10. Phần sẽ thêm (điền khi merge)
+## 10. Hướng dẫn từng phần
 
-| Phần | Issue | Cần ghi vào file này |
+| Phần | Issue | Xem ở đâu |
 |---|---|---|
 | TinyML trên Node A | #30, #87 | **Xong:** xem `huong_dan/firmware.md` mục 4 (TinyML) |
-| Giao diện local + AI Gateway | #31, #48 | Cài thêm gì, lệnh chạy, cổng web |
-| OTA qua Gateway | #45 | Tạo package trên CoreIOT, `fw/`, cách kiểm `fw_state` |
-| LCD, webserver Node B | W3 | Màn hình hiện gì, địa chỉ web, các nút |
+| Giao diện local + AI Gateway | #31, #48 | **Xong:** xem [`App/IOT/gateway/ui/README.md`](../App/IOT/gateway/ui/README.md): `python App/IOT/gateway/ai_events.py`, `streamlit run App/IOT/gateway/ui/app.py`, mở `http://localhost:8501` |
+| OTA qua Gateway | #45 | **Xong:** xem `huong_dan/gateway.md` mục 2.3 và `huong_dan/firmware.md` mục 5 |
+| LCD, webserver Node B | W3 | **Xong:** xem `huong_dan/coreiot_web.md` mục 3, 4 |
 | Chế độ offline | #80, #88 | **Xong:** tắt `bridge.py` 30 s thì Node B in `[OFFLINE] Mat broker/Gateway >= 30 s -> Node B tu dieu khien`, tự bật quạt/đèn theo ngưỡng trong NVS; bật lại bridge thì về chế độ trước đó |
 
 ---
