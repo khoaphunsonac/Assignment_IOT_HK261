@@ -163,7 +163,10 @@ Quy định:
 
 ## 8. #86 Quay đoạn video phần mình (cả nhóm)
 
-Theo bảng kịch bản mục 5 tài liệu dự án, mỗi dòng 30-60 giây, quay ở lab trong tuần (hạn CN 6/12). Khoa dựng 5-10 phút ở W5.
+Có 2 loại video, đừng nhầm:
+
+- **Video demo chung của nhóm** (5-10 phút): **Minh quay toàn bộ** theo kịch bản `KICH_BAN_DEMO.pdf`, mỗi cảnh 1 file quay màn hình `<cảnh>_mt.mp4` (vd `2.11_mt.mp4`) và nếu có thì 1 file điện thoại `<cảnh>_dt.mp4`. Đầu mỗi shot điện thoại quay bảng đồng hồ Windows (Win+Alt+D, có giây) để ghép hai nguồn. Clip gốc để ở `D:\demo_iot` trên máy Minh, Minh dựng (Claude kiểm clip, tua nhanh/làm chậm, ghép).
+- **Đoạn video phần mình** (bảng dưới): mỗi thành viên tự quay phần mình, mỗi dòng 30-60 giây, theo bảng kịch bản mục 5 tài liệu dự án (hạn CN 6/12). Phần Phú (T09, T10) chưa quay, xử lý riêng.
 
 | Đoạn | Người quay | Chứng minh |
 |---|---|---|
@@ -205,7 +208,7 @@ Tạo milestone **W4**, hạn CN 6/12. **Tạo theo đúng thứ tự bảng** �
 | Việc | Người |
 |---|---|
 | Ghép báo cáo, sửa cho thống nhất, có bản nộp được khoảng T4 9/12 | Minh |
-| Dựng video 5-10 phút | Khoa (Minh phụ) |
+| Quay và dựng video demo chung 5-10 phút (xem mục 8) | Minh |
 | Sửa phần báo cáo của mình theo góp ý Minh (**chỉ làm nếu còn thời gian**; bị hối nộp thì bỏ) | Tuấn, Phú, Khoa |
 | README, kiểm repo, nộp LMS | Minh |
 

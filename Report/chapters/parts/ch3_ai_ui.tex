@@ -27,30 +27,85 @@
 %   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
 % =====================================================================
 
+
+
 \subsubsection{AI trên Gateway: phát hiện 3 sự kiện (T09)}
 \label{sec:t09}
-\todo{Tên 3 sự kiện, điều kiện, dữ liệu vào, kết quả gửi CoreIOT (PR \#77); minh chứng log và ảnh dashboard}
 
-% Mau bang mo ta su kien (bo comment de dung):
-% \begin{table}[H]\centering\caption{Các sự kiện AI trên Gateway phát hiện}\label{tab:su-kien}
-% \begin{tabularx}{\linewidth}{|l|X|X|}
-% \hline Sự kiện & Điều kiện & Kết quả gửi CoreIOT \\ \hline
-% ... & ... & ... \\ \hline
-% \end{tabularx}
-% \end{table}
+Module phát hiện sự kiện nằm trong \path{App/IOT/gateway/ai_events.py} (\href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/77}{PR \#77}). Chương trình kết nối broker Mosquitto với Client ID \texttt{room1-ai}, subscribe topic \texttt{room1/telemetry} và đẩy các sự kiện phát hiện được lên topic \texttt{room1/event} (QoS 0). Sau đó \texttt{bridge.py} tự động chuyển tiếp bản tin từ \texttt{room1/event} lên CoreIOT (\texttt{room1-gateway}) để RuleChain tạo alarm \texttt{AI Event}.
+
+\textbf{Luồng xử lý (dữ liệu -> xử lý -> kết quả):} mỗi bản tin telemetry nhận được đi qua lớp \newline \texttt{RuleEngine.process\_telemetry(sample)} để kiểm tra 3 luật, đồng thời gọi kèm hàm \newline \texttt{check\_anomaly\_ml(sample)} từ module \texttt{ai\_ml.py} (Mục \ref{sec:t09-iforest}). Một vòng lặp 1 giây ở luồng chính gọi \texttt{RuleEngine.check\_timeout()} để phát hiện trường hợp mất toàn bộ dữ liệu từ Node B. Bảng \ref{tab:su-kien} tổng hợp đầu vào, điều kiện và đầu ra của 3 sự kiện theo luật.
+
+\begin{table}[H]\centering\caption{Các sự kiện AI theo luật trên Gateway}\label{tab:su-kien}
+\begin{tabularx}{\linewidth}{|l|X|X|}
+\hline Sự kiện & Đầu vào và điều kiện phát hiện & Kết quả gửi CoreIOT \\ \hline
+\texttt{waste\_energy} & \texttt{presence} = false nhưng \texttt{fan\_level} > 0 hoặc \texttt{light\_on} = true liên tục quá 120 giây (tham số \texttt{--waste-s}) & JSON \texttt{type: "waste\_energy"}, \texttt{level: "warning"}, \texttt{msg} ghi rõ mức quạt, trạng thái đèn \\ \hline
+\texttt{sensor\_stuck} & Sau khi bỏ bản tin trùng \texttt{seq}: cả \texttt{temperature} và \texttt{humidity} cùng không đổi qua 60 mẫu liên tiếp (khoảng 2 phút), hoặc \texttt{light} không đổi qua 60 mẫu (tham số \texttt{--stuck-k}) & JSON \texttt{type: "sensor\_stuck"}, \texttt{level: "warning"}, \texttt{msg} nêu tên cảm biến và giá trị bị đứng \\ \hline
+\texttt{node\_offline} & \texttt{node\_a\_online} = false (Node A mất ESP-NOW) hoặc không nhận được \texttt{room1/telemetry} quá 30 giây (tham số \texttt{--offline-s}) & JSON \texttt{type: "node\_offline"}, \texttt{level: "warning"}, \texttt{msg} nêu rõ mất Node A hay mất telemetry \\ \hline
+\end{tabularx}
+\end{table}
+
+Trong quá trình kiểm thử trên log thật ngày 25/11, nhóm nhận thấy nhiệt độ phòng có lúc giữ nguyên một chữ số thập phân tới 140 mẫu liên tiếp khiến luật kiểm tra riêng \texttt{temperature} báo nhầm 19 lần, trong khi trên cả 3 log thật thì cặp (\texttt{temperature}, \texttt{humidity}) cùng đứng yên lâu nhất chỉ 24 mẫu. Vì vậy, mã nguồn đã gộp \texttt{temperature} và \texttt{humidity} thành một điều kiện chung (\texttt{dht20}) và nâng ngưỡng mặc định \texttt{stuck\_count} lên 60 mẫu. Mọi sự kiện đều có cờ trạng thái để chỉ gửi một lần khi bắt đầu vi phạm và chỉ reset khi hết điều kiện.
+
+\begin{lstlisting}[language=Python]
+# Trich RuleEngine.process_telemetry trong ai_events.py (PR #77)
+if not is_dup_seq:
+    dht_val = (temp, hum)
+    st = self._stuck_state["dht20"]
+    st["count"] = (st["count"] + 1) if dht_val == st["val"] else 1
+    if dht_val != st["val"]:
+        st["val"], st["reported"] = dht_val, False
+    if st["count"] >= self.stuck_count and not st["reported"]:
+        st["reported"] = True
+        events.append({"ts": ts_ms, "type": "sensor_stuck", "level": "warning", ...})
+\end{lstlisting}
+
+\textbf{Kết quả kiểm thử:} file \path{App/IOT/gateway/test_ai_events.py} chạy đạt 7/7 unit test (kiểm tra ca bắn, ca không bắn, chống gửi lặp cho cả 3 luật và ca nhiệt độ đứng yên nhưng độ ẩm đổi thì không báo). Khi chạy tích hợp với \texttt{bridge.py}, sự kiện trên \texttt{room1/event} xuất hiện đầy đủ trên telemetry của \texttt{room1-gateway} và kích hoạt alarm \texttt{AI Event} trên CoreIOT.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{ai_ui/ai_events_coreiot}
+\caption{Minh chứng sự kiện từ \texttt{ai\_events.py} đẩy lên CoreIOT (PR \#77)}\label{fig:ai-events}
+\end{figure}
 
 \subsubsection{Giao diện giám sát - điều khiển local (T10)}
 \label{sec:t10}
-\todo{Các trang, chức năng giám sát, điều khiển, nhật ký sự kiện (PR \#52, \#78); ảnh giao diện}
+
+Giao diện nằm trong \path{App/IOT/gateway/ui/app.py}, được xây dựng qua \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/52}{PR \#52} và hoàn thiện phần sự kiện, trạng thái kết nối ở \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/78}{PR \#78}.
+
+\textbf{Cách hiện thực:}
+\begin{itemize}
+  \item \textbf{Kết nối MQTT bền vững:} hàm \texttt{get\_mqtt()} dùng \texttt{@st.cache\_resource} tạo duy nhất một client MQTT (Client ID \texttt{room1-ui}), gọi \texttt{connect\_async()} kết hợp \texttt{loop\_start()} để tự động nối lại nếu người dùng mở giao diện trước khi bật broker Mosquitto. Dữ liệu dùng chung giữa luồng mạng MQTT và giao diện Streamlit được bảo vệ bằng \texttt{threading.Lock}.
+  \item \textbf{Giám sát thời gian thực:} hàm \texttt{live()} gắn \texttt{@st.fragment(run\_every=1)} tự cập nhật mỗi giây trạng thái \texttt{ONLINE}/\texttt{OFFLINE} của 3 khối (Node A từ \texttt{node\_a\_online}, Node B từ \texttt{room1/status}, Gateway từ \texttt{room1/gateway/status}), 7 ô \texttt{st.metric} số đo và chấp hành, bảng \textbf{Nhật ký sự kiện AI} (20 sự kiện mới nhất từ \texttt{room1/event} lưu bằng \texttt{deque(maxlen=20)}) và phản hồi lệnh \texttt{room1/cmd/resp}.
+  \item \textbf{Điều khiển tại chỗ:} gồm 3 nút quạt (\texttt{Quạt 0}, \texttt{Quạt 1}, \texttt{Quạt 2}), 2 nút đèn riêng biệt (\texttt{Bật đèn}, \texttt{Tắt đèn}) để tránh lệch trạng thái khi đèn được bật từ RuleChain hay webserver, và nút \texttt{Về auto} gửi \texttt{setMode "auto"} giúp thoát nhanh chế độ \texttt{manual} khi demo. Mọi lệnh đều gửi lên \texttt{room1/cmd} với \texttt{id} tăng dần dạng \texttt{ui-<n>}.
+\end{itemize}
+
+\begin{lstlisting}[language=Python]
+# Trich ham gui lenh trong App/IOT/gateway/ui/app.py (PR #52, #78)
+def send_cmd(method: str, params):
+    cmd_id = f"ui-{st.session_state.next_id}"
+    st.session_state.next_id += 1
+    payload = {"id": cmd_id, "method": method, "params": params}
+    client.publish("room1/cmd", json.dumps(payload), qos=1)
+    return cmd_id
+\end{lstlisting}
 
 \begin{figure}[H]\centering
-\chenhinh{ảnh giao diện Streamlit}
-% \includegraphics[width=0.9\linewidth]{ai_ui/giao_dien_tong_quan}
-\caption{\todo{Giao diện giám sát - điều khiển trên Gateway}}\label{fig:giao-dien}
+\includegraphics[width=0.9\linewidth]{ai_ui/giao_dien_tong_quan}
+\caption{Giao diện giám sát - điều khiển local trên Gateway (PR \#52, \#78)}\label{fig:giao-dien}
 \end{figure}
 
 \subsubsection{Thu dữ liệu TinyML trên giao diện}
-\todo{Cách gán nhãn trên giao diện, file CSV ra (PR \#57); ảnh}
 
-% Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: <cong cu> - <dung cho viec gi trong phan nay>
+Chức năng thu dữ liệu phục vụ T05 được bổ sung vào cuối trang \path{App/IOT/gateway/ui/app.py} ở \href{https://github.com/khoaphunsonac/Assignment_IOT_HK261/pull/57}{PR \#57} (issue \#48):
+\begin{itemize}
+  \item \textbf{Đồng bộ luồng:} vì callback \texttt{on\_message} của \texttt{paho-mqtt} chạy ở thread nền và không đọc được \texttt{st.session\_state}, cờ đang ghi (\texttt{rec\_active}), nhãn hiện tại (\texttt{rec\_label}), mốc chờ nguội \newline (\texttt{rec\_cooldown\_until}), \texttt{rec\_last\_seq} và bộ đếm mẫu nhãn 0/1 được đặt trong từ điển \texttt{data} của \texttt{get\_mqtt()}.
+  \item \textbf{Định dạng và lọc nhiễu:} bấm \texttt{Bắt đầu ghi} sẽ tạo file mới \path{App/IOT/ai/data/raw/<YYYYMMDD_HHMMSS>.csv} (thêm giây để tránh ghi nối khi bấm lại trong cùng phút), mỗi dòng dạng \newline\texttt{temperature,humidity,label} không có tiêu đề. Hàm ghi tự bỏ qua bản tin thiếu số đo khi mất Node A và bản tin trùng \texttt{seq} khi Node B gửi telemetry tức thời lúc đổi quạt/đèn.
+  \item \textbf{Chờ nguội cảm biến:} khi gạt tắt công tắc \texttt{Đang tạo bất thường} (từ nhãn 1 về 0), giao diện kích hoạt thời gian chờ nguội 300 giây và hiển thị bộ đếm ngược ngay trên màn hình, bỏ qua các mẫu nhãn 0 trong khoảng thời gian này trước khi ghi tiếp.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{ai_ui/thu_du_lieu_tinyml}
+\caption{Thu dữ liệu và gán nhãn TinyML trực tiếp trên giao diện Streamlit (PR \#57)}\label{fig:thu-tinyml}
+\end{figure}
+
+% AI: Gemini - ho tro tong hop noi dung, dinh dang bang va code theo quy uoc LaTeX tu ma nguon PR #52, #57, #77, #78; Phu doc lai va kiem tra.

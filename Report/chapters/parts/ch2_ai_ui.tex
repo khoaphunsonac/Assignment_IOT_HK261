@@ -27,18 +27,52 @@
 %   - Bien dich thu tren Overleaf truoc khi push. Push thang main.
 % =====================================================================
 
+
+
 \paragraph{AI trên Gateway: phát hiện sự kiện (T09)}
-% 3 su kien luat: ten, du lieu vao, dieu kien, ket qua gui CoreIOT.
-% Vi sao dung luat (khong can du lieu nhan, giai thich duoc) va phan
-% Isolation Forest cua Tuan bo sung nhu the nao.
-\todo{Yêu cầu, phương án (luật / học máy), phương án chọn, lý do; dữ liệu vào và kết quả ra}
+\textbf{Yêu cầu} (F07): hệ thống cần phát hiện các bất thường theo chuỗi thời gian trên dữ liệu tổng hợp từ cả hai node - những tình huống mà từng mẫu đo đơn lẻ trên Node A không thể nhận ra - gồm: lãng phí điện khi phòng trống mà quạt hoặc đèn vẫn bật, cảm biến bị đứng giá trị nhiều lần liên tiếp, node mất kết nối và biến động môi trường bất thường theo giờ. Khi phát hiện, Gateway phải tạo sự kiện gửi lên CoreIOT và hiển thị trên giao diện local.
+
+\textbf{Phương án có thể dùng:}
+\begin{itemize}
+  \item \emph{Phương án 1 - Chỉ dùng luật (rule-based):} viết các điều kiện kiểm tra ngưỡng và thời gian cho từng tình huống.
+  \item \emph{Phương án 2 - Chỉ dùng học máy:} huấn luyện mô hình học máy cho toàn bộ các loại sự kiện.
+  \item \emph{Phương án 3 - Kết hợp luật và học máy:} dùng luật cho các sự kiện có điều kiện nghiệp vụ rõ ràng (\texttt{waste\_energy}, \texttt{sensor\_stuck}, \texttt{node\_offline}), đồng thời dùng mô hình Isolation Forest (\texttt{anomaly\_ml}) để phát hiện các tổ hợp nhiệt độ, độ ẩm, ánh sáng bất thường theo thời gian.
+\end{itemize}
+
+\textbf{Phương án chọn và lý do:} nhóm em chọn \textbf{Phương án 3}. Ba sự kiện lãng phí điện, cảm biến đứng số và mất kết nối có định nghĩa rõ ràng bằng ngưỡng thời gian hoặc số mẫu trùng, dùng luật sẽ chạy ngay mà không cần thu thập dữ liệu gán nhãn, không có độ trễ huấn luyện và dễ giải thích khi kiểm thử. Phần học máy Isolation Forest do thành viên khác trong nhóm phát triển bổ sung để phát hiện các bất thường môi trường khó viết thành luật cứng.
+
+\textbf{Dữ liệu vào và ra:} đầu vào là dòng bản tin JSON trên topic \texttt{room1/telemetry} (chứa \texttt{ts}, \texttt{seq}, \texttt{temperature}, \texttt{humidity}, \texttt{light}, \texttt{presence}, \texttt{fan\_level}, \texttt{light\_on}, \texttt{node\_a\_online}). Đầu ra khi phát hiện bất thường là bản tin JSON chuẩn hóa theo \texttt{CONTRACT.md} trên topic \texttt{room1/event} gồm bốn trường: \texttt{ts} (mili giây), \texttt{type} (loại sự kiện), \texttt{level} (\texttt{warning}) và \texttt{msg} (mô tả tiếng Việt), kèm cơ chế chỉ báo một lần khi bắt đầu sự cố để tránh gửi lặp mỗi 2 giây.
 
 \paragraph{Giao diện giám sát - điều khiển local (T10)}
-% Vi du phuong an: Streamlit / Flask + HTML / ung dung desktop.
-\todo{Yêu cầu (chạy khi không có Internet), phương án, chọn Streamlit vì sao}
+\textbf{Yêu cầu} (F08): cần có giao diện chạy ngay trên laptop Gateway để quản trị viên xem số đo cảm biến, theo dõi trạng thái kết nối của Node A, Node B và Gateway, điều khiển quạt/đèn/chế độ tại chỗ và xem nhật ký sự kiện AI. Giao diện phải hoạt động bình thường trong mạng hotspot nội bộ kể cả khi mất kết nối Internet ra CoreIOT.
+
+\textbf{Phương án có thể dùng:}
+\begin{itemize}
+  \item \emph{Phương án 1 - Ứng dụng desktop (Tkinter / PyQt):} chạy trực tiếp thành cửa sổ trên laptop.
+  \item \emph{Phương án 2 - Flask kết hợp HTML/CSS/JavaScript:} tự viết backend REST/WebSocket và trang web frontend.
+  \item \emph{Phương án 3 - Streamlit:} viết toàn bộ giao diện web bằng Python, mở trên trình duyệt qua cổng HTTP nội bộ.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{So sánh phương án làm giao diện local trên Gateway}\label{tab:pa-ui}
+\begin{tabularx}{\linewidth}{|l|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline 
+\textbf{Tiêu chí} & \textbf{Tkinter / PyQt} & \textbf{Flask + HTML/JS} & \textbf{Streamlit} \\ \hline
+Ngôn ngữ & Python & Python + HTML/CSS/JS & Thuần Python \\ \hline
+Tốc độ phát triển & Trung bình, tốn công bố cục & Chậm hơn do viết cả frontend & Nhanh, có sẵn widget \texttt{metric}, bảng \\ \hline
+Cập nhật thời gian thực & Tự cài đặt vòng lặp GUI & Tự viết polling JS hoặc WebSocket & Có sẵn với \texttt{@st.fragment(\allowbreak run\_every=1)} \\ \hline
+Chạy khi mất Internet & Có & Có & Có \\ \hline
+\end{tabularx}
+\end{table}
+
+\textbf{Phương án chọn và lý do:} nhóm em chọn \textbf{Streamlit} (phiên bản $\geq 1.37$ hỗ trợ \texttt{@st.fragment}). Giao diện dùng chung môi trường Python với Gateway và module AI, chỉ cần một kết nối MQTT được giữ bằng \texttt{@st.cache\_resource} và tự làm mới dữ liệu mỗi 1 giây mà không tải lại toàn trang. Dù ít tùy biến giao diện sâu như Flask, Streamlit đáp ứng đủ toàn bộ yêu cầu giám sát, điều khiển và nhật ký sự kiện (ứng với cả T10 và N06).
 
 \paragraph{Thu dữ liệu TinyML trên giao diện}
-\todo{Vì sao cần gán nhãn trên giao diện, liên hệ T05}
+\textbf{Yêu cầu} (liên hệ F03, T05): mô hình TinyML mẫu ban đầu của môn học chỉ có 35 dòng dữ liệu và cho kết quả ngược nhãn khi chạy thử, nên nhóm cần thu thập tập dữ liệu thực tế tại phòng lab (nhiệt độ, độ ẩm kèm nhãn \texttt{0} bình thường và \texttt{1} bất thường) để huấn luyện lại mô hình cho Node A.
 
-% Khai bao AI (bat buoc neu co dung, Minh dua vao Phu luc):
-% AI: <cong cu> - <dung cho viec gi trong phan nay>
+\textbf{Phương án có thể dùng:} (1) ghi log Serial hoặc MQTT ra file rồi mở file đối chiếu giờ để gán nhãn thủ công; (2) tích hợp nút bật/tắt ghi và công tắc gán nhãn trực tiếp trên giao diện Streamlit.
+
+\textbf{Phương án chọn và lý do:} nhóm em chọn \textbf{tích hợp trên giao diện Streamlit}. Người thu dữ liệu chỉ cần bấm ghi rồi gạt công tắc khi hơ nóng hoặc thổi hơi vào cảm biến, dữ liệu được lọc trùng \texttt{seq} và lưu thẳng thành file CSV đúng định dạng \texttt{temperature,humidity,label} (không có dòng tiêu đề) để script \texttt{train\_tinyml.py} đọc trực tiếp. Ngoài ra, dựa trên số đo thực tế tại lab ngày 19/11 (sau khi bỏ tay khỏi cảm biến khoảng 3 phút, nhiệt độ vẫn cao hơn nền khoảng 1 °C), giao diện áp dụng thêm thời gian chờ nguội 300 giây sau khi tắt công tắc để không gán nhầm nhãn \texttt{0} cho các mẫu còn dư nhiệt.
+
+% AI: Gemini - ho tro trinh bay bang so sanh va dien dat theo dung 4 y phan tich cua Chuong 2; Phu doc lai va kiem tra theo code thuc te.
