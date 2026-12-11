@@ -17,7 +17,8 @@ Node A ──ESP-NOW──> Node B ──MQTT (Mosquitto)──> Gateway Python 
 | Mục | Link |
 |---|---|
 | Báo cáo | [`Report/`](Report/README.md) (LaTeX), bản PDF nộp kèm |
-| Video demo (khoảng 10 phút, có thuyết minh) | [Google Drive](https://drive.google.com/drive/folders/1dF4dOPQ5eTS5Xnho3PjV-_54HnR3kzfg?usp=sharing) |
+| Video demo (khoảng 10 phút, có thuyết minh) | [Google Drive](https://drive.google.com/file/d/1a8wjMFGImlgGGywlNezHczlDznhSUSBy/view?usp=sharing) |
+| Video minh chứng từng phần | [Thư mục Google Drive](https://drive.google.com/drive/folders/1dF4dOPQ5eTS5Xnho3PjV-_54HnR3kzfg?usp=sharing) |
 | Dashboard CoreIOT (public) | [Room 1](https://app.coreiot.io/dashboard/d89e63c0-dd7f-11f1-9298-f795494fee72?publicId=15a19210-cb92-11f1-93c2-abfd9e7a28d9) |
 
 Bảng tự đánh giá các yếu tố công nghệ (T04–T15, N06) kèm mốc thời gian minh chứng trong video nằm ở đầu báo cáo.
