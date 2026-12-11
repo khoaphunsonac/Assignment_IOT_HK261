@@ -45,8 +45,8 @@ B & LCD 16x2 (I2C địa chỉ 0x21) & I2C & SDA 11, SCL 12 \\ \hline
 Cảm biến ánh sáng dùng chân ADC1 vì ADC2 của ESP32-S3 không đọc được khi Wi-Fi đang chạy (Node A bật radio Wi-Fi cho ESP-NOW). Board mượn ở phòng lab mỗi buổi một khác, nên firmware không ghi cứng địa chỉ MAC: Node A tự tìm Node B lúc khởi động (Mục \ref{sec:t06}).
 
 \begin{figure}[H]\centering
-\chenhinh{ảnh chụp thực tế Node A, Node B đã cắm module}
-\caption{Hình ảnh thực tế của Node A và Node B}\label{fig:dau-noi}
+\includegraphics[width=0.75\linewidth]{firmware/phan_cung_thuc_te}
+\caption{Hình ảnh thực tế: Node A (trái, DHT20, PIR, cảm biến ánh sáng), Node B (phải, LCD 16x2, LED RGB, quạt mini), dashboard CoreIOT trên laptop Gateway}\label{fig:dau-noi}
 \end{figure}
 
 % Huong dan: moi node 1 muc con: moi truong phat trien (PlatformIO...),
@@ -276,7 +276,7 @@ Nhóm đăng ký tính năng N06: giao diện tự thiết kế có khả năng 
 \begin{itemize}
 \item \texttt{waste\_energy}: phòng không có người mà quạt hoặc đèn vẫn bật liên tục quá 120 giây.
 \item \texttt{sensor\_stuck}: nhiệt độ, độ ẩm hoặc ánh sáng giữ nguyên qua nhiều mẫu liên tiếp (cảm biến có thể bị treo).
-\item \texttt{node\_offline}: Node A mất kết nối hoặc không có telemetry quá 30 giây.
+\item \texttt{node\_offline}: Node A mất kết nối hoặc không có telemetry quá 30 giây (mặc định, đổi bằng tham số \texttt{-{}-offline-s}; khi quay demo em đặt 15 giây cho nhanh).
 \end{itemize}
 và sự kiện bất thường từ mô hình Isolation Forest (Mục \ref{sec:t09-iforest}). Mỗi sự kiện chỉ báo một lần lúc bắt đầu, hết điều kiện mới cho báo lại, và được gửi lên topic \texttt{room1/event} dạng \texttt{\{"ts", "type", "level", "msg"\}}.
 
@@ -287,7 +287,8 @@ Phần ghi nhận gồm hai nơi:
 \end{itemize}
 
 \begin{figure}[H]\centering
-\chenhinh{ảnh bảng Nhật ký sự kiện AI trên giao diện Gateway và trên dashboard CoreIOT}
-\caption{Nhật ký sự kiện AI trên giao diện Gateway và dashboard CoreIOT}\label{fig:n06}
+\includegraphics[width=\linewidth]{firmware/n06_giao_dien}\\[2mm]
+\includegraphics[width=\linewidth]{firmware/n06_dashboard}
+\caption{Nhật ký sự kiện AI ngày 11/12: trên giao diện Gateway (trên) và trên dashboard CoreIOT (dưới)}\label{fig:n06}
 \end{figure}
 % AI: Claude - soan nhap phan firmware, ESP-NOW, TinyML, OTA, N06 tu ma nguon, PR va anh lab; Minh doc lai, kiem so lieu va sua.
