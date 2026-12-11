@@ -1,6 +1,6 @@
 # Assignment IoT HK261
 
-Bài tập lớn môn Internet of Things (IoT), lớp L01, học kỳ 261. GVHD: TS. Lê Trọng Nhân.
+Bài tập lớn môn Phát triển Ứng dụng Internet of Things (CO3037), lớp L01, học kỳ 261. GVHD: TS. Lê Trọng Nhân.
 
 **Đề tài:** Giám sát và điều hòa phòng học, dùng ESP-NOW, TinyML và OTA.
 
