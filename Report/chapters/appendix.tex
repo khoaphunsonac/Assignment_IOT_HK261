@@ -23,8 +23,7 @@
 \item Mục 4.2 phần độ trễ lệnh và thời gian phục hồi: Trần Đăng Khoa dùng Claude (Claude Code) sửa \texttt{measure.py}, chạy lệnh đo, đối chiếu log, vẽ biểu đồ và soạn nháp; Khoa thao tác hotspot, đọc lại và sửa.
 \item Phần IoT Gateway (Chương 2, Chương 3) và phần cách đo độ trễ gửi lên (Mục 4.2): Mai Anh Tuấn dùng Antigravity soạn nháp mục phân tích kiến trúc, hiện thực kỹ thuật Gateway và mục cách đo từ mã \texttt{measure.py}; GitHub Copilot hỗ trợ sửa theo góp ý review; Tuấn đọc lại và chỉnh sửa.
 \item Phần AI trên Gateway và giao diện local (Chương 2, Chương 3): Hà Minh Phú dùng Gemini hỗ trợ trình bày bảng so sánh, diễn đạt, tổng hợp nội dung, định dạng bảng và mã LaTeX từ mã nguồn các PR \#52, \#57, \#77, \#78; Phú đọc lại và kiểm tra theo code thực tế.
-% MINH CHOT: phạm vi dùng AI khi viết mã nguồn của từng người (Claude không tự ghi điều chưa xác nhận).
-\item \todo{Mã nguồn: ai dùng công cụ AI cho phần code nào, ở mức nào}
+\item Mã nguồn (firmware, Gateway, AI, giao diện, script đo): các thành viên dùng công cụ AI (Claude, Gemini, Antigravity, GitHub Copilot) để dựng khung, giải thích API, viết test và review; mọi thay đổi code đi qua PR, có test hoặc minh chứng chạy trên board và được nhóm trưởng duyệt trước khi merge. Mỗi thành viên chịu trách nhiệm giải thích phần code của mình khi vấn đáp.
 \end{itemize}
 
 \textbf{Ghi chú:} mọi số liệu trong báo cáo lấy từ file CSV, log và ảnh có trong \path{Report/data/}, \path{Report/figures/} và các PR; công cụ AI không tạo số liệu đo.
